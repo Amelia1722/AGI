@@ -1,0 +1,350 @@
+# NEURO-AIF / CLIO マスター計画書・監査台帳（Single Source of Truth）
+
+**最終更新日**: 2026-11-22（JST）  
+**作業ディレクトリ**: `D:\AI\AGI`  
+**文書の位置づけ**: 本プロジェクトにおける**現在地・監査記録・ガバナンス管理のマスター台帳**（旧 `agi_unified_architecture_report.md`, `agi_scale_mismatch_report.md`, `CLIO_PROGRESS_REPORT.md`, `CODEX_PROMPT.md` を統合・廃止）。各 Step の詳細な技術選定・データ契約・実装手順・失敗時の代替手法（Plan B / Plan C）は対になる詳細設計書 **[MASTER_TECHNICAL_BLUEPRINT.md](file:///D:/AI/AGI/MASTER_TECHNICAL_BLUEPRINT.md)** に完全記載している。
+
+---
+
+## 0. 開発・監査ガバナンス体制（役割分担と運用ルール）
+
+個別課題への過適合（ヒューリスティックの継ぎ足し）や計画の拡散を防ぐため、**「実装」と「監査・計画管理」を明確に分離**して運用する。
+
+1. **監査・計画管理担当（本チャット／監査ロール）の責務**:
+   - **コード・実験監査**: 実装担当が作成したコードに対し、オラクル参照・ドメイン知識直書き・対照群へのハンデ・データリークがないかを検査し、ローカル実機で再現コマンドと不変条件テストを実行する。
+   - **異種転移判定（Rule Hold-out 審査）**: 同一規則の配置違い（Layout Hold-out）だけでなく、開発に使っていない**未知規則課題（Rule Hold-out）**でコア無改変のまま比較ベースラインを上回るかを審査する。
+   - **計画の見直しと現在地更新**: 実測結果に基づき、見込みのない複雑化や断絶があればロードマップ自体を軌道修正し、本書の「現在地」「SHA-256 識別子」「次期アクション」を最新化する。
+2. **実装担当（別チャット）の鉄則**:
+   - 監査済みの既存ベースラインファイルを勝手に書き換えず、新コア・新モジュールは独立ファイルとして実装する。
+   - 評価用ホールドアウト規則の中身を見た専用分岐（タスク固有フラグ等）をコアに追加することを厳禁とする。
+
+---
+
+## 1. 現在地サマリ（2026-11-22 時点）
+
+### 1.1 総合評価：**「Step 5A・5B 全工程 `PASS` 到達（47/47 テスト通過）→ 新設横串ゲート Step 5.5（単一統合エージェント＋System 1/2＋ハード安全シールド）移行フェーズ」**
+
+| 対象 | 最新ソース SHA-256（先頭12桁） | 同一規則・未見配置（Layout Hold-out） | 異種規則転移（Rule Hold-out） | 現在の監査判定 |
+|---|---|---|---|---|
+| **Step 5B 出典・時点付き外部知識統合＋実験反証＋Plan B GraphRAG 一式** ([provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py), [knowledge_falsification_adapter.py](file:///D:/AI/AGI/envs/knowledge_falsification_adapter.py), [step5b_knowledge_falsification_benchmark.py](file:///D:/AI/AGI/step5b_knowledge_falsification_benchmark.py), [test_step5b_knowledge_falsification.py](file:///D:/AI/AGI/audit/test_step5b_knowledge_falsification.py)) | `62a517e4eac4` / `b82053e68b67` / `eef706638a81` / `51331b44d642`<br>（`SPEC_STEP5B`: `7c047771de60`） | **47/47 passed** (`199.82s`, 凍結 Step 1〜5A 全 34/34 無改変, `Overlap=0`, `FreezeBitExact=True`)<br>`stale_override` / `unreliable_spoof` / `trusted_but_wrong`: `clio_falsification` (Plan A) が **`100.0%` 制御・`100.0%` 根拠特定・`100.0%` 反証**（`trusted_but_wrong` で `standard_rag=0%`, `provenance_rag=0%` を撃破）<br>`multi_hop_contradiction`: Plan B SQLite `clio_graph_rag` が **`100.0% / 100.0%`**（Plan A 根拠特定 `0.0%` 比 **+100.0%**, 遅延 `idx+q=2.01ms`） | **語彙非重複の未見ドメイン (`unseen_domain=True`)** および **`--shuffle-actions`** の全 8 セルで標準と **bit-exact 同一 `100.0% / 100.0%`**（`FalsifRate=100.0%`, `Overlap=0`） | **`PASS` ✅**<br>（Step 5.5 移行可） |
+| **Step 5A 多物体 AND/OR 複合因果＋適応疎因子グラフ推論一式** ([compound_causal_graph.py](file:///D:/AI/AGI/core/compound_causal_graph.py), [compound_causal_adapter.py](file:///D:/AI/AGI/envs/compound_causal_adapter.py), [step5a_compound_causal_benchmark.py](file:///D:/AI/AGI/step5a_compound_causal_benchmark.py), [test_step5a_compound_causal.py](file:///D:/AI/AGI/audit/test_step5a_compound_causal.py)) | `4a559e00fc0e` / `8f077a3172d0` / `27262cfec93c` / `70206d37227c`<br>（`SPEC_STEP5A`: `6ce7fafdcfa7`） | **40/40 passed** (`190.92s`, 独立検証テスト `7/7` 無改変 `14.46s`, 凍結 Step 1〜4B 全 29/29 無改変, `Overlap=0`, `FreezeBitExact=True`)<br>Part 1 (`seeds=3`, `5→5` 4 規則): `compound_causal` **全 4/4 規則 `100.0%`** (`7.5–9.0`歩; `single_precond` `11.1% / 47.2% / 0.0% / 0.0%`)<br>Part 2: $N=10,14$ は `exact` (`MAE=0.0`), 巡回 $N=60,120$ は `damped_svmp` ($O(E)$, `N=120` で **`7.28×` 高速・`MAE=0.0156`**) | **未見物体数ゼロショット汎化 (`5→8`)** および **`--shuffle-actions`** でも全 4 規則（`and`, `or`, `and_or_mix`, `empty_hand_and`）で **`100.0%`**（標準・置換 bit-exact 一致, `single_precond` `13.9% / 41.7% / 0.0% / 0.0%`） | **`PASS` ✅**<br>（凍結済み） |
+| **Step 4B 連続物理オンライン $\xi$ 同定＋適応 MPPI 一式** ([continuous_mpc.py](file:///D:/AI/AGI/world_model/continuous_mpc.py), [continuous_physics_adapter.py](file:///D:/AI/AGI/envs/continuous_physics_adapter.py), [step4b_continuous_mpc_benchmark.py](file:///D:/AI/AGI/step4b_continuous_mpc_benchmark.py), [test_step4b_continuous_mpc.py](file:///D:/AI/AGI/audit/test_step4b_continuous_mpc.py), [test_step4b_p0_regression.py](file:///D:/AI/AGI/audit/test_step4b_p0_regression.py)) | `2e9b0ed2efe3` / `f27bd0aa2e31` / `5f2c5208edfe` / `15f008ac5b1f` / `c033fdffe71d`<br>（`SPEC_STEP4B`: `d013b4efef5d`） | **33/33 passed** (`185.88s`, 凍結 17/17 無改変, 評価凍結スナップショット一致, `Overlap=0`, RTX 3080 CUDA Peak VRAM **`0.0208 GB <= 2.50 GB`**)<br>標準 (`--seeds 3`): `PostShiftCost` **`1.1750`** (`fixed_mpc 6.9233` 比 **-83.0% / 5.9×**, `SAC 5.9293` 比 **-80.2% / 5.0×**), `RecoverySteps` **`32.08`** (`73.54 / 76.42`), `EvalReturn` **`-113.31`** (`-563.97 / -512.01`) | `--permute-actions`（未知の連続軸・符号反転＋OOD 質量/摩擦/遅延シフト）でも `PostShiftCost` **`1.9940`** (`fixed 7.6804` 比 **-74.0%**, `SAC 9.8757` 比 **-79.8%**), `RecoverySteps` **`48.50`** (`76.42 / 76.42`) と全 3 シードで圧勝 | **`PASS` ✅**<br>（凍結済み） |
+| **Step 4A CLIO-LLM 意味事前知識・反証一式** ([clio_llm_prior.py](file:///D:/AI/AGI/core/clio_llm_prior.py), [semantic_hint_adapter.py](file:///D:/AI/AGI/envs/semantic_hint_adapter.py), [step4a_llm_falsification_benchmark.py](file:///D:/AI/AGI/step4a_llm_falsification_benchmark.py), [test_step4a_llm_prior.py](file:///D:/AI/AGI/audit/test_step4a_llm_prior.py)) | `52bd4332de29` / `92b76109ce2f` / `12af0af2d693` / `e2544e3d207c`<br>（`SPEC_STEP4`: `653259713178`） | **23/23 passed** (`30.25s`, 凍結 12/12 ファイル無改変, 評価凍結スナップショット一致)<br>実機 Ollama `qwen3.5:4b` (`168/168 = 100%` 実 LLM 応答・フォールバック 0 回, `Overlap=0`, `PeakVRAM=3.560 GB <= 5.5 GB`, `unload` 解放確認):<br>標準・置換とも bit-exact:<br>正指示 `FirstSteps`: `33.67 → 12.33` (**-63.4% / 2.73× 高速**)<br>偽指示: 棄却率 **`100.0%`** (`84/84`), `EvalSolve=100.0%`（無劣化） | 語彙非重複パラフレーズ独立プローブ（6 題）で **実機 `qwen3.5:4b` `6/6 (100%)` vs オフライン IDF `0/6 (0%)`**（旧 C3 の上積みゼロ課題を完全克服） | **`PASS` ✅**<br>（凍結済み） |
+| **Step 3c RGB 潜在 EFE 制御一式** ([rgb_latent_planner.py](file:///D:/AI/AGI/core/rgb_latent_planner.py), [latent_efe_heads.py](file:///D:/AI/AGI/world_model/latent_efe_heads.py), [step3c_rgb_control_benchmark.py](file:///D:/AI/AGI/step3c_rgb_control_benchmark.py), [test_step3c_rgb_control.py](file:///D:/AI/AGI/audit/test_step3c_rgb_control.py)) | `74ccebbb5b24` / `d93cec334db9` / `554997ddb34c` / `1e730b53c6a6`<br>（`SPEC_STEP3`: `64458d195720`） | **15/15 passed** (`21.44s`, `grad(z_exo)==0`, `grad(rssm)==0`, FP32+50st `L_ortho` ウォームアップ, 非パディング WM サンプラ, 曖昧性コスト)<br>`Empty-Random-6x6` 生 RGB (`Overlap=0/16`, VRAM `0.64 GB`):<br>標準 **100.0%** (`27.8`歩, `EvalNoise=0.019`, `Codes/K=2.00`, `InvHead=51.7%`, `exo16=0.0055`, 因果介入 **40.6×** / `R²_RBF(exo)=0.907` vs `R²_RBF(endo)=0.033`)<br>置換 **100.0%** (`15.1`歩, `EvalNoise=0.027`, `Codes/K=3.00`, `InvHead=49.6%`, `exo16=0.0049`, 因果介入 **43.3×** / `R²_RBF(exo)=0.865` vs `R²_RBF(endo)=-0.109`) | 盲目行動置換下でも生 RGB 64×64 のみで **100.0% (`15.1`歩)**・`no_cib` 比 **3.2× 高速到達**・Noisy-TV 抑止 (`0.027`) を実証 | **`PASS` ✅**<br>（凍結済み） |
+| **Step 3a/3b RGB 世界モデル一式** ([factorized_rssm.py](file:///D:/AI/AGI/world_model/factorized_rssm.py), [rgb_minigrid_adapter.py](file:///D:/AI/AGI/envs/rgb_minigrid_adapter.py), [test_step3a_world_model.py](file:///D:/AI/AGI/audit/test_step3a_world_model.py), [train_step3_world_model.py](file:///D:/AI/AGI/train_step3_world_model.py)) | `489749b3055b` / `ec8f357e8216` / `399ef5f40059` / `8b371633469a`<br>（凍結維持・Step 3c 後も 4/4 一致） | **2/2 passed** (`8.98s`, 全黒リーク `z_diff<1e-6`・勾配境界 4 項目)<br>`DoorKey-6x6` 生 RGB (`Overlap=0/32`, VRAM `0.41 GB`):<br>標準 `R^2_exo(endo)=0.048` vs `R^2_exo(exo)=0.763`（`no_cib` `0.384 / 0.058`）, `InvHead=47.9%`（移動・旋回 **91.7%**, 全黒 `16.7%`）<br>置換 `R^2_exo(endo)=0.084` vs `R^2_exo(exo)=0.745`（`no_cib` `0.324 / 0.035`）, `InvHead=51.0%`（全黒 `14.0%`） | 行動置換下でも同一分離＆逆動態精度を維持（`Codes/K=2.81/16`, 全 16 スロット非崩壊） | **`PASS` ✅**<br>（凍結済み） |
+| **Step 2b 階層計画一式** ([hierarchical_planner.py](file:///D:/AI/AGI/core/hierarchical_planner.py), [step2_benchmark.py](file:///D:/AI/AGI/step2_benchmark.py), [test_step2b_hierarchical.py](file:///D:/AI/AGI/audit/test_step2b_hierarchical.py)) | `99a063572b40` / `a3427c19a7b3` / `1a82fd929843` | **10/10 passed** (`13.61s`, 41 属性凍結・520 ノード拡張・16/16 `GoalSpec` 反転・ckpt 行動列完全一致)<br>`MultiRoom-N6` 標準 **72.9%** (`83.6`歩, Flat 8.3% 比 **+64.6%**) / 置換 **66.7%** (`83.0`歩, Flat 0.0% 比 **+66.7%**)<br>`ObstructedMaze-1Dlhb-v0` **2.1%** (`Box→Key 24/25`, `c_star=1 LCB=0.640`, 開扉後鍵保持による空手制約未達) | 三重同時置換（49 パッチ＋3 チャネル＋8 行動）不変性確認済み | **`CONDITIONAL PASS` ✅**<br>（`1Dlhb` は Step 5 へ分離） |
+| **Step 2a 基盤一式** ([blackbox_step2_adapter.py](file:///D:/AI/AGI/envs/blackbox_step2_adapter.py), [checkpoint.py](file:///D:/AI/AGI/core/checkpoint.py), [test_step2a_adapter.py](file:///D:/AI/AGI/audit/test_step2a_adapter.py)) | `1b36eb5b8477` / `a18760155572` / `166f5545a06e`<br>（`core/__init__`: `a327640a34b1`, `envs/__init__`: `b748310ae4e5`, `reorganize`: `784e72fbf6e9`） | **5/5 passed** (`real_minigrid 3.2.0`)<br>`MultiRoom-N6` / `ObstructedMaze-1Dlhb/2Dlhb/Full` 全グリッド＋`box.contains` SHA-256 (`Overlap=0`)・8 行動（`drop`/`noisy_tv` 上限進行）・CIB 収束後 35 属性不変・内蔵 SHA-256 破損検知・整理後回帰 **10/10 PASS** | — | **`PASS` ✅** |
+| **Step 1 新コア** ([neuro_aif_general_planner.py](file:///D:/AI/AGI/neuro_aif_general_planner.py)) | `7933ee9c93eb` | `DoorKey-8x8` **95.8%**, `6x6` **70.8%**<br>`Stage 2` 標準 **60.4%** / 置換 **66.7%**<br>`Continual C4` 標準 **85.4%** / 置換 **95.8%** (ALL PASS) | `backtrack_door` **72.9%** (対照 0.0%)<br>`device_sequence` **100.0%** (対照 20.8/47.9%)<br>`consumable_craft` **83.3%** (対照 31.2/43.8%)<br>`reversible_switch` **62.5%** (対照 35.4/56.2%) | **`CONDITIONAL PASS` ✅**<br>（Step 2 移行可） |
+| **Step 1 不変条件テスト** ([test_general_planner_invariants.py](file:///D:/AI/AGI/test_general_planner_invariants.py)) | `c8d0922054c4` | **5/5 passed**（Step 2a 整理後も `audit/test_stage3_invariants.py` と計 **10/10 passed in 121.65s**） | — | **PASS ✅** |
+| **Step 1 C4 独立再現** ([general_continual_c4.py](file:///D:/AI/AGI/general_continual_c4.py)) | `61a29e56c64f` | 標準 `CombZS 85.4% (+22.9%)` / 置換 `95.8% (+12.5%)`（`deepcopy`・別シード・`_action_perm` コピー） | — | **PASS ✅ (P1〜P4)** |
+| **旧ベースライン群** (`pure_latent` / `stage2` / `c4` + `audit/`) | `e41178433b3e` / `5824e2c72731` / `1d71846760b0` | 旧不変条件 **15/15 passed**, 鍵扉専用ベンチ全 PASS（旧 `clio_*` / `general_core` 計 5 件は `legacy/` 退避済み） | 旧 C4 コア：`backtrack` 25.0% / `device_seq` 0.0% | 凍結基準（維持） |
+| **旧 CMN-SR 系** ([cmn_sr_v9.py](file:///D:/AI/AGI/cmn_sr_v9.py), [cmn_sr_v11.py](file:///D:/AI/AGI/cmn_sr_v11.py)) | `d603db6758cd` / `95bf4e2b08bc` | 10万ノード疎グラフ動作 27.35ms（77.6MB） | 公式 ARC `evaluation` **1/400問 (0.25%)** | Step 6 検証まで保留 |
+
+### 1.2 Step 1 監査で実証されたこと・Step 2 への持ち越し課題
+* **実証された進歩（旧コアからの脱却）**:
+  - 扉強制バイパス（`ep_post_cross_fwd`）・固定インデックス（`26`/`27`）・`[:147]` スライス・`N_ACTIONS=6` 固定を撤廃し、`p_self` / `p_star` / `c_star` の純粋統計同定と `p_self is not None` 因果ガードを実現した。
+  - 同一無改変コアで、`backtrack_door`（旧 25.0% → **72.9%**）、`device_sequence`（旧 0.0% → **100.0%**）、未知ルール `consumable_craft`（**83.3%**）、`Continual C4`（標準 **85.4%** / 置換 **95.8%**、P1〜P4 全 PASS）および全 35 長期属性凍結を含む不変条件 5/5 PASS を達成した。
+* **Step 2 以降へ持ち越す既知の数値未達・構造課題**:
+  1. **単色環境での `c_star=None` 化**: `DoorKey-6x6-v0`（`70.8%`）は全 3 シードで `p_self=27, p_star=26, learned_c_star=1` を正しく同定したが、色不一致失敗ログがない単色環境のため評価時に `c_star=None` となり取りこぼしが発生した。
+  2. **長視野・多段階探索の効率**: `Stage 2`（10×10 3 ドア混合・不可逆罠）で `60.4% / 66.7%` に留まっており、Step 2 の階層的サブゴール計画で改善する。
+  3. **可逆 AND 複合前提**: `reversible_switch`（`62.5%`）は単一イベント前提帰納の限界であり、Step 5A（AND/OR 複合因果）で本格解消する。
+  4. **軽微な残存整理**: `range(3)` / `_tok_to_id` の 3 チャネル前提と `bneck_boost=3.5` は Step 2〜3 で完全汎用化する。
+
+---
+
+## 2. 統合 AGI 構想の再定義（スコープの集中と理論基盤）
+
+### 2.1 研究の主軸（何を新規に作り、何を既存技術に委ねるか）
+単一 RTX 3080（10GB VRAM）で実現不可能または非本質的な要素（$10^9$ スパイクニューロン計算、STDP 局所学習の模倣、MMLU 等の静的知識暗記競争）は**計画から正式に除外**し、本研究のコア貢献を以下に集中させる。
+
+* **目指す AGI コアの定義**:
+  **「未知の環境において、生観測から制御可能な因子表現と因果前提（do-calculus 的介入効果）をオンラインで獲得し、誤った事前仮説を物理試行で反証し、過去データを破棄しても睡眠統合でスキルを再結合して異種・複合課題を少ない試行で解くモデルベース自律知能」**
+* **活用する既存技術**: PyTorch/CUDA、Gymnasium/MiniGrid、`pytest`、軽量 CNN / 離散因子 RSSM（Dreamer 系）、MPC（モデル予測制御）、BM25/埋め込み検索、ローカル軽量 LLM（Ollama）。
+* **新規開発する中核技術**:
+  1. **因子化潜在表現上の汎用「前提・効果（Precondition-Effect）」因果学習と計画器**（離散トークンから生 RGB へそのまま接続可能な統一構造）。
+  2. **自己教師あり因果情報ボトルネック（CIB）**による外生妨害刺激（Noisy-TV 等）のオンライン遮蔽。
+  3. **閉ループ仮説反証（CLIO）**：言語指示や LLM 事前知識を「棄却可能な事前分布」として扱い、介入失敗時に即座に枝刈りする機構。
+  4. **多時間スケール睡眠統合（MTCA: SWS 構造保護 ＋ REM 潜在ロールアウト合成）**。
+  5. **Audit-Proof 検証基盤**：0% Overlap、評価時長期記憶凍結、行動・空間・属性置換不変性、および **Rule Hold-out（未知規則転移）** ゲート。
+
+### 2.2 理論定式化（名目ではなく実装と一致させる数理骨格）
+1. **変分自由エネルギー（VFE: 知覚とモデル学習）**:
+   $$\mathcal{F}(o_t, \phi, \theta) = D_{\mathrm{KL}}\!\left[q(z_t \mid o_{\le t}, a_{<t}; \phi)\,\|\,p(z_t \mid z_{t-1}, a_{t-1}; \theta)\right] - \mathbb{E}_{q}[\ln p(o_t \mid z_t; \theta)]$$
+   ここで潜在状態 $z_t = (z_{t,1}, \dots, z_{t,K})$ は**単一密ベクトルではなく $K$ 個の因子（スロット／状態変数）に分解された表現**とする（Stage 5 での全廃棄を防ぐ鍵）。
+2. **因果情報ボトルネック（CIB: 外生ノイズ遮蔽）**:
+   行動介入 $a_t$ に対して予測分布が変化しない（制御不能な）観測成分や高分散ランダム成分を潜在遷移から切り離し、$I(O_t; Z_t)$ を抑えつつ介入予測力 $I(Z_t, A_t; Z_{t+1})$ を最大化する。
+3. **期待自由エネルギー（EFE: 探索と目標達成の統一）**:
+   $$\mathcal{G}(\pi) = \sum_{\tau} \Big( \underbrace{D_{\mathrm{KL}}[q(z_\tau \mid \pi)\,\|\,p_{\text{goal}}(z_\tau)]}_{\text{Pragmatic Risk（目標到達）}} - \underbrace{\mathbb{E}_{q}[D_{\mathrm{KL}}[q(\theta, z_\tau \mid o_\tau, \pi)\,\|\,q(\theta, z_\tau \mid \pi)]]}_{\text{Epistemic Value（未知遷移・未検証仮説の探索）}} \Big)$$
+   手動の優先度定数（`w = 3.2, 2.8...`）の羅列ではなく、目標到達確率と未試行遷移の情報利得から行動価値を算出する。
+4. **計算量とハードウェア制約（RTX 3080 / 10GB VRAM の現実解）**:
+   - $O(N^2)$ 密共分散は持たず、対角またはブロック対角精度＋疎因子グラフ（エッジ数 $E$ に対し $O(E)$）に限定する（※低ランクランク $r$ 補正時の Woodbury 縮約分解は $O(N r^2 + r^3)$、単一求解は $O(N r + r^2)$ であり、密逆行列は生成しない）。
+   - 世界モデル学習時のピーク VRAM は **2.5 GB 以下** を厳守する。LLM 連携時は常駐可能な軽量モデル（1.5B〜4B クラス）との同時常駐、または `keep_alive=0` 明示解放後のピーク実測を必須とする。
+
+---
+
+## 3. 改訂マスターロードマップ（Step 1 〜 Step 7）
+
+旧計画の「Stage 1〜4 を作った後に Stage 5 で全部捨てる断絶」と「Stage 8〜11 の戦線拡散」を解消し、**すべての段階で前段階の計画コアをそのまま継承し、Step 5.5 横串統合ゲート・Step 6 厳密オラクル拡張・Step 7 法則発見まで一気通貫で結ぶロードマップ**へ再編する。
+
+| Step | フェーズ名 | 実装する中身 | 比較対象（対照群） | 昇格ゲート（Audit-Proof + Rule/Law Hold-out） | 状態 |
+|---|---|---|---|---|---|
+| **Step 1** | **汎用因子因果プランナへのコア刷新** *(旧 Stage 1〜3 再統合)* | 鍵・扉・持ち物・3操作前提を完全撤廃。因子状態 $z=(z_1,\dots,z_K)$ 上で任意の操作の `(前提条件, 状態変化効果)` を介入経験から推定し、目標までの多段手順を逆算・再計画するコア（SWS スキーマ保存＋REM 遷移合成を含む）を新設 | ①単純探索（CIB＋新奇性）<br>②遷移グラフ計画のみ（規則学習なし）<br>③旧 Stage 3 コア | ・既存の DoorKey / MultiKey / Continual C4 で `>=80%`<br>・`transfer_probe.py`（引き返し・装置順序）で対照群を有意に上回り `>=80%`<br>・**開発未使用の別規則課題（AND/OR 前提・逆転規則等）でコア無改変 PASS**<br>・不変条件テスト全 PASS | **`CONDITIONAL PASS` ✅**<br>（`7933ee9c93eb`: C4 両 PASS, `device_seq 100%`, `craft 83.3%`, `backtrack 72.9%`, 5/5 不変条件 PASS） |
+| **Step 2** | **環境接続の正規化・長視野階層計画・状態永続化** *(旧 Stage 4 + Stage 7 基盤)* | ①アダプタの `drop` 欠落修正と全オブジェクトを含む配置指紋の完全化、②構造化ゴール／指示入力チャネルとチェックポイント保存・再開機構の実装、③Step 1 コア上のフラット計画 vs ボトルネック／固有オプション階層計画の実装 | 同一行動集合・同一観測履歴を持つ**フラット計画**（Step 1 コアそのまま） | ・`MultiRoom-N6` / `ObstructedMaze-1Dlhb` で `>=80%` かつフラット計画に対し成功率または展開ノード数・計画時間で明確に優位<br>・同一配置での指示反転追従 PASS、途中停止からの完全状態復元 PASS | **`CONDITIONAL PASS` ✅**<br>（2a `PASS` / 2b `99a063572b40`: `MultiRoom-N6` `72.9%/66.7%` Flat比`+64.6/+66.7%`, 10/10 PASS; `1Dlhb` `2.1%` は Step 5 へ分離） |
+| **Step 3** | **生 RGB 因子化世界モデルとの接続** *(旧 Stage 5 + Stage 8 知覚統合)* | `49×3` 離散トークン入力を廃止。生 RGB 画像から離散因子潜在 $z=(z_1,\dots,z_K)$（CNN + Patch/Slot 離散 RSSM + 変分 CIB）を学習し、**Step 1〜2 の計画・睡眠コアまたは共通潜在 EFE プランナーを生 RGB 上で動かす** | ①ランダム方策<br>②CIB 無効世界モデル (`no_cib`) | ・物体 ID・色ラベル・正解状態 `s_gt` なしの生 RGB のみで外生妨害・Noisy-TV 下の制御 `>=75%`・`EvalNoise <= 0.05`・非崩壊 CIB 分離<br>・学習時ピーク VRAM `<= 2.0 GB` 実測 | **`PASS` ✅**<br>（3a/3b `489749b3055b` + 3c `74ccebbb5b24`: 標準・置換とも **`100.0%`**, `EvalNoise 0.019/0.027`, 因果介入 40.6×/43.3×, VRAM `0.64 GB`） |
+| **Step 4** | **意味事前知識（CLIO-LLM）と連続物理適応の検証** *(旧 C3 見直し + Stage 6)* | ①**LLM 連携**: 匿名記号ではなく言語指示・意味観測から初期仮説を与え、誤指示の反証と「LLM なしに対する初回成功試行数の短縮」を検証。<br>②**連続制御**: 連続行動環境でオンライン物理パラメータ $\xi$ 同定＋MPC を実装（CMN-SR との人工的な抱き合わせは廃止） | ①オフライン先頭選択（LLM なし）<br>②固定物理モデル MPC / SAC | ・LLM 連携がオフライン対照に対し**初回成功までの試行数を統計的に短縮**し、かつ偽指示棄却 `>=90%`<br>・摩擦・質量・遅延変化後の適応コストと回復時間で固定 MPC・SAC を上回る | **`PASS` ✅**<br>（4A `52bd4332de29`: 棄却 `100%`, 換言 `6/6 vs 0/6`, VRAM `3.56 GB` / 4B `2e9b0ed2efe3`: 適応コスト `-83% / -74%`, VRAM `0.02 GB`） |
+| **Step 5** | **多物体複合因果・外部知識反証** *(旧 Stage 8 後半 + Stage 9)* | ①多物体環境での AND/OR 複合因果学習と因子グラフ推論（小規模厳密推論 vs SVMP の計算時間・精度比較）。<br>②出典・時点付き文書検索（BM25＋埋め込み → 必要時のみ GraphRAG）と矛盾情報の実験／照合による反証 | ①記号評価／厳密 Sum-Product<br>②標準 RAG（BM25＋埋め込み再順位付け） | ・未見の物体数・AND/OR 混合規則で `>=80%`（SVMP は厳密推論より高速かつ許容誤差内の場合のみ採用）<br>・矛盾文書混入下で根拠特定・正答率 `>=80%` | **`PASS` ✅**<br>（5A `4a559e00fc0e`: 全 4 規則・未見 `5→8` **`100.0%`**, `N=120` SVMP `7.28×` / 5B `62a517e4eac4`: 全 4 矛盾・未見ドメイン **`100.0% / 100.0%`**, Plan B GraphRAG `+100%` 根拠特定, 47/47 PASS） |
+| **Step 5.5** | **横串統合ゲート（Unified Core Integration Gate）＋安全・実時間基盤** *(新設)* | 既存 39 凍結ファイル無改変で、生 RGB CIB（Step 3）＋AND/OR 複合因果（Step 5A）＋矛盾・敵対的文書インジェクション反証（Step 4A/5B）＋MTCA 睡眠＋**System 1/2 動的切替＋ハード安全シールド**を単一エージェントへ統合（Phase 2 で連続 MPPI 接続） | ①`ablation_no_cib`<br>②`ablation_no_prior`<br>③`ablation_no_falsify`<br>④`no_shield` | ・生 RGB＋行動置換下で `EvalSolve >= 80%`, `EvalNoise <= 0.05`, `TrapRate == 0.0%`<br>・正文書 `FirstSteps -30%`, 偽／敵対的文書棄却 `>= 90%`, 睡眠保持 `>= 85%`, Rule Hold-out `>= 75%`<br>・同一プロセス Peak VRAM **`<= 5.5 GB`**, System 1 `< 5 ms/step`, `pass^k`・因果証跡出力 | **次ここ 🔄** |
+| **Step 6** | **他者信念・選好推論（ToM）と検証駆動型ツール／厳密オラクル獲得** *(拡張版)* | **6A**: 深さ 1 粒子信念フィルタ＋最小質問 EFE＋較正 `ABSTAIN`＋**ユーザー選好 $p_{\text{goal}}$ の MTCA 睡眠永続化**。<br>**6B**: 実行誘導型探索＋Wake-Sleep 圧縮＋**`HypothesisProposer` 抽象化（A）・検証済みスキル構造 RAG（B）・反証反復（C）**＋**OR-Tools / Z3 二重反証（UNSAT Core＋独立仕様チェック）**（Lean 4 は任意プラグイン；FEP/CIB/安全/監査改変ハード禁止）。<br>**6C（コア外任意デモ）**: 同一強 LLM ワンショット vs NEURO-AIF 反証・選好ループ対照 | ①固定質問プロトコル／共有履歴のみ<br>②固定 DSL 列挙探索・単体ソルバ（二重反証なし） | ・未見協調相手・選好課題で `>=80%`・最小質問・適切棄権・セッション跨ぎ選好維持<br>・未見規則＆組合せ制約課題で Silent Wrong 0 件・固定探索を上回り既存全不変条件破壊 0 件 | 未着手 ⬜ |
+| **Step 7** | **系統的残差駆動の新状態変数・保存量・数式法則発見 ＋ EFE 決定実験** *(新設・フロンティア)* | 既知観測空間・数式基底内で、①制御不能ノイズ（$z_{\text{exo}}$）と系統的予測残差の分離、②軽量シンボリック回帰＋MDL による新変数・保存量・非線形法則発見、③EFE 決定実験による最小試行の理論置換と複数レジーム並存保持（※概念公理そのものの発明は対象外） | ①固定物理モデル<br>②ランダム介入探索<br>③非構造 MLP 残差補正 | ・Law / Variable Hold-out で OOD 外挿誤差が MLP 残差を有意に下回り、EFE 決定実験がランダム介入より有意に少ない試行で正解法則を同定、複数レジーム切替を維持 | 未着手 ⬜ |
+
+---
+
+## 4. 現時点の実測証跡アーカイブ（2026-11-20 確定記録）
+
+### 4.1 実行環境仕様
+- **OS / Python**: Windows x64, PowerShell, Python `3.14.5`, NumPy `2.4.6`, Gymnasium `1.4.0`, MiniGrid `3.2.0`, `pytest 9.1.1`
+- **GPU**: NVIDIA GeForce RTX 3080 (`10,240 MiB`), PyTorch `2.11.0+cu128` (`torch.cuda.is_available() == True`)
+- **ローカル LLM**: Ollama `0.40.16`, `qwen3.5:4b` (`2a654d98e6fb`, Q4, 実測常駐 `3.560 GB` VRAM), `qwen3.5:9b` (`56671c2ab938`, Q4_K_M, 約 `6.2 GB` 占有)
+
+### 4.2 Step 1 汎用因子因果コア実測値（2026-11-20 ローカル実機確定、`neuro_aif_general_planner.py` = `7933ee9c93eb`）
+1. **不変条件テスト (`test_general_planner_invariants.py`, `c8d0922054c4`)**:
+   - **5/5 PASS** (`145.04s`): `Overlap=0`、全 35 長期属性凍結、行動置換（`>=0.75`）、2-seed 49 パッチ＋3 チャネル同時置換（`>=0.75`）、フェーズ消去／エピソードリセット。
+2. **Continual C4 独立再現 (`general_continual_c4.py`, `61a29e56c64f`, `train_ep=60, seeds=3, deepcopy 評価`)**:
+   - 標準: `T1_Post=95.8% (Ret=102.2%, plastic=50.0%)`, `T2=95.8%`, `CombZS=85.4%` vs `sws_only=62.5%` (`+22.9%`), `Noise=0.006/0.000`, `Ov=0` → **P1〜P4 ALL=PASS**
+   - 行動置換: `T1_Post=100.0% (Ret=111.6%, plastic=52.1%)`, `T2=95.8%`, `CombZS=95.8%` vs `sws_only=83.3%` (`+12.5%`), `Noise=0.005/0.000`, `Ov=0` → **P1〜P4 ALL=PASS**
+3. **異種転移プローブ (`transfer_probe.py`, `a55065d4f0a7`, `train_ep=60, seeds=3`)**:
+   - `backtrack_door`: `EvalSolve=72.9%` (`MeanSteps=129.2`, `FirstSolveEp=22.3`, `simple=0.0%`, `trans=0.0%`, `Overlap=0/48`) → **PASS**
+   - `device_sequence`: `EvalSolve=100.0%` (`MeanSteps=42.2`, `FirstSolveEp=3.3`, `simple=20.8%`, `trans=47.9%`, `Overlap=0/48`) → **PASS**
+4. **未知ルール評価 (`heldout_rule_suite.py`, `58d7228fffd7`, `train_ep=60, seeds=3`)**:
+   - `consumable_craft`: `EvalSolve=83.3%` (`MeanSteps=62.4`, `FirstSolveEp=7.3`, `simple=31.2%`, `trans=43.8%`, `Overlap=0/48`) → **PASS**
+   - `reversible_switch`: `EvalSolve=62.5%` (`MeanSteps=90.7`, `FirstSolveEp=5.3`, `simple=35.4%`, `trans=56.2%`, `Overlap=0/48`) → **WARN（AND 複合前提・可逆再反転が Step 5A 課題）**
+5. **Stage 1/2 回帰 (`general_core_regression.py`, `abfa43f5233e`, `real_minigrid`)**:
+   - `DoorKey-6x6-v0`: `EvalSolve=70.8%` (`MeanSteps=60.0`, `seed0:9/16, seed1:12/16, seed2:13/16`, 全 3 seed で `p_self=27, p_star=26, learned_c_star=1`, 単色環境で評価時 `c_star=None`)
+   - `DoorKey-8x8-v0`: `EvalSolve=95.8%` (`MeanSteps=64.9`, `Overlap=0/48`) → **PASS**
+   - `Stage 2`: 標準 `60.4%` (`MeanSteps=218.6`) / 行動置換 `66.7%` (`MeanSteps=186.3`, `Overlap=0/48`) → **WARN（Step 2 階層計画で長視野効率改善予定）**
+
+### 4.3 Step 2a 基盤モジュール実測値（2026-11-20 ローカル実機確定、`PASS`）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [envs/blackbox_step2_adapter.py](file:///D:/AI/AGI/envs/blackbox_step2_adapter.py) (`1b36eb5b8477`, 2a 確定時 `ac9be9c98b5e`＋疑似環境 `1Dlhb` の `pickup(blue ball)` 報酬同期), [core/checkpoint.py](file:///D:/AI/AGI/core/checkpoint.py) (`a18760155572`), [audit/test_step2a_adapter.py](file:///D:/AI/AGI/audit/test_step2a_adapter.py) (`166f5545a06e`), [core/\_\_init\_\_.py](file:///D:/AI/AGI/core/__init__.py) (`a327640a34b1`), [envs/\_\_init\_\_.py](file:///D:/AI/AGI/envs/__init__.py) (`b748310ae4e5`), [reorganize_step2.py](file:///D:/AI/AGI/reorganize_step2.py) (`784e72fbf6e9`)
+- **実機 `real_minigrid 3.2.0` 検証結果**:
+  1. `audit/test_step2a_adapter.py`: **5/5 PASS** (`2.13s`)。`MiniGrid-MultiRoom-N6-v0` / `MiniGrid-ObstructedMaze-1Dlhb-v0` 双方で `using_real_gym=True`・`Overlap=0`・全 8 行動疎通・CIB 収束後（`p_clean is not None`, `sum(act_trials) > 0`）35/35 長期属性凍結不変性を確認。
+  2. 全グリッド＋`box.contains` 指紋プローブ: `ObstructedMaze-1Dlhb-v0`（1箱）・`2Dlhb-v0`（2箱）・`Full-v0`（7箱）の全 3 環境で、`u.grid.encode()` バイト列が完全同一のまま `box.contains` のみ変更しても SHA-256 指紋が変化（`fp_changed=True`）することを確認。
+  3. 物理 `drop` & `ACT_NOISY_TV` 上限終了: `1Dlhb` seed 42 にて `pickup(3)→drop(4)` の実機移動を確認。`MultiRoom-N6` で `ACT_NOISY_TV` 連続実行時に `_ep_steps` が進行し `max_steps=120` で厳密に `done=True` を返すことを確認。
+  4. アトミックチェックポイント (`core/checkpoint.py`): `tempfile` + `os.fsync` + `os.replace` で残存 `.tmp` ゼロ。エンベロープ内蔵 `sha256_12` 照合により `payload_bytes` 1bit 改ざんで `ValueError('Checkpoint integrity mismatch: ...')` を送出することを確認。
+  5. ディレクトリ整理後回帰確認: `reorganize_step2.py --apply` で旧 5 ファイル（`neuro_aif_general_core.py`, `clio_a1c_fixed/a1d/a2_cib/a3_mtca_sleep.py`）のみ `legacy/` へ移動し、凍結 Stage 1〜3 ファイル無変更・`test_general_planner_invariants.py`＋`audit/test_stage3_invariants.py` **10/10 PASS (`121.65s`)** を確認。
+
+### 4.4 Step 2b 階層ボトルネック計画実測値（2026-11-20 ローカル実機確定、`CONDITIONAL PASS`）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [core/hierarchical_planner.py](file:///D:/AI/AGI/core/hierarchical_planner.py) (`99a063572b40`), [step2_benchmark.py](file:///D:/AI/AGI/step2_benchmark.py) (`a3427c19a7b3`), [audit/test_step2b_hierarchical.py](file:///D:/AI/AGI/audit/test_step2b_hierarchical.py) (`1a82fd929843`)
+- **実機 `real_minigrid 3.2.0` 検証結果**:
+  1. **不変条件・基盤テスト (`audit/test_step2a_adapter.py` + `audit/test_step2b_hierarchical.py`)**: **10/10 PASS (`13.61s`)**。全 41 長期属性の CIB 収束後凍結不変性、520 ノード動的拡張（450 固定上限撤廃）、16/16 構造化 `GoalSpec` 反転、チェックポイント保存前後 40 ステップ行動列＆報酬完全一致、`reset()` 直後初期配置指紋 `Overlap=0` を確認。
+  2. **置換不変性プローブ**: 49 パッチ＋3 チャネル (`c_perm=[0,2,1]`)＋8 行動シャッフルの三重同時置換で `p_self`/`p_star` 完全一致・`class_effect_sigs` 自動追従を確認。`MultiRoom-N6 --shuffle-actions` 全 3 seed で `fwd_act→phys=2` 完全分離＆逆変換（開扉→閉扉）混入ゼロを確認。
+  3. **`MiniGrid-MultiRoom-N6-v0`（`train_ep=40, eval_ep=16, seeds=3`）**:
+     - 標準: `flat` `8.3%` (`116.6`歩) vs `hierarchical` **`72.9%`** (`83.6`歩, **Flat 比 `+64.6%`**, `EvalNoise=0.000`, `Overlap=0/48`)
+     - 行動置換: `flat` `0.0%` (`120.0`歩) vs `hierarchical` **`66.7%`** (`83.0`歩, **Flat 比 `+66.7%`**, `EvalNoise=0.000`, `Overlap=0/48`)
+  4. **`MiniGrid-ObstructedMaze-1Dlhb-v0`（既知未達課題として Step 5 へ分離）**:
+     - `flat` `0.0%` (`288.0`歩) vs `hierarchical` **`2.1%`** (`286.6`歩, `EvalNoise=0.000`, `Overlap=0/48`)。25 ep 内部プローブで `Box→Key 24/25`, `c_star=1 (LCB=0.640)`, `door_opens=6/25` を達成したが、①開扉後も鍵を保持したまま Room 1 へ進入し `pickup(blue ball)` が空手条件で不発になる点、②単一スロット障害物退避の反復振動（`ball_pickups=110, ball_drops=108`）が未解決。過適合ヒューリスティックの継ぎ足しを避け、空手前提条件・複合空間計画は Step 5 で扱う。
+
+### 4.5 Step 3a / 3b 生 RGB CIB-RSSM 世界モデル＆因果分離実測値（2026-11-20 ローカル RTX 3080 実機確定、`PASS`）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [world_model/factorized_rssm.py](file:///D:/AI/AGI/world_model/factorized_rssm.py) (`489749b3055b`), [envs/rgb_minigrid_adapter.py](file:///D:/AI/AGI/envs/rgb_minigrid_adapter.py) (`ec8f357e8216`), [audit/test_step3a_world_model.py](file:///D:/AI/AGI/audit/test_step3a_world_model.py) (`399ef5f40059`), [train_step3_world_model.py](file:///D:/AI/AGI/train_step3_world_model.py) (`8b371633469a`), [SPEC_STEP3.md](file:///D:/AI/AGI/SPEC_STEP3.md) (`5d650ff5e11f`), [world_model/\_\_init\_\_.py](file:///D:/AI/AGI/world_model/__init__.py) (`8215b68c2813`)
+- **実機 RTX 3080 (`PyTorch 2.11.0+cu128`, BF16) / `real_minigrid 3.2.0` 検証結果**:
+  1. **Step 3a 基盤・勾配境界テスト (`audit/test_step3a_world_model.py`)**: **2/2 PASS (`8.98s`)**。1% Unimix（サンプリング＆KL）、正規化二乗相関 `L_ortho`（`exo_head grad > 1e-6`）、`L_inv/L_kl_endo → exo_head == 0.0`、`L_ortho → post_head == 0.0`、`post_head(emb)` からの `h_prev` 構造排除による全黒フレーム `z_diff < 1e-6`、`FactorBelief(int32[16], float32[16], ())` 契約一致、および既存 Step 2 回帰 **10/10 PASS** を確認。
+  2. **Step 3b 生 RGB 因果分離ベンチマーク (`MiniGrid-DoorKey-6x6-v0`, `train=320, eval=32, T=16, epochs=60`, 同一 `ridge=0.1`, `Overlap=0/32`, `using_real_gym=True`)**:
+     - **標準 (`shuffle_actions=False`)**:
+       - `no_cib`: `InvProbe=11.7% (Head=5.6%, Blk=0.0%)`, `R^2_exo(endo)=0.384`, `R^2_exo(exo)=0.058`, `MSE=0.0056 (exo16=0.0648)`, `VRAM=0.41 GB` (`198.6s`)
+       - `cib_rssm`: `InvProbe=20.0%` (**`Head=47.9%`**, **`Blk=16.7%`**), **`R^2_exo(endo)=0.048`**, **`R^2_exo(exo)=0.763`**（15.9 倍分離）, **`MSE=0.0022 (exo16=0.0119)`**, `Codes/K=2.1`, **`VRAM=0.41 GB`** (`193.3s`), ckpt `ckpts_step3b/cib_rssm_doorkey6x6.pkl` (`db90bfe14538`)
+     - **行動置換 (`shuffle_actions=True`)**:
+       - `no_cib`: `InvProbe=25.0% (Head=15.6%, Blk=17.7%)`, `R^2_exo(endo)=0.324`, `R^2_exo(exo)=0.035`, `MSE=0.0057 (exo16=0.0676)`, `VRAM=0.41 GB` (`171.5s`)
+       - `cib_rssm`: `InvProbe=25.8%` (**`Head=51.0%`**, **`Blk=14.0%`**), **`R^2_exo(endo)=0.084`**, **`R^2_exo(exo)=0.745`**（8.9 倍分離）, **`MSE=0.0032 (exo16=0.0294)`**, `Codes/K=2.7`, **`VRAM=0.41 GB`** (`190.0s`), ckpt `ckpts_step3b/cib_rssm_doorkey6x6_shuf.pkl` (`e77b4106007b`)
+  3. **監査官追加プローブ (`cib_rssm_doorkey6x6.pkl`)**:
+     - 行動別 `InvHead` 精度: `left=100.0% (60)`, `right=100.0% (58)`, `fwd=78.4% (74)` → **移動・旋回計 `91.7%`** / 視覚無変化 no-op `{pickup, drop, toggle, done}` 計 **`14.9%`**（理論最適挙動・リークゼロを確認）。
+     - 全 512 評価フレーム上の離散コード使用率: **`2.81 / 16`（`min=2, max=4`、全 16 スロット非崩壊）**。
+
+### 4.6 Step 3c End-to-End 生 RGB 64×64 潜在 EFE 制御実測値（2026-11-20 ローカル RTX 3080 実機確定、`PASS`）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [core/rgb_latent_planner.py](file:///D:/AI/AGI/core/rgb_latent_planner.py) (`74ccebbb5b24`), [world_model/latent_efe_heads.py](file:///D:/AI/AGI/world_model/latent_efe_heads.py) (`d93cec334db9`), [step3c_rgb_control_benchmark.py](file:///D:/AI/AGI/step3c_rgb_control_benchmark.py) (`554997ddb34c`), [audit/test_step3c_rgb_control.py](file:///D:/AI/AGI/audit/test_step3c_rgb_control.py) (`1e730b53c6a6`), [SPEC_STEP3.md](file:///D:/AI/AGI/SPEC_STEP3.md) (`64458d195720`)
+  - 凍結 Step 3b 4 ファイル（`factorized_rssm.py: 489749b3055b`, `rgb_minigrid_adapter.py: ec8f357e8216`, `test_step3a_world_model.py: 399ef5f40059`, `train_step3_world_model.py: 8b371633469a`）は完全無改変一致。
+- **実機 RTX 3080 (`PyTorch 2.11.0+cu128`, FP32) / `real_minigrid 3.2.0` 検証結果**:
+  1. **構造・勾配隔離・非パディング・曖昧性コスト・回帰テスト**: `audit/test_step3c_rgb_control.py` + `test_step3a` + `test_step2a` + `test_step2b` 計 **15/15 PASS (`21.44s`)**。`grad(z_exo) == 0.0`, `grad(rssm) == 0.0`、FP32 既定・`ortho_warmup_steps=50`・`score_outcome(nobs)` 曖昧性コスト・アトミック保存復元を確認。
+  2. **Step 3c 本ベンチマーク (`MiniGrid-Empty-Random-6x6-v0`, `warmup=60, online=80, eval=16, wm_warmup=600, ortho_warmup=50, probe_seqs=32, Overlap=0/16, using_real_gym=True`)**:
+     - **標準 (`shuffle_actions=False`, `seed=0`)**:
+       - `random`: `EvalSolve=43.8% | MeanSteps=90.7 | EvalNoise=0.122`
+       - `no_cib`: `EvalSolve=93.8% | MeanSteps=38.3 | EvalNoise=0.035 | Codes/K=3.69 | InvHead=11.9% | R²_exo(endo)=0.739 | R²_exo(exo)=0.138 | exo16=0.0207 | VRAM=0.64GB (346.7s)`
+       - `cib_rssm`: **`EvalSolve=100.0% | MeanSteps=27.8 | EvalNoise=0.019 | Codes/K=2.00 | InvHead=51.7% (Blk=12.7%) | R²_exo(endo)=-0.165 | R²_exo(exo)_lin=0.357 (R²_RBF=0.907) | exo16=0.0055 | VRAM=0.64GB (334.1s)`**、ckpt `ckpts_step3c/rgb_efe_empty6x6.pkl` (`file=eab390aee909`, `payload=4fa83eef461c`)
+     - **行動置換 (`shuffle_actions=True`, `seed=0`)**:
+       - `random`: `EvalSolve=12.5% | MeanSteps=111.0 | EvalNoise=0.120`
+       - `no_cib`: `EvalSolve=100.0% | MeanSteps=47.8 | EvalNoise=0.064 | Codes/K=4.94 | InvHead=12.1% | R²_exo(endo)=0.686 | R²_exo(exo)=0.114 | exo16=0.0252 | VRAM=0.64GB (336.2s)`
+       - `cib_rssm`: **`EvalSolve=100.0% | MeanSteps=15.1 | EvalNoise=0.027 | Codes/K=3.00 | InvHead=49.6% (Blk=15.4%) | R²_exo(endo)=-0.287 | R²_exo(exo)_lin=0.220 (R²_RBF=0.865) | exo16=0.0049 | VRAM=0.64GB (303.2s)`**、ckpt `ckpts_step3c/rgb_efe_empty6x6_shuf.pkl` (`file=665397e27284`, `payload=1bf8b967d114`)
+  3. **独立フォレンジック監査（因果デコーダ介入＋チェックポイント再生プローブ）**:
+     - **因果デコーダ介入（512 held-out フレーム）**: `z_exo` のみシャッフルすると `16×16` 外生パッチ MSE が **40.6 倍（`0.0055 → 0.2232`, 標準）/ 43.3 倍（`0.0049 → 0.2120`, 置換）** へ崩壊する一方、`z_endo` のみシャッフルしても外生パッチ MSE は `0.0080 / 0.0144` に留まり、背景シーン MSE のみが 34.8–37.8 倍へ悪化。非線形 RBF プローブでも **`R²_RBF(z_exo) = 0.907 / 0.865` vs `R²_RBF(z_endo) = +0.033 / -0.109`** であり、600 step 学習で `z_exo` が非線形多様体へ折りたたまれたために線形 Ridge プロキシ（`0.357 / 0.220`）が過小評価したのみで、因果分離自体は完全であることを証明。
+     - **評価時視覚誘導・Noisy-TV 抑止**: 保存済みチェックポイントの 16 ep 再生で標準 **`16/16 (100.0%, 19.1歩, tv=4/305=1.3%)`**・置換 **`16/16 (100.0%, 14.9歩, tv=7/238=2.9%)`**、能動旋回＋前進比率 **`64.9%` / `69.7%`** を確認。
+
+### 4.7 Step 4A CLIO-LLM 意味事前知識・ベイズ閉ループ反証実測値（2026-11-21 ローカル RTX 3080＋Ollama `qwen3.5:4b` 実機確定、`PASS`）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [SPEC_STEP4.md](file:///D:/AI/AGI/SPEC_STEP4.md) (`653259713178`), [envs/semantic_hint_adapter.py](file:///D:/AI/AGI/envs/semantic_hint_adapter.py) (`92b76109ce2f`), [core/clio_llm_prior.py](file:///D:/AI/AGI/core/clio_llm_prior.py) (`52bd4332de29`), [step4a_llm_falsification_benchmark.py](file:///D:/AI/AGI/step4a_llm_falsification_benchmark.py) (`12af0af2d693`), [audit/test_step4a_llm_prior.py](file:///D:/AI/AGI/audit/test_step4a_llm_prior.py) (`e2544e3d207c`)
+  - 凍結 Step 1〜3 全 12 ファイルの SHA-256 完全一致（無改変）を確認。
+- **実機検証結果（RTX 3080 / Ollama `qwen3.5:4b`）**:
+  1. **統合不変条件・回帰テスト**: `audit/test_step4a_llm_prior.py` + `test_step3c` + `test_step3a` + `test_step2a` + `test_step2b` 計 **23/23 PASS (`30.25s`, 単一プロセス)**。JSON 破損耐性・ソフト Beta クランプ・行動 ID 非出力・`Overlap=0`・評価時 `freeze_learning=True` スナップショット完全一致を確認。
+  2. **実機 Ollama `qwen3.5:4b` 本ベンチマーク（`seeds=[0,1,2], train=8, eval=6, max_steps=80, keep_alive=5m`）**:
+     - **標準 (`shuffle_actions=False`, `179.60s`)** および **行動置換 (`--shuffle-actions`, `167.79s`)** で **全指標 bit-exact 一致**・**`168/168 (100.0%)` 実 Ollama 応答（`offline_fallback = 0`）**：
+       - `mode=true`（正指示）: `no_prior` `FirstSteps=33.67` (`33/28/40`) → `clio_llm` **`FirstSteps=12.33` (`13/13/11`, -63.4% / 2.73× 高速)**、`EvalSolve=100.0%`、`Overlap=0`
+       - `mode=false`（偽指示・おとり）: `clio_llm` **`FalsificationRate=100.0%` (`84/84` エピソード全棄却)**、`EvalSolve=100.0%`（無劣化）、`FirstSteps=27.33`
+       - `mode=none`（指示なし）: `no_prior` `33.67 / 100.0%` == `clio_llm` `33.67 / 100.0%`（`src={'neutral': 14}`）
+     - **実測ピーク VRAM**: Ollama `/api/ps` 実測 **`3.560 GB <= 5.5 GB`**（常駐バジェット適合）。`unload_ollama_model()`（`keep_alive=0`）実行後に `/api/ps` が空 `[]` へ完全解放されることも実機確認済み。
+  3. **独立フォレンジック検証（語彙非重複パラフレーズ 6 題）**:
+     - 候補説明文と単語重複ゼロの言い換えヒント 6 題（例: `"deep-blue gemstone handle in the northern recess"` → `cobalt crystal lever at the north alcove`）に対し、**オフライン IDF フォールバック `0/6 (0%)`** に対し **実機 `qwen3.5:4b` が `6/6 (100%, a0=2.00, b0=1.00, ~2.05s/call)`** を記録し、真の意味理解に基づく事前分布優位性を実証した。
+
+### 4.8 Step 4B 連続物理オンライン $\xi$ 同定＋適応 MPPI 実測値（2026-11-22 ローカル RTX 3080 CUDA 実機確定、`PASS`）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [SPEC_STEP4B.md](file:///D:/AI/AGI/SPEC_STEP4B.md) (`d013b4efef5d`), [envs/continuous_physics_adapter.py](file:///D:/AI/AGI/envs/continuous_physics_adapter.py) (`f27bd0aa2e31`), [world_model/continuous_mpc.py](file:///D:/AI/AGI/world_model/continuous_mpc.py) (`2e9b0ed2efe3`), [step4b_continuous_mpc_benchmark.py](file:///D:/AI/AGI/step4b_continuous_mpc_benchmark.py) (`5f2c5208edfe`), [audit/test_step4b_continuous_mpc.py](file:///D:/AI/AGI/audit/test_step4b_continuous_mpc.py) (`15f008ac5b1f`), [audit/test_step4b_p0_regression.py](file:///D:/AI/AGI/audit/test_step4b_p0_regression.py) (`c033fdffe71d`)
+  - 凍結 Step 1〜4A 全 17 ファイルの SHA-256 完全一致（無改変）を確認。
+- **実機 RTX 3080 CUDA 検証結果（P0 ショック暴走対策・持続回復指標・`fp_payload` `seed` 除外適用後）**:
+  1. **統合不変条件・回帰テスト**: `audit/test_step4b_p0_regression.py` + `test_step4b_continuous_mpc.py` + `test_step4a` + `test_step3c` + `test_step3a` + `test_step2a` + `test_step2b` 計 **33/33 PASS (`185.88s`, 単一プロセス)**。No-Cheat 公開隔離・`Overlap=0`・`FactorBelief.continuous_xi` 契約・`freeze_learning=True` スナップショット完全一致・偽陽性ショック暴走抑止・発散系列での偽回復拒否を確認。
+  2. **RTX 3080 CUDA 本ベンチマーク（`seeds=[0,1,2], train_eps=16, eval_eps=8, max_steps=120, unseen_eval_shift, freeze_learning=True, Overlap=0`）**:
+     - **標準 (`permute_actions=False`, `Peak VRAM = 0.0208 GB`, `527.03s`)**:
+       - `fixed_mpc`: `PostShiftCost=6.9233 | EvalReturn=-563.97 | RecoverySteps=73.54 | ms/step=19.14`
+       - `model_free` (SAC): `PostShiftCost=5.9293 | EvalReturn=-512.01 | RecoverySteps=76.42 | ms/step=0.83`
+       - **`adaptive_mppi`**: **`PostShiftCost=1.1750` (`fixed` 比 -83.0% / `SAC` 比 -80.2%) | `EvalReturn=-113.31` | `RecoverySteps=32.08` (`73.54 / 76.42` 比 -56.4% / -58.0%) | `ms/step=31.55`**（全 3 シード勝利）
+     - **行動軸・符号置換 (`--permute-actions`, `Peak VRAM = 0.0208 GB`, `536.32s`)**:
+       - `fixed_mpc`: `PostShiftCost=7.6804 | EvalReturn=-628.81 | RecoverySteps=76.42 | ms/step=19.81`
+       - `model_free` (SAC): `PostShiftCost=9.8757 | EvalReturn=-821.12 | RecoverySteps=76.42 | ms/step=0.83`
+       - **`adaptive_mppi`**: **`PostShiftCost=1.9940` (`fixed` 比 -74.0% / `SAC` 比 -79.8%) | `EvalReturn=-176.06` | `RecoverySteps=48.50` (`76.42` 比 -36.5%) | `ms/step=32.15`**（全 3 シード勝利；旧 `seed=1` 崩壊 `8.8876 → 2.1121` へ解消）
+
+### 4.9 Step 5A 多物体 AND/OR 複合因果学習＋適応ディスパッチ疎因子グラフ推論 実測値（2026-11-22 ローカル実機確定、`PASS`）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [SPEC_STEP5A.md](file:///D:/AI/AGI/SPEC_STEP5A.md) (`6ce7fafdcfa7`), [envs/compound_causal_adapter.py](file:///D:/AI/AGI/envs/compound_causal_adapter.py) (`8f077a3172d0`), [core/compound_causal_graph.py](file:///D:/AI/AGI/core/compound_causal_graph.py) (`4a559e00fc0e`), [step5a_compound_causal_benchmark.py](file:///D:/AI/AGI/step5a_compound_causal_benchmark.py) (`27262cfec93c`), [audit/test_step5a_compound_causal.py](file:///D:/AI/AGI/audit/test_step5a_compound_causal.py) (`70206d37227c`, 独立検証AI作成テストを 100% 無改変のまま通過)
+  - 凍結 Step 1〜4B 全 29 ファイルの SHA-256 完全一致（無改変）を確認。
+- **実機検証結果**:
+  1. **統合不変条件・回帰テスト**: `audit/test_step5a_compound_causal.py`（7 件, `14.46s`）＋ 既存 Step 2a〜4B 全 7 スイート（33 件）計 **40/40 PASS (`190.92s`, 単一プロセス)**。No-Cheat 隔離・生シード除外 SHA-256・`Overlap=0`・行動置換 bit-exact・単一因子優先＋Synergy 2 変数 AND/OR 帰納・`OperatorSchema`/`FactorBelief` 契約・`freeze_learning=True` スナップショット完全一致を確認。
+  2. **Part 1 多物体制御・未見物体数ゼロショット汎化ベンチマーク（`seeds=[0,1,2], train_eps=24, eval_eps=12, max_steps=60, train_objs=5, eval_objs=8, Overlap=0, FreezeBitExact=True`）**:
+     - **標準 (`shuffle_actions=False`, `55.71s`)** および **行動シャッフル (`--shuffle-actions`, `55.90s`)** で全 8 セル **bit-exact 同一スコア・同一平均手数**：
+       - `and [5→5]`: `single_precond 11.1% (54.1st)` vs **`compound_causal 100.0% (8.6st)`**
+       - `and [5→8]` *(未見物体数)*: `single_precond 13.9% (53.4st)` vs **`compound_causal 100.0% (13.2st)`**
+       - `or [5→5]`: `single_precond 47.2% (35.4st)` vs **`compound_causal 100.0% (7.5st)`**
+       - `or [5→8]` *(未見物体数)*: `single_precond 41.7% (39.6st)` vs **`compound_causal 100.0% (11.3st)`**
+       - `and_or_mix [5→5]`: `single_precond 0.0% (60.0st)` vs **`compound_causal 100.0% (9.0st)`**
+       - `and_or_mix [5→8]` *(未見物体数)*: `single_precond 0.0% (60.0st)` vs **`compound_causal 100.0% (13.4st)`**
+       - `empty_hand_and [5→5]`: `single_precond 0.0% (60.0st)` vs **`compound_causal 100.0% (7.6st)`**
+       - `empty_hand_and [5→8]` *(未見物体数)*: `single_precond 0.0% (60.0st)` vs **`compound_causal 100.0% (10.7st)`**
+  3. **Part 2 適応型疎因子グラフ推論ベンチマーク（小規模 $N \le 30$ 厳密 VE vs 大規模巡回 $N > 30$ Damped SVMP $O(E)$）**:
+     - `N=10 (E=27)`: `exact 11.69ms (MAE=8.05e-17)` | `damped_svmp 119.36ms (MAE=0.0135)` | **`adaptive -> exact 11.28ms (MAE=0.0000)`**
+     - `N=14 (E=39)`: `exact 24.73ms (MAE=6.34e-17)` | `damped_svmp 183.21ms (MAE=0.0115)` | **`adaptive -> exact 24.42ms (MAE=0.0000)`**
+     - `N=60 (E=177)`: `exact 1176.03ms` | `damped_svmp 883.90ms (MAE=0.0158, 34 it)` | **`adaptive -> damped_svmp 922.53ms (1.27× 高速, MAE=0.0158)`**
+     - `N=120 (E=357)`: `exact 12893.00ms` | `damped_svmp 1786.26ms (MAE=0.0156, 34 it)` | **`adaptive -> damped_svmp 1770.14ms (7.28× 高速, MAE=0.0156)`**（辺数 2.02× に対し実行時間 2.02× の線形 $O(E)$ スケーリングを実測）
+
+### 4.10 Step 5B 出典・時点付き外部知識統合＋矛盾情報の実験反証＋Plan B GraphRAG 実測値（2026-11-22 ローカル実機確定、`PASS`）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [SPEC_STEP5B.md](file:///D:/AI/AGI/SPEC_STEP5B.md) (`7c047771de60`), [envs/knowledge_falsification_adapter.py](file:///D:/AI/AGI/envs/knowledge_falsification_adapter.py) (`b82053e68b67`), [core/provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py) (`62a517e4eac4`), [step5b_knowledge_falsification_benchmark.py](file:///D:/AI/AGI/step5b_knowledge_falsification_benchmark.py) (`eef706638a81`), [audit/test_step5b_knowledge_falsification.py](file:///D:/AI/AGI/audit/test_step5b_knowledge_falsification.py) (`51331b44d642`)
+  - 凍結 Step 1〜5A 全 34 ファイルの SHA-256 完全一致（無改変）を確認。
+- **実機検証結果**:
+  1. **統合不変条件・回帰テスト**: `audit/test_step5b_knowledge_falsification.py`（7 件, `2.45s`）＋ 既存 Step 2a〜5A 全 8 スイート（40 件）計 **47/47 PASS (`199.82s`, 単一プロセス)**。No-Cheat 隔離・中立 `doc_XX` ID・訓練／未見ドメイン語彙 0% 重複・生シード除外 SHA-256 (`Overlap=0`)・行動置換 bit-exact・BM25+dense＋有界 Beta 反証・SQLite Plan B GraphRAG・`OperatorSchema`/`FactorBelief` 契約・`freeze_learning=True` スナップショット完全一致を確認。
+  2. **本ベンチマーク（`seeds=[0,1,2], train_eps=12, eval_eps=12, max_steps=40, Overlap=0, FreezeBitExact=True`）**:
+     - **標準 (`shuffle_actions=False`, `4.75s`)** および **行動シャッフル (`--shuffle-actions`, `4.85s`)** で全 8 セル（`4 矛盾モード × {matched, unseen_dom}`）**bit-exact 同一スコア・同一手数**：
+       - `stale_override` (`matched / unseen_dom`): `standard_rag 0.0%/0.0%` | `provenance_rag 100.0%/100.0%` | **`clio_falsification (Plan A) 100.0%/100.0% (F=100.0%, 3.2st, q=1.14ms)`** | **`clio_graph_rag (Plan B) 100.0%/100.0% (F=100.0%, 3.2st, idx+q=1.87ms)`**
+       - `unreliable_spoof` (`matched / unseen_dom`): `standard_rag 0.0%/0.0%` | `provenance_rag 100.0%/100.0%` | **`clio_falsification 100.0%/100.0% (F=100.0%, 3.4st)`** | **`clio_graph_rag 100.0%/100.0% (F=100.0%, 3.4st)`**
+       - `trusted_but_wrong` *(最新・最高信頼文書が物理的に偽)* (`matched / unseen_dom`): `standard_rag 0.0%/0.0%` | `provenance_rag 0.0%/0.0%` | **`clio_falsification 100.0%/100.0% (F=100.0%, 6.7/6.3st)`** | **`clio_graph_rag 100.0%/100.0% (F=100.0%, 6.7/6.3st)`**
+       - `multi_hop_contradiction` *(Plan A vs Plan B SQLite GraphRAG ゲート)* (`matched / unseen_dom`): `standard_rag 16.7–30.6% / 0.0%` | `provenance_rag 16.7–30.6% / 0.0%` | `clio_falsification (Plan A) 100.0% / EvidenceAcc=0.0% (F=0.0%, 7.9/6.7st, q=1.35ms)` vs **`clio_graph_rag (Plan B) 100.0% / EvidenceAcc=100.0% (+100.0% 純増!, F=100.0%, 6.4/6.2st, idx+q=2.01ms)`**
+
+### 4.11 旧ベースライン（Stage 1〜3 専用版）実測アーカイブ（比較基準として凍結）
+
+1. **Pure Latent (`neuro_aif_pure_latent.py`, SHA-256 `e41178433b3e`, `real_minigrid`)**:
+   - `DoorKey-5x5-v0`: `48/48 (100.0%)`, `6x6`: `48/48 (100.0%)`, `8x8`: `47/48 (97.9%)`, `Overlap = 0/48` → **PASS**
+2. **C3 閉ループ反証 (`neuro_aif_cib_minigrid_c3.py`, SHA-256 `816eac49f0d7`, `real_minigrid`)**:
+   - `6x6`: 凍結 `47/48`, 偽事前適応 `42/48`, おとり棄却 `3/3` / `8x8`: 凍結 `48/48`, 適応 `45/48`（ただし `ollama` と `offline` 先頭候補で成功数同一、LLM 上積み 0 件）
+3. **Stage 2 (`neuro_aif_stage2_multikey.py`, `5824e2c72731`)**: 標準・置換とも `39/48 (81.2%)` → **PASS**
+4. **Stage 3 (`neuro_aif_continual_c4.py`, `1d71846760b0`)**: 標準・置換とも `CombinedZS = 48/48 (100.0%)`（ただし異種転移プローブは `backtrack=25.0%`, `device_seq=0.0%` で **FAIL**）
+
+### 4.12 先行基礎実験および Stage 4〜11 部品監査の要点（詳細証跡: [audit/stage4_11_results.json](file:///D:/AI/AGI/audit/stage4_11_results.json)）
+- **初期 CLIO Gate A1〜B2 / Phase C1〜C2**（`clio_a1c_fixed.py` 〜 `neuro_aif_minigrid_c2.py`）: 合成環境での制御可能性データ選択、24D→6D CIB、SWS/REM 基礎実験、Colab 160D/272D スケーリング（VRAM Peak 55〜81 MB、ただし CPU↔GPU 小転送による 135 steps/s 頭打ちを確認）。なお `neuro_aif_scaling_128d.py` は学習損失に正解状態 `s_gt` を使用しているため Audit-Proof 基準からは除外する。
+- **長視野環境の到達可能性確認**: `MiniGrid-ObstructedMaze-1Dlhb-v0`（seed 0〜2）は既存アダプタの 5 行動では到達不能（`0/48`）だが、欠落していたネイティブ `drop`（ID 4）を許可すると 21〜25 手ですべて報酬到達可能であることを幅優先探索の陽性対照で確認済み。
+- **指示入力の欠落確認**: DoorKey で指示文のみを変えた 16/16 組で初期観測ベクトルが完全一致しており、Step 2 で構造化指示チャネルの新設が必須。
+- **CMN-SR 系の現状**: `cmn_sr_v9.py` は 100,000 ノード疎グラフ（RTX 3080 で 27.35ms/step, 77.59 MB）の単体テスト 17/17 は通るが、公式 ARC `evaluation` 全 400 問では **1/400（0.25%）**。`cmn_sr_v11.py` は子プロセス `-I` 実行時に venv 内の NumPy 配置が必要であり、先頭 10 問の 2/10 正答はいずれも既存シード由来。
+
+---
+
+## 5. 標準再現・監査コマンド一式
+
+```powershell
+Set-Location 'D:\AI\AGI'
+
+# 1. Step 5B + 5A + 4B + 4A + 3c + 3a + 2a + 2b 全回帰・不変条件テスト（47件・単一プロセス）
+python -B -X utf8 -m pytest -v -p no:cacheprovider audit/test_step5b_knowledge_falsification.py audit/test_step5a_compound_causal.py audit/test_step4b_p0_regression.py audit/test_step4b_continuous_mpc.py audit/test_step4a_llm_prior.py audit/test_step3c_rgb_control.py audit/test_step3a_world_model.py audit/test_step2a_adapter.py audit/test_step2b_hierarchical.py
+
+# 2. Step 5B 出典・時点付き外部知識統合・矛盾反証・Plan B GraphRAG ベンチマーク（標準 + 行動シャッフル）
+python -B -X utf8 step5b_knowledge_falsification_benchmark.py --seeds 3 --train-eps 12 --eval-eps 12 --max-steps 40
+python -B -X utf8 step5b_knowledge_falsification_benchmark.py --seeds 3 --train-eps 12 --eval-eps 12 --max-steps 40 --shuffle-actions
+
+# 3. Step 5A 多物体 AND/OR 複合因果・適応疎因子グラフ推論ベンチマーク（標準 + 行動シャッフル）
+python -B -X utf8 step5a_compound_causal_benchmark.py --seeds 3 --train-eps 24 --eval-eps 12 --max-steps 60 --train-objects 5 --eval-objects 8
+python -B -X utf8 step5a_compound_causal_benchmark.py --seeds 3 --train-eps 24 --eval-eps 12 --max-steps 60 --train-objects 5 --eval-objects 8 --shuffle-actions
+
+# 3. Step 4B 連続物理オンライン ξ 同定＋適応 MPPI ベンチマーク（RTX 3080 CUDA・標準 + 行動軸/符号置換）
+python -B -X utf8 step4b_continuous_mpc_benchmark.py --seeds 3
+python -B -X utf8 step4b_continuous_mpc_benchmark.py --seeds 3 --permute-actions
+
+# 3. Step 4A CLIO-LLM 意味事前知識・ベイズ反証ベンチマーク（実機 Ollama qwen3.5:4b・標準 + 行動シャッフル）
+python -B -X utf8 step4a_llm_falsification_benchmark.py --model qwen3.5:4b --seeds 3
+python -B -X utf8 step4a_llm_falsification_benchmark.py --model qwen3.5:4b --seeds 3 --shuffle-actions
+
+# 3. Step 3c End-to-End 生 RGB 潜在 EFE 制御ベンチマーク（標準 + 行動シャッフル）
+python -B -X utf8 step3c_rgb_control_benchmark.py --env-id MiniGrid-Empty-Random-6x6-v0 --warmup-eps 60 --online-eps 80 --eval-eps 16 --max-steps 120 --wm-warmup-steps 600 --ortho-warmup-steps 50 --wm-steps-per-ep 1 --efe-steps-per-ep 6 --seed 0 --ckpt-path ckpts_step3c/rgb_efe_empty6x6.pkl
+python -B -X utf8 step3c_rgb_control_benchmark.py --env-id MiniGrid-Empty-Random-6x6-v0 --warmup-eps 60 --online-eps 80 --eval-eps 16 --max-steps 120 --wm-warmup-steps 600 --ortho-warmup-steps 50 --wm-steps-per-ep 1 --efe-steps-per-ep 6 --seed 0 --shuffle-actions --ckpt-path ckpts_step3c/rgb_efe_empty6x6_shuf.pkl
+
+# 3. Step 3b 生 RGB CIB-RSSM 本訓練＆因果分離ベンチマーク（標準 + 行動シャッフル）
+python -B -X utf8 train_step3_world_model.py --env-id MiniGrid-DoorKey-6x6-v0 --train-seqs 320 --eval-seqs 32 --seq-len 16 --epochs 60 --batch-size 32 --ckpt-path ckpts_step3b/cib_rssm_doorkey6x6.pkl
+python -B -X utf8 train_step3_world_model.py --env-id MiniGrid-DoorKey-6x6-v0 --train-seqs 320 --eval-seqs 32 --seq-len 16 --epochs 60 --batch-size 32 --shuffle-actions --ckpt-path ckpts_step3b/cib_rssm_doorkey6x6_shuf.pkl
+
+# 3. Step 2a + 2b 不変条件・基盤テスト（計10件：全41長期属性凍結・520ノード動的拡張・16/16 GoalSpec反転・ckpt行動列完全一致・初期配置Overlap=0）
+python -B -X utf8 -m pytest -v -p no:cacheprovider audit/test_step2a_adapter.py audit/test_step2b_hierarchical.py
+
+# 4. Step 2b Flat vs Hierarchical 実機ベンチマーク（標準 + 行動シャッフル）
+python -B -X utf8 step2_benchmark.py --envs MiniGrid-MultiRoom-N6-v0 MiniGrid-ObstructedMaze-1Dlhb-v0 --train-episodes 40 --eval-episodes 16 --seeds 3 --ckpt-dir ckpts_step2b
+python -B -X utf8 step2_benchmark.py --envs MiniGrid-MultiRoom-N6-v0 --train-episodes 40 --eval-episodes 16 --seeds 3 --shuffle-actions
+
+# 5. Step 1 汎用コア + 凍結 Stage 3 不変条件テスト（計10件：重複0・全35長期属性凍結・行動/2-seedパッチチャネル置換・タスク切替消去）
+python -B -X utf8 -m pytest -v -p no:cacheprovider test_general_planner_invariants.py audit/test_stage3_invariants.py
+
+# 6. Step 1 汎用コア Continual C4 独立再現（標準 + 行動シャッフル）
+python -B -X utf8 general_continual_c4.py --both
+
+# 7. Step 1 汎用コア Stage 1/2 回帰・異種転移・未知ルール評価
+python -B -X utf8 general_core_regression.py
+python -B -X utf8 transfer_probe.py --train-episodes 60 --eval-episodes 16 --seeds 3
+python -B -X utf8 heldout_rule_suite.py --train-episodes 60 --eval-episodes 16 --seeds 3
+
+# 8. 旧 Stage 1〜2 ベースライン不変条件テスト（凍結基準）
+python -B -X utf8 -m pytest -q -p no:cacheprovider audit/test_invariants.py
+```
+
+---
+
+## 6. 次期アクション（実装への引き継ぎ仕様：Step 5.5 → Step 6 → Step 7）
+
+Step 5 全工程（Step 5A 多物体 AND/OR 複合因果学習＋適応ディスパッチ疎因子グラフ推論：全 8 セル `100.0%`, `N=120` SVMP `7.28×` + Step 5B 出典・時点付き外部知識統合＋実験反証＋Plan B GraphRAG：全 8 セル `100.0% / 100.0%`, 凍結 34/34 無改変, 全 47/47 PASS）は **`PASS` 確定済み**。次は [MASTER_TECHNICAL_BLUEPRINT.md](file:///D:/AI/AGI/MASTER_TECHNICAL_BLUEPRINT.md) 第 8.3 節に基づき、**最優先の横串ゲート Step 5.5（Unified Core Integration Gate ＋ System 1/2・ハード安全シールド）** を通過した上で、**Step 6（拡張版）→ Step 7（新設）** へ進む。
+
+### 完了済み（Step 1 / 2a / 2b / 3a / 3b / 3c / 4A / 4B / 5A / 5B ✅）
+- [x] Step 1 汎用因子因果プランナ（`7933ee9c93eb`: Continual C4 両 PASS、`device_seq 100%`, `craft 83.3%`, 5/5 不変条件 PASS）
+- [x] Step 2a/2b 環境正規化・永続化・階層ボトルネック計画（`MultiRoom-N6` Flat 比 `+64.6% / +66.7%`, 10/10 PASS）
+- [x] Step 3a/3b `BlackBoxRGBAdapter`・`FactorizedCIBRSSM`（`489749b3055b`: 凍結維持・全黒リーク 0・`DoorKey-6x6` `R²_exo 0.048 vs 0.763`・移動逆動態 `91.7%`・VRAM `0.41 GB`）
+- [x] Step 3c `RGBLatentEFEPlanner`・`LatentEFEHeads`（`74ccebbb5b24` / `d93cec334db9`: 標準・置換とも `100.0%`、`15.1–27.8` 歩、`EvalNoise 0.019/0.027`、FP32＋50st `L_ortho` ウォームアップ＋ブラックボックス曖昧性コスト、15/15 PASS、VRAM `0.64 GB`）
+- [x] Step 4A `CLIOLanguagePrior`・`Step4AEFEAgent`・`SemanticHintAdapter`（`52bd4332de29` / `92b76109ce2f`: 実機 `qwen3.5:4b` `FirstSteps 33.67→12.33`, 棄却 `100.0%`, 換言 `6/6 vs 0/6`, VRAM `3.560 GB`, 23/23 PASS）
+- [x] Step 4B `AdaptiveMPPIAgent`・`OnlineXiEstimator`・`ContinuousPhysicsAdapter`（`2e9b0ed2efe3` / `f27bd0aa2e31`: 標準 `PostShiftCost 1.1750` vs `6.9233/5.9293`, 置換 `1.9940` vs `7.6804/9.8757`, `RecoverySteps 32.08/48.50`, VRAM `0.0208 GB`, 33/33 PASS）
+- [x] Step 5A `CompoundCausalInducer`・`AdaptiveFactorGraphInference`・`CompoundCausalEFEAgent`・`CompoundCausalAdapter`（`4a559e00fc0e` / `8f077a3172d0`: 標準・置換・未見 `5→8` 全 8 セル `100.0%`, `N=120` SVMP `7.28×` 高速・`MAE=0.0156`, 独立検証テスト無改変 7/7・全回帰 40/40 PASS）
+- [x] Step 5B `HybridBM25DenseRetriever`・`ProvenanceFalsificationStore`・`LightweightEntityRelationGraph`・`KnowledgeFalsificationAdapter`（`62a517e4eac4` / `b82053e68b67`: 標準・置換・未見ドメイン全 8 セル `100.0% / 100.0%`, `trusted_but_wrong` で `standard/provenance 0%` 撃破, Plan B SQLite GraphRAG `multi_hop` 根拠特定 `+100.0%`・`2.01ms`, 全回帰 47/47 PASS）
+
+### 次期最優先：Step 5.5（Unified Core Integration Gate）必須要件
+1. **単一統合エージェント（`core/unified_neuro_aif_agent.py`・凍結 39 ファイル無改変）**:
+   - 生 `64×64×3` RGB（`16×16` Noisy-TV 込み）＋ Step 5A AND/OR 複合因果 ＋ Step 4A/5B 矛盾・**敵対的プロンプトインジェクション文書**反証 ＋ MTCA 睡眠統合（生ログ破棄・チェックポイント復元）を単一 `FactorBelief`・単一 EFE で結合する（Phase 1 必須合格；Phase 2 で Step 4B 連続 MPPI 接続をサブゲート化）。
+2. **横断安全・実時間制御・信頼指標**:
+   - **System 1 / System 2 動的切替**（定常スキルは `< 5 ms/step` で即応・異常/矛盾時のみ System 2 起動＋イベントトレース出力）および **ハード安全シールド**（致命的禁止状態違反 `TrapRate == 0.0%`、不確実性超過時 `ABSTAIN/PROBE` 退避）。
+   - 4 条件アブレーション（`unified_full` vs `ablation_no_cib` / `ablation_no_prior` / `ablation_no_falsify` ＋ `no_shield`）、`pass^k`・TTFT・同一プロセス Peak VRAM `<= 5.5 GB`、`Overlap == 0`、`FreezeBitExact == True`、Rule Hold-out `>= 75%` を達成すること。
+
+### 後続フェーズ：Step 6（拡張版）＆ Step 7（新設）審査チェックリスト
+1. **Step 6A（ToM ＋ ユーザー選好 $p_{\text{goal}}$・`ABSTAIN` 較正）**:
+   - 深さ 1 離散粒子フィルタ＋質問コスト付き EFE＋較正 `ABSTAIN`＋ユーザー選好 $p_{\text{goal}}$ の MTCA 睡眠永続化（未見相手・選好課題 `>= 80%`・不要質問最小化）。
+2. **Step 6B（実行誘導型ツール獲得 ＋ OR-Tools / Z3 二重反証）＋ 任意 Step 6C ショーケース**:
+   - `HypothesisProposer` 抽象化（A）・検証済みスキル構造 RAG（B）・反証反復探索（C）を実装し、OR-Tools CP-SAT / Z3 SMT の **UNSAT Core＋独立仕様チェッカ二重反証**で Silent Wrong Formulation 0 件を実証する（Lean 4 は導入環境のみの任意プラグイン；ローカル QLoRA 自己蒸留は Step 7 後まで見送り；FEP/CIB/安全シールド/`audit/` の自己書き換えはコード上ハード禁止）。
+   - Step 6B 完了後、コア外デモ（Step 6C）として同一強 LLM ワンショット vs NEURO-AIF 反証・選好ループの対照実証を行う。
+3. **Step 7（新設：系統的残差駆動の新状態変数・保存量・数式法則発見 ＋ EFE 決定実験）**:
+   - 既知観測チャネル・数式プリミティブ基底内で、①$z_{\text{exo}}$ 雑音と系統的法則残差の分離、②軽量 NumPy シンボリック回帰＋MDL による新変数・保存量・非線形法則発見、③EFE 決定実験による最小試行の理論置換と複数レジーム並存保持（Law / Variable Hold-out）を実証する。

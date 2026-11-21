@@ -1,0 +1,172 @@
+{
+  "python": "3.13.4 (tags/v3.13.4:8a526ec, Jun  3 2025, 17:46:04) [MSC v.1943 64 bit (AMD64)]",
+  "torch": "2.6.0+cu124",
+  "device": "cuda:0",
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "cuda_launch_blocking": "1",
+  "summary": {
+    "experts": 20,
+    "total_neurons": 100000,
+    "named_neurons": 0,
+    "total_edges": 100006,
+    "cross_expert_links": 26,
+    "step_count": 135,
+    "device": "cuda:0"
+  },
+  "build_seconds": 0.8698562999998103,
+  "benchmark_steps": 100,
+  "batch_size": 8,
+  "milliseconds_per_batch": 21.732956999994713,
+  "milliseconds_per_sample": 2.716619624999339,
+  "samples_per_second": 368.10453358932915,
+  "memory": {
+    "allocated_mb": 53.268992,
+    "cached_mb": 77.594624,
+    "max_allocated_mb": 65.506816,
+    "max_reserved_mb": 77.594624,
+    "free_mb": 9400.48384,
+    "total_mb": 10736.76288,
+    "device_used_mb": 1336.27904
+  },
+  "under_8gb_allocator_peak": true,
+  "embodiment": {
+    "grid": {
+      "total_reward": 0.07999999999999999,
+      "steps": 12,
+      "done": false,
+      "success": false,
+      "avg_pred_error": 0.14784068490068117,
+      "fisher_parameters": 12,
+      "fisher_device": "cuda:0",
+      "continual_update": {
+        "state_loss": 0.14200495183467865,
+        "latent_loss": 0.01753177121281624,
+        "total_loss": 0.15077084302902222,
+        "ewc_penalty": 0.0
+      }
+    },
+    "physics": {
+      "total_reward": -0.8128874315321446,
+      "steps": 12,
+      "done": false,
+      "success": false,
+      "avg_pred_error": 0.20153287053108215,
+      "fisher_parameters": 12,
+      "fisher_device": "cuda:0",
+      "continual_update": {
+        "state_loss": 0.10401090234518051,
+        "latent_loss": 0.08136698603630066,
+        "total_loss": 0.14469438791275024,
+        "ewc_penalty": 0.0
+      }
+    }
+  },
+  "verification": {
+    "safe": [
+      true,
+      "Claim entailed by the finite Boolean knowledge base"
+    ],
+    "unknown": [
+      null,
+      "Unknown: neither claim nor negation was proved"
+    ],
+    "nestr": {
+      "claim": "safe",
+      "verdict": "VERIFIED",
+      "explanation": "Claim entailed by the finite Boolean knowledge base"
+    },
+    "bounds_ordered": true
+  },
+  "arc": {
+    "total": 10,
+    "correct": 0,
+    "accuracy": 0.0,
+    "test_total": 10,
+    "test_correct": 0,
+    "tasks": [
+      {
+        "task_id": "00576224",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.04504890000043815
+      },
+      {
+        "task_id": "009d5c81",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.09253480000006675
+      },
+      {
+        "task_id": "00dbd492",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.0625620999999228
+      },
+      {
+        "task_id": "03560426",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.050316799999563955
+      },
+      {
+        "task_id": "05a7bcf2",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.054846899999574816
+      },
+      {
+        "task_id": "0607ce86",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.05143549999957031
+      },
+      {
+        "task_id": "0692e18c",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.045641300000170304
+      },
+      {
+        "task_id": "070dd51e",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.04000579999956244
+      },
+      {
+        "task_id": "08573cc6",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.05502909999995609
+      },
+      {
+        "task_id": "0934a4d8",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 0.04173069999978907
+      }
+    ],
+    "solver": "untrained GPU transform/color search with CMN feature propagation",
+    "split": "evaluation",
+    "revision": "399030444e0ab0cc8b4e199870fb20b863846f34"
+  }
+}

@@ -1,0 +1,493 @@
+{
+  "source_file": "D:\\AI\\AGI\\neuro_aif_cib_minigrid_c3.py",
+  "source_sha256": "c52bb8919392d45b6fee3217e773ed24473ed7e1c267042c12664474eae7e5f1",
+  "source_modified_by_verification": false,
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "versions": {
+    "numpy": "2.4.6",
+    "gymnasium": "1.4.0",
+    "minigrid": "3.2.0"
+  },
+  "warmup_episodes_per_seed": 35,
+  "eval_episodes_per_seed": 16,
+  "learning_seeds": 3,
+  "model_updates_during_evaluation": true,
+  "runs": [
+    {
+      "size": 6,
+      "backend": "real_minigrid",
+      "llm_backend": "ollama",
+      "log_file": "D:\\AI\\AGI\\neuro_aif_c3_verify_6x6.log",
+      "conditions": {
+        "random": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.177,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "rnd_curiosity": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.897,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "llm_open_loop": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "neuro_aif_c3": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        }
+      },
+      "R2_struct": 1.0,
+      "R2_exo": 0.0,
+      "all_evaluations_completed": true,
+      "display_unicode_error_after_metrics": true,
+      "criteria_recomputed_from_printed_metrics": {
+        "P1": false,
+        "P2": true,
+        "P3": true,
+        "P4": false,
+        "all_pass": false
+      }
+    },
+    {
+      "size": 6,
+      "backend": "real_minigrid",
+      "llm_backend": "offline",
+      "log_file": "D:\\AI\\AGI\\neuro_aif_c3_verify_6x6_offline.log",
+      "conditions": {
+        "random": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.177,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "rnd_curiosity": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.897,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "llm_open_loop": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "neuro_aif_c3": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        }
+      },
+      "R2_struct": 1.0,
+      "R2_exo": 0.0,
+      "all_evaluations_completed": true,
+      "display_unicode_error_after_metrics": true,
+      "criteria_recomputed_from_printed_metrics": {
+        "P1": false,
+        "P2": true,
+        "P3": true,
+        "P4": false,
+        "all_pass": false
+      }
+    },
+    {
+      "size": 6,
+      "backend": "hidden_decoy_sim",
+      "llm_backend": "offline",
+      "log_file": "D:\\AI\\AGI\\neuro_aif_c3_verify_6x6_hidden_offline.log",
+      "conditions": {
+        "random": {
+          "solve_rate_percent": 4.2,
+          "solves": 2,
+          "eval_trials": 48,
+          "occ_noise": 0.176,
+          "mean_steps": 138.8,
+          "decoy_pruned_percent": 0.0
+        },
+        "rnd_curiosity": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.897,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "llm_open_loop": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "neuro_aif_c3": {
+          "solve_rate_percent": 89.6,
+          "solves": 43,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 37.4,
+          "decoy_pruned_percent": 100.0
+        }
+      },
+      "R2_struct": 1.0,
+      "R2_exo": 0.001,
+      "all_evaluations_completed": true,
+      "display_unicode_error_after_metrics": true,
+      "criteria_recomputed_from_printed_metrics": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "all_pass": true
+      }
+    },
+    {
+      "size": 8,
+      "backend": "real_minigrid",
+      "llm_backend": "ollama",
+      "log_file": "D:\\AI\\AGI\\neuro_aif_c3_verify_8x8.log",
+      "conditions": {
+        "random": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.159,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "rnd_curiosity": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.898,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "llm_open_loop": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "neuro_aif_c3": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 100.0
+        }
+      },
+      "R2_struct": 1.0,
+      "R2_exo": 0.0,
+      "all_evaluations_completed": true,
+      "display_unicode_error_after_metrics": true,
+      "criteria_recomputed_from_printed_metrics": {
+        "P1": false,
+        "P2": true,
+        "P3": true,
+        "P4": false,
+        "all_pass": false
+      }
+    },
+    {
+      "size": 8,
+      "backend": "real_minigrid",
+      "llm_backend": "offline",
+      "log_file": "D:\\AI\\AGI\\neuro_aif_c3_verify_8x8_offline.log",
+      "conditions": {
+        "random": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.159,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "rnd_curiosity": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.898,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "llm_open_loop": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "neuro_aif_c3": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 100.0
+        }
+      },
+      "R2_struct": 1.0,
+      "R2_exo": 0.0,
+      "all_evaluations_completed": true,
+      "display_unicode_error_after_metrics": true,
+      "criteria_recomputed_from_printed_metrics": {
+        "P1": false,
+        "P2": true,
+        "P3": true,
+        "P4": false,
+        "all_pass": false
+      }
+    },
+    {
+      "size": 8,
+      "backend": "hidden_decoy_sim",
+      "llm_backend": "offline",
+      "log_file": "D:\\AI\\AGI\\neuro_aif_c3_verify_8x8_hidden_offline.log",
+      "conditions": {
+        "random": {
+          "solve_rate_percent": 4.2,
+          "solves": 2,
+          "eval_trials": 48,
+          "occ_noise": 0.158,
+          "mean_steps": 238.7,
+          "decoy_pruned_percent": 0.0
+        },
+        "rnd_curiosity": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.898,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "llm_open_loop": {
+          "solve_rate_percent": 0.0,
+          "solves": 0,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "neuro_aif_c3": {
+          "solve_rate_percent": 100.0,
+          "solves": 48,
+          "eval_trials": 48,
+          "occ_noise": 0.0,
+          "mean_steps": 41.1,
+          "decoy_pruned_percent": 100.0
+        }
+      },
+      "R2_struct": 1.0,
+      "R2_exo": 0.0,
+      "all_evaluations_completed": true,
+      "display_unicode_error_after_metrics": true,
+      "criteria_recomputed_from_printed_metrics": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "all_pass": true
+      }
+    }
+  ],
+  "layout_overlap": [
+    {
+      "backend": "real_minigrid",
+      "size": 6,
+      "seed": 0,
+      "training_unique": 34,
+      "eval_unique": 15,
+      "eval_layouts_matching_training": 0
+    },
+    {
+      "backend": "real_minigrid",
+      "size": 6,
+      "seed": 1,
+      "training_unique": 33,
+      "eval_unique": 14,
+      "eval_layouts_matching_training": 4
+    },
+    {
+      "backend": "real_minigrid",
+      "size": 6,
+      "seed": 2,
+      "training_unique": 34,
+      "eval_unique": 15,
+      "eval_layouts_matching_training": 0
+    },
+    {
+      "backend": "real_minigrid",
+      "size": 8,
+      "seed": 0,
+      "training_unique": 35,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 0
+    },
+    {
+      "backend": "real_minigrid",
+      "size": 8,
+      "seed": 1,
+      "training_unique": 34,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 1
+    },
+    {
+      "backend": "real_minigrid",
+      "size": 8,
+      "seed": 2,
+      "training_unique": 35,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 0
+    },
+    {
+      "backend": "hidden_decoy_sim",
+      "size": 6,
+      "seed": 0,
+      "training_unique": 35,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 0
+    },
+    {
+      "backend": "hidden_decoy_sim",
+      "size": 6,
+      "seed": 1,
+      "training_unique": 35,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 0
+    },
+    {
+      "backend": "hidden_decoy_sim",
+      "size": 6,
+      "seed": 2,
+      "training_unique": 35,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 1
+    },
+    {
+      "backend": "hidden_decoy_sim",
+      "size": 8,
+      "seed": 0,
+      "training_unique": 35,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 0
+    },
+    {
+      "backend": "hidden_decoy_sim",
+      "size": 8,
+      "seed": 1,
+      "training_unique": 35,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 0
+    },
+    {
+      "backend": "hidden_decoy_sim",
+      "size": 8,
+      "seed": 2,
+      "training_unique": 35,
+      "eval_unique": 16,
+      "eval_layouts_matching_training": 0
+    }
+  ],
+  "compiler_rarity_unit_checks": [
+    {
+      "rare_object_id": 1,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {}
+    },
+    {
+      "rare_object_id": 2,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {}
+    },
+    {
+      "rare_object_id": 3,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {}
+    },
+    {
+      "rare_object_id": 4,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {
+        "Sym_1": 4
+      }
+    },
+    {
+      "rare_object_id": 5,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {
+        "Sym_1": 5
+      }
+    },
+    {
+      "rare_object_id": 6,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {
+        "Sym_1": 6
+      }
+    },
+    {
+      "rare_object_id": 8,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {
+        "Sym_1": 8
+      }
+    },
+    {
+      "rare_object_id": 10,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {
+        "Sym_1": 10
+      }
+    },
+    {
+      "rare_object_id": 11,
+      "frequency": 0.02040816326530612,
+      "generated_symbols": {}
+    }
+  ],
+  "llm_trace_file": "D:\\AI\\AGI\\neuro_aif_c3_llm_trace.json",
+  "llm_trace_summary": {
+    "actual_model": "qwen3.5:9b",
+    "http_requests": 48,
+    "http_successes": 48,
+    "fallbacks": 0,
+    "first_candidate_matches": 48,
+    "traced_evaluation_successes": 0,
+    "traced_evaluation_trials": 96
+  },
+  "metric_scope": {
+    "R2_struct": "Linear reconstruction of injected heading one-hot from cleaned auxiliary channels only; not spatial graph quality.",
+    "DecoyPruned": "Mean of three final per-training-seed boolean checks, requiring decoy exclusion and confirmation of the key; not an episode-level pruning success rate.",
+    "gate": "Recomputed from printed metrics because original final banner raises cp932 UnicodeEncodeError after all condition metrics. UTF-8 rendering of the same banner was checked independently."
+  }
+}

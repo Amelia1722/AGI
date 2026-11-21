@@ -1,0 +1,612 @@
+{
+  "env": "MiniGrid-DoorKey-5x5-v0",
+  "seed": 0,
+  "train_episodes": 60,
+  "eval_episodes": 16,
+  "note": "Audit-only oracle; checkpoint starts at first visibility matching an active learned signature for the next required target; distances include the pickup/toggle/goal event action.",
+  "records": [
+    {
+      "seed": 5000,
+      "target": "key",
+      "first_active_visible_step": 3,
+      "optimal_steps_to_event": 3,
+      "oracle_actions": [
+        0,
+        2,
+        3
+      ],
+      "actual_steps_to_event": 4,
+      "overhead": 1
+    },
+    {
+      "seed": 5000,
+      "target": "door",
+      "first_active_visible_step": 15,
+      "optimal_steps_to_event": 3,
+      "oracle_actions": [
+        2,
+        1,
+        4
+      ],
+      "actual_steps_to_event": 9,
+      "overhead": 6
+    },
+    {
+      "seed": 5000,
+      "target": "goal",
+      "first_active_visible_step": 24,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "actual_steps_to_event": 11,
+      "overhead": 7
+    },
+    {
+      "seed": 5001,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        1,
+        3
+      ],
+      "actual_steps_to_event": 8,
+      "overhead": 6
+    },
+    {
+      "seed": 5001,
+      "target": "door",
+      "first_active_visible_step": 8,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        4
+      ],
+      "actual_steps_to_event": 10,
+      "overhead": 6
+    },
+    {
+      "seed": 5001,
+      "target": "goal",
+      "first_active_visible_step": 18,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5002,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 1,
+      "oracle_actions": [
+        3
+      ],
+      "actual_steps_to_event": 2,
+      "overhead": 1
+    },
+    {
+      "seed": 5002,
+      "target": "door",
+      "first_active_visible_step": 10,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        1,
+        2,
+        0,
+        4
+      ],
+      "actual_steps_to_event": 10,
+      "overhead": 6
+    },
+    {
+      "seed": 5002,
+      "target": "goal",
+      "first_active_visible_step": 20,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "actual_steps_to_event": 8,
+      "overhead": 4
+    },
+    {
+      "seed": 5003,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        1,
+        3
+      ],
+      "actual_steps_to_event": 9,
+      "overhead": 7
+    },
+    {
+      "seed": 5003,
+      "target": "goal",
+      "first_active_visible_step": 29,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5004,
+      "target": "key",
+      "first_active_visible_step": 4,
+      "optimal_steps_to_event": 3,
+      "oracle_actions": [
+        0,
+        2,
+        3
+      ],
+      "actual_steps_to_event": 4,
+      "overhead": 1
+    },
+    {
+      "seed": 5004,
+      "target": "goal",
+      "first_active_visible_step": 15,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5005,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 1,
+      "oracle_actions": [
+        3
+      ],
+      "actual_steps_to_event": 2,
+      "overhead": 1
+    },
+    {
+      "seed": 5005,
+      "target": "door",
+      "first_active_visible_step": 42,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        1,
+        4
+      ],
+      "actual_steps_to_event": 8,
+      "overhead": 6
+    },
+    {
+      "seed": 5005,
+      "target": "goal",
+      "first_active_visible_step": 50,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "actual_steps_to_event": 8,
+      "overhead": 4
+    },
+    {
+      "seed": 5006,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 1,
+      "oracle_actions": [
+        3
+      ],
+      "actual_steps_to_event": 2,
+      "overhead": 1
+    },
+    {
+      "seed": 5006,
+      "target": "door",
+      "first_active_visible_step": 10,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        0,
+        2,
+        1,
+        4
+      ],
+      "actual_steps_to_event": 16,
+      "overhead": 12
+    },
+    {
+      "seed": 5006,
+      "target": "goal",
+      "first_active_visible_step": 26,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "actual_steps_to_event": 10,
+      "overhead": 6
+    },
+    {
+      "seed": 5007,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        1,
+        3
+      ],
+      "actual_steps_to_event": 9,
+      "overhead": 7
+    },
+    {
+      "seed": 5007,
+      "target": "door",
+      "first_active_visible_step": 18,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        0,
+        2,
+        2,
+        1,
+        4
+      ],
+      "actual_steps_to_event": 19,
+      "overhead": 14
+    },
+    {
+      "seed": 5007,
+      "target": "goal",
+      "first_active_visible_step": 37,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5008,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 1,
+      "oracle_actions": [
+        3
+      ],
+      "actual_steps_to_event": 2,
+      "overhead": 1
+    },
+    {
+      "seed": 5008,
+      "target": "door",
+      "first_active_visible_step": 19,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        0,
+        4
+      ],
+      "actual_steps_to_event": 6,
+      "overhead": 4
+    },
+    {
+      "seed": 5008,
+      "target": "goal",
+      "first_active_visible_step": 25,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5009,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        0,
+        3
+      ],
+      "actual_steps_to_event": 8,
+      "overhead": 6
+    },
+    {
+      "seed": 5009,
+      "target": "door",
+      "first_active_visible_step": 16,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        0,
+        2,
+        2,
+        1,
+        4
+      ],
+      "actual_steps_to_event": 19,
+      "overhead": 14
+    },
+    {
+      "seed": 5009,
+      "target": "goal",
+      "first_active_visible_step": 35,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5010,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 1,
+      "oracle_actions": [
+        3
+      ],
+      "actual_steps_to_event": 2,
+      "overhead": 1
+    },
+    {
+      "seed": 5010,
+      "target": "door",
+      "first_active_visible_step": 12,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        1,
+        4
+      ],
+      "actual_steps_to_event": 4,
+      "overhead": 2
+    },
+    {
+      "seed": 5010,
+      "target": "goal",
+      "first_active_visible_step": 16,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5011,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        2,
+        3
+      ],
+      "actual_steps_to_event": 3,
+      "overhead": 1
+    },
+    {
+      "seed": 5011,
+      "target": "door",
+      "first_active_visible_step": 25,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        1,
+        2,
+        0,
+        4
+      ],
+      "actual_steps_to_event": 16,
+      "overhead": 12
+    },
+    {
+      "seed": 5011,
+      "target": "goal",
+      "first_active_visible_step": 41,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "actual_steps_to_event": 9,
+      "overhead": 5
+    },
+    {
+      "seed": 5012,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 1,
+      "oracle_actions": [
+        3
+      ],
+      "actual_steps_to_event": 2,
+      "overhead": 1
+    },
+    {
+      "seed": 5012,
+      "target": "door",
+      "first_active_visible_step": 8,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        0,
+        2,
+        2,
+        1,
+        4
+      ],
+      "actual_steps_to_event": 23,
+      "overhead": 18
+    },
+    {
+      "seed": 5012,
+      "target": "goal",
+      "first_active_visible_step": 31,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5013,
+      "target": "key",
+      "first_active_visible_step": 3,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        0,
+        3
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 3
+    },
+    {
+      "seed": 5013,
+      "target": "goal",
+      "first_active_visible_step": 17,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    },
+    {
+      "seed": 5014,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 2,
+      "oracle_actions": [
+        1,
+        3
+      ],
+      "actual_steps_to_event": 9,
+      "overhead": 7
+    },
+    {
+      "seed": 5014,
+      "target": "door",
+      "first_active_visible_step": 23,
+      "optimal_steps_to_event": 3,
+      "oracle_actions": [
+        2,
+        0,
+        4
+      ],
+      "actual_steps_to_event": 11,
+      "overhead": 8
+    },
+    {
+      "seed": 5014,
+      "target": "goal",
+      "first_active_visible_step": 34,
+      "optimal_steps_to_event": 4,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "actual_steps_to_event": 8,
+      "overhead": 4
+    },
+    {
+      "seed": 5015,
+      "target": "key",
+      "first_active_visible_step": 0,
+      "optimal_steps_to_event": 3,
+      "oracle_actions": [
+        1,
+        2,
+        3
+      ],
+      "actual_steps_to_event": 4,
+      "overhead": 1
+    },
+    {
+      "seed": 5015,
+      "target": "goal",
+      "first_active_visible_step": 20,
+      "optimal_steps_to_event": 5,
+      "oracle_actions": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "actual_steps_to_event": 5,
+      "overhead": 0
+    }
+  ],
+  "summary": {
+    "key": {
+      "count": 16,
+      "shortest": 0,
+      "mean_overhead": 2.875
+    },
+    "door": {
+      "count": 12,
+      "shortest": 0,
+      "mean_overhead": 9.0
+    },
+    "goal": {
+      "count": 16,
+      "shortest": 10,
+      "mean_overhead": 1.875
+    }
+  }
+}

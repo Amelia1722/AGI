@@ -1,0 +1,92 @@
+[
+  {
+    "condition": "rnd_obs",
+    "seed": 0,
+    "obs_dim": 160,
+    "r2_struct": -0.04407644271850586,
+    "r2_exo": 0.0,
+    "occ_noise": 0.9403333333333334,
+    "steps_per_sec": 119.66963645293293,
+    "vram_peak_mb": 43.2490234375
+  },
+  {
+    "condition": "rnd_obs",
+    "seed": 1,
+    "obs_dim": 160,
+    "r2_struct": -0.03365635871887207,
+    "r2_exo": 0.0,
+    "occ_noise": 0.9436666666666667,
+    "steps_per_sec": 153.07172689837336,
+    "vram_peak_mb": 56.46484375
+  },
+  {
+    "condition": "rnd_obs",
+    "seed": 2,
+    "obs_dim": 160,
+    "r2_struct": -0.16023945808410645,
+    "r2_exo": 0.0,
+    "occ_noise": 0.944,
+    "steps_per_sec": 169.11802832832132,
+    "vram_peak_mb": 56.46484375
+  },
+  {
+    "condition": "p2e_obs",
+    "seed": 0,
+    "obs_dim": 160,
+    "r2_struct": -0.27866339683532715,
+    "r2_exo": 0.0,
+    "occ_noise": 0.854,
+    "steps_per_sec": 119.75466292210007,
+    "vram_peak_mb": 56.46484375
+  },
+  {
+    "condition": "p2e_obs",
+    "seed": 1,
+    "obs_dim": 160,
+    "r2_struct": -0.7519357204437256,
+    "r2_exo": 0.0,
+    "occ_noise": 0.8323333333333334,
+    "steps_per_sec": 112.57165824830601,
+    "vram_peak_mb": 56.46484375
+  },
+  {
+    "condition": "p2e_obs",
+    "seed": 2,
+    "obs_dim": 160,
+    "r2_struct": -0.8127117156982422,
+    "r2_exo": 0.0,
+    "occ_noise": 0.8073333333333333,
+    "steps_per_sec": 118.327143597759,
+    "vram_peak_mb": 56.46484375
+  },
+  {
+    "condition": "neuro_aif_cib",
+    "seed": 0,
+    "obs_dim": 160,
+    "r2_struct": 0.9271782636642456,
+    "r2_exo": 0.0,
+    "occ_noise": 0.060333333333333336,
+    "steps_per_sec": 102.19305573553866,
+    "vram_peak_mb": 56.46484375
+  },
+  {
+    "condition": "neuro_aif_cib",
+    "seed": 1,
+    "obs_dim": 160,
+    "r2_struct": 0.9020098447799683,
+    "r2_exo": 0.0,
+    "occ_noise": 0.063,
+    "steps_per_sec": 105.94758254898835,
+    "vram_peak_mb": 56.46484375
+  },
+  {
+    "condition": "neuro_aif_cib",
+    "seed": 2,
+    "obs_dim": 160,
+    "r2_struct": 0.9166582822799683,
+    "r2_exo": 0.0,
+    "occ_noise": 0.063,
+    "steps_per_sec": 99.62030882385041,
+    "vram_peak_mb": 56.46484375
+  }
+]

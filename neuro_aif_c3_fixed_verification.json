@@ -1,0 +1,298 @@
+{
+  "source_file": "D:\\AI\\AGI\\neuro_aif_cib_minigrid_c3.py",
+  "source_sha256": "cbe094b2abfcbeb8013507eccbfb802effa138d098d8750bed86a8cae3713fb3",
+  "source_modified_by_verifier": false,
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "versions": {
+    "numpy": "2.4.6",
+    "gymnasium": "1.4.0",
+    "minigrid": "3.2.0"
+  },
+  "execution_option": "-X utf8",
+  "warmup_episodes_per_seed": 35,
+  "eval_episodes_per_seed": 16,
+  "learning_seeds": 3,
+  "model_statistics_updated_during_evaluation": true,
+  "benchmarks": [
+    {
+      "size": 6,
+      "backend": "real_minigrid_with_decoy_adapter",
+      "llm_backend": "ollama",
+      "model": "qwen3.5:9b",
+      "conditions": {
+        "random": {
+          "solve_rate_percent": 0.0,
+          "occ_noise": 0.177,
+          "mean_steps_printed": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "rnd_curiosity": {
+          "solve_rate_percent": 0.0,
+          "occ_noise": 0.897,
+          "mean_steps_printed": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "llm_open_loop": {
+          "solve_rate_percent": 0.0,
+          "occ_noise": 0.0,
+          "mean_steps_printed": 140.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "neuro_aif_c3": {
+          "solve_rate_percent": 100.0,
+          "occ_noise": 0.0,
+          "mean_steps_printed": 30.8,
+          "decoy_pruned_percent": 100.0
+        }
+      },
+      "R2_struct": 1.0,
+      "R2_exo": 0.0,
+      "gate": "PASS",
+      "exit_code": 0,
+      "trace_evaluation_trials": 48,
+      "trace_evaluation_successes": 48,
+      "trace_mean_steps_exact": 30.8125,
+      "log_file": "D:\\AI\\AGI\\neuro_aif_c3_fixed_verify_6x6.log"
+    },
+    {
+      "size": 8,
+      "backend": "real_minigrid_with_decoy_adapter",
+      "llm_backend": "ollama",
+      "model": "qwen3.5:9b",
+      "conditions": {
+        "random": {
+          "solve_rate_percent": 0.0,
+          "occ_noise": 0.159,
+          "mean_steps_printed": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "rnd_curiosity": {
+          "solve_rate_percent": 0.0,
+          "occ_noise": 0.898,
+          "mean_steps_printed": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "llm_open_loop": {
+          "solve_rate_percent": 0.0,
+          "occ_noise": 0.0,
+          "mean_steps_printed": 240.0,
+          "decoy_pruned_percent": 0.0
+        },
+        "neuro_aif_c3": {
+          "solve_rate_percent": 100.0,
+          "occ_noise": 0.0,
+          "mean_steps_printed": 55.9,
+          "decoy_pruned_percent": 100.0
+        }
+      },
+      "R2_struct": 1.0,
+      "R2_exo": 0.0,
+      "gate": "PASS",
+      "exit_code": 0,
+      "trace_evaluation_trials": 48,
+      "trace_evaluation_successes": 48,
+      "trace_mean_steps_exact": 55.916666666666664,
+      "log_file": "D:\\AI\\AGI\\neuro_aif_c3_fixed_verify_8x8.log"
+    }
+  ],
+  "unit_checks": {
+    "empty_stage2_target": null,
+    "stage2_after_goal_discovery_target": "goal_alias",
+    "6": {
+      "pickup_cache": {
+        "front_before": [
+          6,
+          3,
+          0
+        ],
+        "front_after": [
+          1,
+          0,
+          0
+        ],
+        "self_after": [
+          6,
+          3,
+          0
+        ],
+        "carrying_decoy": true,
+        "dec_score_fixed": 0.9000000357627869,
+        "dec_score_with_old_cache_reuse": 0.0
+      },
+      "walkable_decoy_without_pruning": {
+        "decoy_position": [
+          1,
+          3
+        ],
+        "agent_position_after_forward": [
+          1,
+          3
+        ],
+        "moved_onto_decoy": true,
+        "carrying_decoy": false,
+        "self_patch": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "8": {
+      "pickup_cache": {
+        "front_before": [
+          6,
+          3,
+          0
+        ],
+        "front_after": [
+          1,
+          0,
+          0
+        ],
+        "self_after": [
+          6,
+          3,
+          0
+        ],
+        "carrying_decoy": true,
+        "dec_score_fixed": 0.9000000357627869,
+        "dec_score_with_old_cache_reuse": 0.0
+      },
+      "walkable_decoy_without_pruning": {
+        "decoy_position": [
+          1,
+          1
+        ],
+        "agent_position_after_forward": [
+          1,
+          1
+        ],
+        "moved_onto_decoy": true,
+        "carrying_decoy": false,
+        "self_patch": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "source_sha256": "cbe094b2abfcbeb8013507eccbfb802effa138d098d8750bed86a8cae3713fb3"
+  },
+  "unit_test_oracle_note": "Ground-truth BFS is used only by the isolated adapter audit to position the test observer; never by the benchmark agent.",
+  "llm_trace_file": "D:\\AI\\AGI\\neuro_aif_c3_fixed_trace.json",
+  "llm_trace_summary": {
+    "http_requests": 45,
+    "http_successes": 45,
+    "fallbacks": 0,
+    "first_candidate_matches": 45,
+    "warmup_queries": 45,
+    "evaluation_queries": 0
+  },
+  "limitations": [
+    "The three fixes were not individually ablated, so their independent contributions are not established.",
+    "Decoys are now traversable before pruning as well as after pruning; environment dynamics and decoy placement differ from the previous version.",
+    "The fixed warmup/evaluation seed protocol is reused across versions; the results do not establish broad generalization or the necessity of LLM reasoning."
+  ],
+  "previous_trace_final_stages": {
+    "6": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "8": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}

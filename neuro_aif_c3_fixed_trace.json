@@ -1,0 +1,3192 @@
+{
+  "source_sha256": "cbe094b2abfcbeb8013507eccbfb802effa138d098d8750bed86a8cae3713fb3",
+  "runs": [
+    {
+      "size": 6,
+      "seed": 0,
+      "warmup_state": {
+        "symbols": {
+          "Sym_1": 4,
+          "Sym_2": 5,
+          "Sym_3": 6,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_2",
+          "1": "Sym_1",
+          "2": "Sym_4"
+        },
+        "pruned_decoys": [
+          "Sym_3"
+        ]
+      },
+      "evaluations": [
+        {
+          "episode_seed": 5000,
+          "solved": true,
+          "steps": 13,
+          "actual_steps": 13,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5001,
+          "solved": true,
+          "steps": 30,
+          "actual_steps": 30,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5002,
+          "solved": true,
+          "steps": 16,
+          "actual_steps": 16,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 5,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5003,
+          "solved": true,
+          "steps": 46,
+          "actual_steps": 46,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 1,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5004,
+          "solved": true,
+          "steps": 16,
+          "actual_steps": 16,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5005,
+          "solved": true,
+          "steps": 28,
+          "actual_steps": 28,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 1,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5006,
+          "solved": true,
+          "steps": 22,
+          "actual_steps": 22,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 9,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5007,
+          "solved": true,
+          "steps": 34,
+          "actual_steps": 34,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 9,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5008,
+          "solved": true,
+          "steps": 84,
+          "actual_steps": 84,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 5,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5009,
+          "solved": true,
+          "steps": 27,
+          "actual_steps": 27,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 6,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5010,
+          "solved": true,
+          "steps": 40,
+          "actual_steps": 40,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5011,
+          "solved": true,
+          "steps": 16,
+          "actual_steps": 16,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5012,
+          "solved": true,
+          "steps": 23,
+          "actual_steps": 23,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5013,
+          "solved": true,
+          "steps": 24,
+          "actual_steps": 24,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 1,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5014,
+          "solved": true,
+          "steps": 24,
+          "actual_steps": 24,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5015,
+          "solved": true,
+          "steps": 42,
+          "actual_steps": 42,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 17,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        }
+      ],
+      "queries": [
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 2,
+          "stage": 0,
+          "candidates": [
+            "Sym_1"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 2,
+          "stage": 0,
+          "candidates": [
+            "Sym_2",
+            "Sym_1"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 3,
+          "stage": 0,
+          "candidates": [
+            "Sym_3",
+            "Sym_2",
+            "Sym_1"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 4,
+          "stage": 1,
+          "candidates": [
+            "Sym_2",
+            "Sym_1"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 4,
+          "stage": 1,
+          "candidates": [
+            "Sym_1"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 5,
+          "stage": 0,
+          "candidates": [
+            "Sym_2",
+            "Sym_1"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 5,
+          "stage": 1,
+          "candidates": [
+            "Sym_1"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 5,
+          "stage": 2,
+          "candidates": [
+            "Sym_4"
+          ],
+          "result": "Sym_4",
+          "first_candidate": true,
+          "fallback": false
+        }
+      ],
+      "http": [
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 2,
+          "ok": true,
+          "seconds": 2.4161550999851897,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 2,
+          "ok": true,
+          "seconds": 2.2287646000040695,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 3,
+          "ok": true,
+          "seconds": 2.2745333000202663,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 4,
+          "ok": true,
+          "seconds": 2.5228354999853764,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 4,
+          "ok": true,
+          "seconds": 2.400225599994883,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 5,
+          "ok": true,
+          "seconds": 2.2821753000025637,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 5,
+          "ok": true,
+          "seconds": 2.274944000004325,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 5,
+          "ok": true,
+          "seconds": 2.3153269000176806,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b"
+        }
+      ],
+      "final_confirmed": {
+        "0": "Sym_2",
+        "1": "Sym_1",
+        "2": "Sym_4"
+      },
+      "final_pruned_decoys": [
+        "Sym_3"
+      ]
+    },
+    {
+      "size": 6,
+      "seed": 1,
+      "warmup_state": {
+        "symbols": {
+          "Sym_1": 6,
+          "Sym_2": 4,
+          "Sym_3": 5,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_3",
+          "1": "Sym_2",
+          "2": "Sym_4"
+        },
+        "pruned_decoys": [
+          "Sym_1"
+        ]
+      },
+      "evaluations": [
+        {
+          "episode_seed": 15000,
+          "solved": true,
+          "steps": 28,
+          "actual_steps": 28,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 9,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15001,
+          "solved": true,
+          "steps": 16,
+          "actual_steps": 16,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 5,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15002,
+          "solved": true,
+          "steps": 38,
+          "actual_steps": 38,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 16,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15003,
+          "solved": true,
+          "steps": 26,
+          "actual_steps": 26,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 7,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15004,
+          "solved": true,
+          "steps": 46,
+          "actual_steps": 46,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15005,
+          "solved": true,
+          "steps": 11,
+          "actual_steps": 11,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15006,
+          "solved": true,
+          "steps": 43,
+          "actual_steps": 43,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15007,
+          "solved": true,
+          "steps": 16,
+          "actual_steps": 16,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 5,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15008,
+          "solved": true,
+          "steps": 33,
+          "actual_steps": 33,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15009,
+          "solved": true,
+          "steps": 22,
+          "actual_steps": 22,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15010,
+          "solved": true,
+          "steps": 13,
+          "actual_steps": 13,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15011,
+          "solved": true,
+          "steps": 49,
+          "actual_steps": 49,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15012,
+          "solved": true,
+          "steps": 45,
+          "actual_steps": 45,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15013,
+          "solved": true,
+          "steps": 68,
+          "actual_steps": 68,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15014,
+          "solved": true,
+          "steps": 33,
+          "actual_steps": 33,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15015,
+          "solved": true,
+          "steps": 14,
+          "actual_steps": 14,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        }
+      ],
+      "queries": [
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10002,
+          "stage": 0,
+          "candidates": [
+            "Sym_1",
+            "Sym_2"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "stage": 1,
+          "candidates": [
+            "Sym_2"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "stage": 1,
+          "candidates": [
+            "Sym_3",
+            "Sym_2"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "stage": 1,
+          "candidates": [
+            "Sym_3"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10004,
+          "stage": 0,
+          "candidates": [
+            "Sym_3",
+            "Sym_2"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10004,
+          "stage": 1,
+          "candidates": [
+            "Sym_2"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10004,
+          "stage": 1,
+          "candidates": [
+            "Sym_4",
+            "Sym_2"
+          ],
+          "result": "Sym_4",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10004,
+          "stage": 2,
+          "candidates": [
+            "Sym_4"
+          ],
+          "result": "Sym_4",
+          "first_candidate": true,
+          "fallback": false
+        }
+      ],
+      "http": [
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10002,
+          "ok": true,
+          "seconds": 2.2633851999999024,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "ok": true,
+          "seconds": 2.316372200002661,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "ok": true,
+          "seconds": 2.327546100015752,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "ok": true,
+          "seconds": 2.285841899982188,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10004,
+          "ok": true,
+          "seconds": 2.196819399978267,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10004,
+          "ok": true,
+          "seconds": 2.290581499983091,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10004,
+          "ok": true,
+          "seconds": 2.437271300004795,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10004,
+          "ok": true,
+          "seconds": 2.2832483999955,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b"
+        }
+      ],
+      "final_confirmed": {
+        "0": "Sym_3",
+        "1": "Sym_2",
+        "2": "Sym_4"
+      },
+      "final_pruned_decoys": [
+        "Sym_1"
+      ]
+    },
+    {
+      "size": 6,
+      "seed": 2,
+      "warmup_state": {
+        "symbols": {
+          "Sym_1": 5,
+          "Sym_2": 4,
+          "Sym_3": 6,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_1",
+          "1": "Sym_2",
+          "2": "Sym_4"
+        },
+        "pruned_decoys": [
+          "Sym_3"
+        ]
+      },
+      "evaluations": [
+        {
+          "episode_seed": 25000,
+          "solved": true,
+          "steps": 30,
+          "actual_steps": 30,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25001,
+          "solved": true,
+          "steps": 22,
+          "actual_steps": 22,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25002,
+          "solved": true,
+          "steps": 12,
+          "actual_steps": 12,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 1,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25003,
+          "solved": true,
+          "steps": 68,
+          "actual_steps": 68,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25004,
+          "solved": true,
+          "steps": 17,
+          "actual_steps": 17,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 1,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25005,
+          "solved": true,
+          "steps": 22,
+          "actual_steps": 22,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 7,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25006,
+          "solved": true,
+          "steps": 51,
+          "actual_steps": 51,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25007,
+          "solved": true,
+          "steps": 17,
+          "actual_steps": 17,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25008,
+          "solved": true,
+          "steps": 15,
+          "actual_steps": 15,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25009,
+          "solved": true,
+          "steps": 23,
+          "actual_steps": 23,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25010,
+          "solved": true,
+          "steps": 47,
+          "actual_steps": 47,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 19,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25011,
+          "solved": true,
+          "steps": 21,
+          "actual_steps": 21,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 1,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25012,
+          "solved": true,
+          "steps": 41,
+          "actual_steps": 41,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 10,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25013,
+          "solved": true,
+          "steps": 15,
+          "actual_steps": 15,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25014,
+          "solved": true,
+          "steps": 27,
+          "actual_steps": 27,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 5,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25015,
+          "solved": true,
+          "steps": 65,
+          "actual_steps": 65,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 11,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        }
+      ],
+      "queries": [
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20001,
+          "stage": 0,
+          "candidates": [
+            "Sym_1",
+            "Sym_2"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20002,
+          "stage": 0,
+          "candidates": [
+            "Sym_3",
+            "Sym_1",
+            "Sym_2"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20002,
+          "stage": 1,
+          "candidates": [
+            "Sym_1",
+            "Sym_2"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20002,
+          "stage": 1,
+          "candidates": [
+            "Sym_1"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "stage": 0,
+          "candidates": [
+            "Sym_1",
+            "Sym_2"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "stage": 1,
+          "candidates": [
+            "Sym_2"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20004,
+          "stage": 1,
+          "candidates": [
+            "Sym_4",
+            "Sym_2"
+          ],
+          "result": "Sym_4",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20004,
+          "stage": 2,
+          "candidates": [
+            "Sym_4"
+          ],
+          "result": "Sym_4",
+          "first_candidate": true,
+          "fallback": false
+        }
+      ],
+      "http": [
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20001,
+          "ok": true,
+          "seconds": 2.3793021999881603,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20002,
+          "ok": true,
+          "seconds": 2.4463364999974146,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20002,
+          "ok": true,
+          "seconds": 2.4013510000077076,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20002,
+          "ok": true,
+          "seconds": 2.3569977000006475,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "ok": true,
+          "seconds": 2.4244152999890503,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "ok": true,
+          "seconds": 2.440541799995117,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20004,
+          "ok": true,
+          "seconds": 2.4133391000214033,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 6,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20004,
+          "ok": true,
+          "seconds": 2.3035339000052772,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b"
+        }
+      ],
+      "final_confirmed": {
+        "0": "Sym_1",
+        "1": "Sym_2",
+        "2": "Sym_4"
+      },
+      "final_pruned_decoys": [
+        "Sym_3"
+      ]
+    },
+    {
+      "size": 8,
+      "seed": 0,
+      "warmup_state": {
+        "symbols": {
+          "Sym_1": 6,
+          "Sym_2": 5,
+          "Sym_3": 4,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_2",
+          "1": "Sym_3",
+          "2": "Sym_4"
+        },
+        "pruned_decoys": [
+          "Sym_1"
+        ]
+      },
+      "evaluations": [
+        {
+          "episode_seed": 5000,
+          "solved": true,
+          "steps": 21,
+          "actual_steps": 21,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 1,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5001,
+          "solved": true,
+          "steps": 51,
+          "actual_steps": 51,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 20,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5002,
+          "solved": true,
+          "steps": 54,
+          "actual_steps": 54,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5003,
+          "solved": true,
+          "steps": 61,
+          "actual_steps": 61,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 7,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5004,
+          "solved": true,
+          "steps": 42,
+          "actual_steps": 42,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5005,
+          "solved": true,
+          "steps": 48,
+          "actual_steps": 48,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5006,
+          "solved": true,
+          "steps": 96,
+          "actual_steps": 96,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 30,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5007,
+          "solved": true,
+          "steps": 74,
+          "actual_steps": 74,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 10,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5008,
+          "solved": true,
+          "steps": 100,
+          "actual_steps": 100,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 17,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5009,
+          "solved": true,
+          "steps": 84,
+          "actual_steps": 84,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 25,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5010,
+          "solved": true,
+          "steps": 81,
+          "actual_steps": 81,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5011,
+          "solved": true,
+          "steps": 31,
+          "actual_steps": 31,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5012,
+          "solved": true,
+          "steps": 60,
+          "actual_steps": 60,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5013,
+          "solved": true,
+          "steps": 53,
+          "actual_steps": 53,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 11,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5014,
+          "solved": true,
+          "steps": 76,
+          "actual_steps": 76,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 5015,
+          "solved": true,
+          "steps": 29,
+          "actual_steps": 29,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        }
+      ],
+      "queries": [
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 1,
+          "stage": 0,
+          "candidates": [
+            "Sym_1"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 1,
+          "stage": 0,
+          "candidates": [
+            "Sym_1",
+            "Sym_2",
+            "Sym_3"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 1,
+          "stage": 1,
+          "candidates": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 2,
+          "stage": 1,
+          "candidates": [
+            "Sym_3"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 3,
+          "stage": 0,
+          "candidates": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 3,
+          "stage": 1,
+          "candidates": [
+            "Sym_3"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 3,
+          "stage": 2,
+          "candidates": [
+            "Sym_4"
+          ],
+          "result": "Sym_4",
+          "first_candidate": true,
+          "fallback": false
+        }
+      ],
+      "http": [
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 1,
+          "ok": true,
+          "seconds": 2.3012582999945153,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 1,
+          "ok": true,
+          "seconds": 2.2465842999808956,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 1,
+          "ok": true,
+          "seconds": 2.4087715000205208,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 2,
+          "ok": true,
+          "seconds": 2.2348365999932867,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 3,
+          "ok": true,
+          "seconds": 2.2477193000086118,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 3,
+          "ok": true,
+          "seconds": 2.3926114000205416,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 0,
+          "phase": "warmup",
+          "episode_seed": 3,
+          "ok": true,
+          "seconds": 2.3864131000009365,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b"
+        }
+      ],
+      "final_confirmed": {
+        "0": "Sym_2",
+        "1": "Sym_3",
+        "2": "Sym_4"
+      },
+      "final_pruned_decoys": [
+        "Sym_1"
+      ]
+    },
+    {
+      "size": 8,
+      "seed": 1,
+      "warmup_state": {
+        "symbols": {
+          "Sym_1": 6,
+          "Sym_2": 4,
+          "Sym_3": 5,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_3",
+          "1": "Sym_2",
+          "2": "Sym_4"
+        },
+        "pruned_decoys": [
+          "Sym_1"
+        ]
+      },
+      "evaluations": [
+        {
+          "episode_seed": 15000,
+          "solved": true,
+          "steps": 69,
+          "actual_steps": 69,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 20,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15001,
+          "solved": true,
+          "steps": 55,
+          "actual_steps": 55,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 17,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15002,
+          "solved": true,
+          "steps": 91,
+          "actual_steps": 91,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 16,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15003,
+          "solved": true,
+          "steps": 68,
+          "actual_steps": 68,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 15,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15004,
+          "solved": true,
+          "steps": 107,
+          "actual_steps": 107,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 1,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15005,
+          "solved": true,
+          "steps": 25,
+          "actual_steps": 25,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15006,
+          "solved": true,
+          "steps": 23,
+          "actual_steps": 23,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15007,
+          "solved": true,
+          "steps": 62,
+          "actual_steps": 62,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 7,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15008,
+          "solved": true,
+          "steps": 38,
+          "actual_steps": 38,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15009,
+          "solved": true,
+          "steps": 42,
+          "actual_steps": 42,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 11,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15010,
+          "solved": true,
+          "steps": 43,
+          "actual_steps": 43,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 7,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15011,
+          "solved": true,
+          "steps": 34,
+          "actual_steps": 34,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 2,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15012,
+          "solved": true,
+          "steps": 40,
+          "actual_steps": 40,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 6,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15013,
+          "solved": true,
+          "steps": 51,
+          "actual_steps": 51,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 6,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15014,
+          "solved": true,
+          "steps": 35,
+          "actual_steps": 35,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 9,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 15015,
+          "solved": true,
+          "steps": 63,
+          "actual_steps": 63,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 7,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        }
+      ],
+      "queries": [
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10001,
+          "stage": 0,
+          "candidates": [
+            "Sym_1",
+            "Sym_2"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10002,
+          "stage": 0,
+          "candidates": [
+            "Sym_1",
+            "Sym_3",
+            "Sym_2"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10002,
+          "stage": 1,
+          "candidates": [
+            "Sym_3",
+            "Sym_2"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10002,
+          "stage": 1,
+          "candidates": [
+            "Sym_2"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "stage": 0,
+          "candidates": [
+            "Sym_3",
+            "Sym_2"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "stage": 1,
+          "candidates": [
+            "Sym_2"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "stage": 2,
+          "candidates": [
+            "Sym_4"
+          ],
+          "result": "Sym_4",
+          "first_candidate": true,
+          "fallback": false
+        }
+      ],
+      "http": [
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10001,
+          "ok": true,
+          "seconds": 2.3226977000012994,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10002,
+          "ok": true,
+          "seconds": 2.2540065000066534,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10002,
+          "ok": true,
+          "seconds": 2.303692300018156,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10002,
+          "ok": true,
+          "seconds": 2.3918718999775592,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "ok": true,
+          "seconds": 2.4676592999894638,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "ok": true,
+          "seconds": 2.4334873000043444,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 1,
+          "phase": "warmup",
+          "episode_seed": 10003,
+          "ok": true,
+          "seconds": 2.4838328999758232,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b"
+        }
+      ],
+      "final_confirmed": {
+        "0": "Sym_3",
+        "1": "Sym_2",
+        "2": "Sym_4"
+      },
+      "final_pruned_decoys": [
+        "Sym_1"
+      ]
+    },
+    {
+      "size": 8,
+      "seed": 2,
+      "warmup_state": {
+        "symbols": {
+          "Sym_1": 5,
+          "Sym_2": 6,
+          "Sym_3": 4,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_1",
+          "1": "Sym_3",
+          "2": "Sym_4"
+        },
+        "pruned_decoys": [
+          "Sym_2"
+        ]
+      },
+      "evaluations": [
+        {
+          "episode_seed": 25000,
+          "solved": true,
+          "steps": 46,
+          "actual_steps": 46,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25001,
+          "solved": true,
+          "steps": 58,
+          "actual_steps": 58,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 9,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25002,
+          "solved": true,
+          "steps": 47,
+          "actual_steps": 47,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25003,
+          "solved": true,
+          "steps": 58,
+          "actual_steps": 58,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 10,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25004,
+          "solved": true,
+          "steps": 51,
+          "actual_steps": 51,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 8,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25005,
+          "solved": true,
+          "steps": 24,
+          "actual_steps": 24,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 12,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25006,
+          "solved": true,
+          "steps": 43,
+          "actual_steps": 43,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25007,
+          "solved": true,
+          "steps": 42,
+          "actual_steps": 42,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 3,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25008,
+          "solved": true,
+          "steps": 64,
+          "actual_steps": 64,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 21,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25009,
+          "solved": true,
+          "steps": 88,
+          "actual_steps": 88,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 4,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25010,
+          "solved": true,
+          "steps": 51,
+          "actual_steps": 51,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 13,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25011,
+          "solved": true,
+          "steps": 80,
+          "actual_steps": 80,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 13,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25012,
+          "solved": true,
+          "steps": 100,
+          "actual_steps": 100,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 26,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25013,
+          "solved": true,
+          "steps": 32,
+          "actual_steps": 32,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 8,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25014,
+          "solved": true,
+          "steps": 23,
+          "actual_steps": 23,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 7,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        },
+        {
+          "episode_seed": 25015,
+          "solved": true,
+          "steps": 70,
+          "actual_steps": 70,
+          "noisy_steps": 0,
+          "ending_stage": 1,
+          "stage_events": [
+            {
+              "step": 25,
+              "action": 3,
+              "from_stage": 0,
+              "to_stage": 1,
+              "carrying_decoy": false,
+              "carrying_real": true
+            }
+          ],
+          "stage2_none_target_steps": 0,
+          "pruned_target_steps": 0
+        }
+      ],
+      "queries": [
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20001,
+          "stage": 0,
+          "candidates": [
+            "Sym_1"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20001,
+          "stage": 0,
+          "candidates": [
+            "Sym_2",
+            "Sym_1",
+            "Sym_3"
+          ],
+          "result": "Sym_2",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20001,
+          "stage": 1,
+          "candidates": [
+            "Sym_1",
+            "Sym_3"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20002,
+          "stage": 1,
+          "candidates": [
+            "Sym_3"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "stage": 0,
+          "candidates": [
+            "Sym_1",
+            "Sym_3"
+          ],
+          "result": "Sym_1",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "stage": 1,
+          "candidates": [
+            "Sym_3"
+          ],
+          "result": "Sym_3",
+          "first_candidate": true,
+          "fallback": false
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "stage": 2,
+          "candidates": [
+            "Sym_4"
+          ],
+          "result": "Sym_4",
+          "first_candidate": true,
+          "fallback": false
+        }
+      ],
+      "http": [
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20001,
+          "ok": true,
+          "seconds": 2.3040531000006013,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20001,
+          "ok": true,
+          "seconds": 2.282389300002251,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20001,
+          "ok": true,
+          "seconds": 2.295405300013954,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20002,
+          "ok": true,
+          "seconds": 2.3650878999906126,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "ok": true,
+          "seconds": 2.4185254000185523,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "ok": true,
+          "seconds": 2.4577640000206884,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b"
+        },
+        {
+          "size": 8,
+          "seed": 2,
+          "phase": "warmup",
+          "episode_seed": 20003,
+          "ok": true,
+          "seconds": 2.4529745999898296,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b"
+        }
+      ],
+      "final_confirmed": {
+        "0": "Sym_1",
+        "1": "Sym_3",
+        "2": "Sym_4"
+      },
+      "final_pruned_decoys": [
+        "Sym_2"
+      ]
+    }
+  ]
+}

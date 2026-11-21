@@ -1,0 +1,4833 @@
+{
+  "version": 10,
+  "python": "3.13.4 (tags/v3.13.4:8a526ec, Jun  3 2025, 17:46:04) [MSC v.1943 64 bit (AMD64)]",
+  "torch": "2.6.0+cu124",
+  "device": "cuda:0",
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "source_sha256": "54e167f787becbdb8a091854461368d16079e3f07ee6a08a74e442949403f9be",
+  "arc_revision": "399030444e0ab0cc8b4e199870fb20b863846f34",
+  "arc_split": "evaluation",
+  "evaluation": {
+    "total": 10,
+    "correct": 0,
+    "accuracy": 0.0,
+    "target_accuracy": 0.6,
+    "target_met": false,
+    "test_total": 10,
+    "test_correct": 0,
+    "seconds": 123.946371,
+    "tasks": [
+      {
+        "task_id": "00576224",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 14.226325799999358,
+        "source": "pattern",
+        "program": [
+          {
+            "op": "tile",
+            "args": [
+              3,
+              3
+            ]
+          }
+        ],
+        "training_exact": 0,
+        "training_total": 2,
+        "training_pixel_accuracy": 0.6666666666666666,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation replicates the input grid into a larger grid by tiling it. The output dimensions are exactly 6 rows and 6 columns, which corresponds to scaling the original 2x2 grid by a factor of 3 in both dimensions. Each cell in the input is expanded into a 3x3 block of identical values in the output.",
+            "program": [
+              {
+                "op": "tile",
+                "args": [
+                  3,
+                  3
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 0: 12 wrong cells; [(2, 0, 8, 6), (2, 1, 6, 8), (2, 2, 8, 6), (2, 3, 6, 8)]",
+              "Example 1: 12 wrong cells; [(2, 0, 7, 9), (2, 1, 9, 7), (2, 2, 7, 9), (2, 3, 9, 7)]"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation replicates the input grid into a larger grid by tiling it. The output dimensions are exactly 6 rows and 6 columns, which corresponds to scaling the original 2x2 grid by a factor of 3 in both dimensions. Each cell in the input is expanded into a 3x3 block of identical values in the output.",
+            "program": [
+              {
+                "op": "repeat_pattern",
+                "args": [
+                  6,
+                  6
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 0: 24 wrong cells; [(0, 1, 4, 6), (0, 3, 4, 6), (0, 5, 4, 6), (1, 0, 8, 6)]",
+              "Example 1: 12 wrong cells; [(2, 0, 7, 9), (2, 1, 9, 7), (2, 2, 7, 9), (2, 3, 9, 7)]"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation tiles the input grid to fill a target output size of 6x6. Since the input is 2x2 and the output is 6x6, each cell in the input must be replicated into a 3x3 block. The 'tile' operation typically takes (rows, cols) arguments representing how many times to repeat rows and columns respectively.",
+            "program": [
+              {
+                "op": "tile",
+                "args": [
+                  3,
+                  3
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 0: 12 wrong cells; [(2, 0, 8, 6), (2, 1, 6, 8), (2, 2, 8, 6), (2, 3, 6, 8)]",
+              "Example 1: 12 wrong cells; [(2, 0, 7, 9), (2, 1, 9, 7), (2, 2, 7, 9), (2, 3, 9, 7)]"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation tiles the input grid to fill a target output size of 6x6. Since the input is 2x2 and the output is 6x6, each cell in the input must be replicated into a 3x3 block. The 'tile' operation typically takes (rows, cols) arguments representing how many times to repeat rows and columns respectively.",
+            "program": [
+              {
+                "op": "repeat_pattern",
+                "args": [
+                  6,
+                  6
+                ]
+              },
+              {
+                "op": "compress",
+                "args": []
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 0: predicted shape (1, 6), expected (6, 6)",
+              "Example 1: 12 wrong cells; [(2, 0, 7, 9), (2, 1, 9, 7), (2, 2, 7, 9), (2, 3, 9, 7)]"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              3,
+              2,
+              3,
+              2,
+              3,
+              2
+            ],
+            [
+              7,
+              8,
+              7,
+              8,
+              7,
+              8
+            ],
+            [
+              3,
+              2,
+              3,
+              2,
+              3,
+              2
+            ],
+            [
+              7,
+              8,
+              7,
+              8,
+              7,
+              8
+            ],
+            [
+              3,
+              2,
+              3,
+              2,
+              3,
+              2
+            ],
+            [
+              7,
+              8,
+              7,
+              8,
+              7,
+              8
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "009d5c81",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 11.470983600000181,
+        "source": "synthesis",
+        "program": [
+          {
+            "op": "replace",
+            "args": [
+              8,
+              2
+            ]
+          },
+          {
+            "op": "isolate_object",
+            "args": [
+              "largest",
+              4,
+              0
+            ]
+          }
+        ],
+        "training_exact": 2,
+        "training_total": 5,
+        "training_pixel_accuracy": 0.9377551020408165,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies distinct foreground objects (non-zero colors) in the input grid, sorts them vertically by their top-most row position, and assigns a unique new color to each object based on this sorted order (1st object -> 2, 2nd -> 3, etc.), while preserving the exact shape of each object.",
+            "program": [
+              {
+                "op": "map_colors",
+                "args": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 5,
+            "feedback": [
+              "Example 0: 30 wrong cells; [(1, 7, 0, 2), (1, 8, 0, 2), (1, 10, 0, 2), (1, 11, 0, 2)]",
+              "Example 1: 14 wrong cells; [(2, 4, 0, 3), (2, 5, 0, 3), (2, 7, 0, 3), (2, 9, 0, 3)]",
+              "Example 2: 24 wrong cells; [(0, 3, 0, 2), (0, 7, 0, 2), (1, 1, 0, 2), (1, 3, 0, 2)]",
+              "Example 3: 31 wrong cells; [(0, 7, 0, 7), (0, 8, 0, 7), (1, 8, 0, 7), (1, 9, 0, 7)]",
+              "Example 4: 16 wrong cells; [(1, 8, 0, 3), (2, 5, 0, 3), (2, 6, 0, 3), (2, 7, 0, 3)]"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              2,
+              0,
+              2,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              2,
+              0,
+              2,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "00dbd492",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 10.149471599999742,
+        "source": "pattern",
+        "program": [
+          {
+            "op": "fill_holes",
+            "args": [
+              4
+            ]
+          }
+        ],
+        "training_exact": 1,
+        "training_total": 4,
+        "training_pixel_accuracy": 0.8851271317205383,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies a foreground object (color 2) and fills its interior with a new color (8 or 3), while preserving the original border. The specific fill color varies between examples but follows a rule of using a distinct non-background color not present in the input structure, often cycling or selecting based on context. The operation effectively performs 'flood fill' or 'interior fill' on the connected component defined by the boundary color.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "fill_holes",
+                "args": [
+                  8
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 4,
+            "feedback": [
+              "Example 0: predicted shape (5, 5), expected (7, 7)",
+              "Example 1: predicted shape (7, 7), expected (9, 9)",
+              "Example 2: predicted shape (9, 9), expected (15, 15)",
+              "Example 3: predicted shape (7, 7), expected (13, 13)"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies a foreground object (color 2) and fills its interior with a new color (8 or 3), while preserving the original border. The specific fill color varies between examples but follows a rule of using a distinct non-background color not present in the input structure, often cycling or selecting based on context. The operation effectively performs 'flood fill' or 'interior fill' on the connected component defined by the boundary color.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  "2",
+                  3
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 4,
+            "feedback": [
+              "Example 0: predicted shape (5, 5), expected (7, 7)",
+              "Example 1: predicted shape (7, 7), expected (9, 9)",
+              "Example 2: predicted shape (9, 9), expected (15, 15)",
+              "Example 3: predicted shape (7, 7), expected (13, 13)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies the largest connected object of a specific foreground color (usually 2) and fills its interior holes with a new color (8 or 3). The fill color is chosen to be distinct from the input colors, often cycling between available unused colors based on the example index or simply picking the next available integer. Crucially, this operation must preserve the original grid dimensions and structure, including any background objects or empty space outside the main object.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "fill_holes",
+                "args": [
+                  8
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 4,
+            "feedback": [
+              "Example 0: predicted shape (5, 5), expected (7, 7)",
+              "Example 1: predicted shape (7, 7), expected (9, 9)",
+              "Example 2: predicted shape (9, 9), expected (15, 15)",
+              "Example 3: predicted shape (7, 7), expected (13, 13)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies the largest connected object of a specific foreground color (usually 2) and fills its interior holes with a new color (8 or 3). The fill color is chosen to be distinct from the input colors, often cycling between available unused colors based on the example index or simply picking the next available integer. Crucially, this operation must preserve the original grid dimensions and structure, including any background objects or empty space outside the main object.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  "2",
+                  3
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 4,
+            "feedback": [
+              "Example 0: predicted shape (5, 5), expected (7, 7)",
+              "Example 1: predicted shape (7, 7), expected (9, 9)",
+              "Example 2: predicted shape (9, 9), expected (15, 15)",
+              "Example 3: predicted shape (7, 7), expected (13, 13)"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              2,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              2,
+              4,
+              2,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              2,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              4,
+              4,
+              4,
+              2,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              2,
+              4,
+              2,
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              2,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "03560426",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 9.953293100000337,
+        "source": "synthesis",
+        "program": [
+          {
+            "op": "keep_color",
+            "args": [
+              8
+            ]
+          },
+          {
+            "op": "flip",
+            "args": [
+              0
+            ]
+          }
+        ],
+        "training_exact": 0,
+        "training_total": 3,
+        "training_pixel_accuracy": 0.8533333333333334,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [],
+        "predictions": [
+          [
+            [
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "05a7bcf2",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 18.56173249999938,
+        "source": "synthesis",
+        "program": [
+          {
+            "op": "replace",
+            "args": [
+              4,
+              8
+            ]
+          },
+          {
+            "op": "connect",
+            "args": [
+              "vertical",
+              4
+            ]
+          }
+        ],
+        "training_exact": 0,
+        "training_total": 3,
+        "training_pixel_accuracy": 0.7437037037037038,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation involves identifying distinct colored regions in the input grid and replacing them with new colors based on their position relative to a central horizontal separator (often color 8) or specific geometric patterns. The logic appears to be: 1. Identify objects of different source colors (e.g., 2, 3, 4). 2. Apply a conditional mapping where the output color depends on the object's location (above/below a threshold row) or its original color itself if it matches a specific pattern. Specifically, objects above the central '8' line often get mapped to color 3, while those below might retain their color or map to another value like 4. Objects that are part of a larger contiguous block or have a specific shape (like the cross-like structure in demo 1) might be treated differently. The operation `select_object` followed by `replace` with a conditional logic seems most plausible, but given the lack of explicit 'if' statements in the ops list, it's likely a combination of cropping regions and applying color maps or simple replacements based on row indices relative to a divider.",
+            "program": [
+              {
+                "op": "map_colors",
+                "args": [
+                  0,
+                  3,
+                  1,
+                  2,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: 275 wrong cells; [(3, 10, 4, 3), (3, 17, 4, 3), (3, 18, 4, 3), (3, 19, 4, 3)]",
+              "Example 1: 247 wrong cells; [(0, 20, 1, 2), (1, 19, 1, 2), (1, 20, 1, 2), (2, 18, 1, 2)]",
+              "Example 2: 315 wrong cells; [(2, 6, 4, 3), (2, 7, 4, 3), (2, 8, 4, 3), (2, 9, 4, 3)]"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation involves identifying distinct colored regions in the input grid and replacing them with new colors based on their position relative to a central horizontal separator (often color 8) or specific geometric patterns. The logic appears to be: 1. Identify objects of different source colors (e.g., 2, 3, 4). 2. Apply a conditional mapping where the output color depends on the object's location (above/below a threshold row) or its original color itself if it matches a specific pattern. Specifically, objects above the central '8' line often get mapped to color 3, while those below might retain their color or map to another value like 4. Objects that are part of a larger contiguous block or have a specific shape (like the cross-like structure in demo 1) might be treated differently. The operation `select_object` followed by `replace` with a conditional logic seems most plausible, but given the lack of explicit 'if' statements in the ops list, it's likely a combination of cropping regions and applying color maps or simple replacements based on row indices relative to a divider.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  0,
+                  3
+                ]
+              },
+              {
+                "op": "select_object",
+                "args": [
+                  "top",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  0,
+                  4
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: predicted shape (2, 13), expected (30, 30)",
+              "Example 1: predicted shape (30, 4), expected (30, 30)",
+              "Example 2: predicted shape (4, 30), expected (30, 30)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies a central horizontal separator line of color 8. It then processes the grid by splitting it into regions above and below this line. For each region, it isolates the foreground objects (non-zero colors), replaces their internal structure with a solid block of color 3 if they are in the upper region, or color 4 if they are in the lower region. The separator line itself is preserved but its color might be adjusted or used as a mask. Finally, the regions are reassembled into the original grid dimensions.",
+            "program": [
+              {
+                "op": "crop_color",
+                "args": [
+                  8
+                ]
+              },
+              {
+                "op": "transpose",
+                "args": []
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  8
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  0,
+                  3
+                ]
+              },
+              {
+                "op": "rotate",
+                "args": [
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  0,
+                  4
+                ]
+              },
+              {
+                "op": "transpose",
+                "args": []
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: predicted shape (30, 1), expected (30, 30)",
+              "Example 1: predicted shape (1, 30), expected (30, 30)",
+              "Example 2: predicted shape (30, 1), expected (30, 30)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies a central horizontal separator line of color 8. It then processes the grid by splitting it into regions above and below this line. For each region, it isolates the foreground objects (non-zero colors), replaces their internal structure with a solid block of color 3 if they are in the upper region, or color 4 if they are in the lower region. The separator line itself is preserved but its color might be adjusted or used as a mask. Finally, the regions are reassembled into the original grid dimensions.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "all",
+                  0,
+                  2
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  0,
+                  3
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  8
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  0,
+                  4
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: ValueError: Unknown object selector",
+              "Example 1: ValueError: Unknown object selector",
+              "Example 2: ValueError: Unknown object selector"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies a central horizontal separator line of color 8. It then processes the grid by splitting it into regions above and below this line. For each region, it isolates the foreground objects (non-zero colors), replaces their internal structure with a solid block of color 3 if they are in the upper region, or color 4 if they are in the lower region. The separator line itself is preserved but its color might be adjusted or used as a mask. Finally, the regions are reassembled into the original grid dimensions.",
+            "program": [
+              {
+                "op": "map_colors",
+                "args": [
+                  0,
+                  3,
+                  1,
+                  2,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: 275 wrong cells; [(3, 10, 4, 3), (3, 17, 4, 3), (3, 18, 4, 3), (3, 19, 4, 3)]",
+              "Example 1: 247 wrong cells; [(0, 20, 1, 2), (1, 19, 1, 2), (1, 20, 1, 2), (2, 18, 1, 2)]",
+              "Example 2: 315 wrong cells; [(2, 6, 4, 3), (2, 7, 4, 3), (2, 8, 4, 3), (2, 9, 4, 3)]"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              8,
+              8,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              8,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "0607ce86",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 12.369187799999963,
+        "source": "few_shot",
+        "program": [
+          {
+            "op": "local_rule",
+            "args": [
+              "{\"0,0,0,0,0,0,0,0,0\":0,\"0,0,0,0,0,0,0,0,1\":0,\"0,0,0,0,0,0,0,0,2\":0,\"0,0,0,0,0,0,0,0,3\":0,\"0,0,0,0,0,0,0,0,6\":0,\"0,0,0,0,0,0,0,1,0\":0,\"0,0,0,0,0,0,0,2,0\":0,\"0,0,0,0,0,0,0,2,2\":0,\"0,0,0,0,0,0,0,3,0\":0,\"0,0,0,0,0,0,0,3,2\":0,\"0,0,0,0,0,0,0,3,3\":0,\"0,0,0,0,0,0,0,6,6\":0,\"0,0,0,0,0,0,10,10,10\":0,\"0,0,0,0,0,0,2,0,0\":0,\"0,0,0,0,0,0,2,2,0\":0,\"0,0,0,0,0,0,2,2,2\":0,\"0,0,0,0,0,0,2,3,0\":0,\"0,0,0,0,0,0,2,3,2\":0,\"0,0,0,0,0,0,3,0,0\":0,\"0,0,0,0,0,0,3,0,2\":0,\"0,0,0,0,0,0,3,2,0\":0,\"0,0,0,0,0,0,3,2,2\":0,\"0,0,0,0,0,0,3,2,3\":0,\"0,0,0,0,0,0,3,3,0\":0,\"0,0,0,0,0,0,3,6,6\":0,\"0,0,0,0,0,0,6,0,0\":0,\"0,0,0,0,0,0,6,3,6\":0,\"0,0,0,0,0,0,6,6,0\":0,\"0,0,0,0,0,0,6,6,3\":0,\"0,0,0,0,0,0,6,6,6\":0,\"0,0,0,0,0,1,0,0,0\":0,\"0,0,0,0,0,2,0,0,0\":0,\"0,0,0,0,0,2,0,3,3\":0,\"0,0,0,0,0,2,10,10,10\":0,\"0,0,0,0,0,2,2,2,2\":0,\"0,0,0,0,0,3,0,0,0\":0,\"0,0,0,0,0,3,0,0,2\":0,\"0,0,0,0,0,3,0,0,3\":0,\"0,0,0,0,0,3,10,10,10\":0,\"0,0,0,0,0,3,6,0,3\":0,\"0,0,0,0,0,3,6,6,6\":0,\"0,0,0,0,0,6,0,0,3\":0,\"0,0,0,0,0,6,0,0,8\":0,\"0,0,0,0,1,0,0,0,0\":0,\"0,0,0,0,1,1,0,0,0\":0,\"0,0,0,0,1,1,0,1,1\":1,\"0,0,0,0,2,0,0,0,0\":0,\"0,0,0,0,2,0,0,0,3\":0,\"0,0,0,0,2,0,10,10,10\":0,\"0,0,0,0,2,0,2,2,2\":0,\"0,0,0,0,2,2,0,3,2\":2,\"0,0,0,0,2,2,3,3,2\":2,\"0,0,0,0,3,0,0,0,0\":0,\"0,0,0,0,3,0,0,0,1\":0,\"0,0,0,0,3,0,0,0,3\":0,\"0,0,0,0,3,0,0,0,6\":0,\"0,0,0,0,3,0,0,2,0\":0,\"0,0,0,0,3,0,0,2,3\":0,\"0,0,0,0,3,0,0,3,0\":0,\"0,0,0,0,3,0,0,3,6\":0,\"0,0,0,0,3,0,1,0,0\":0,\"0,0,0,0,3,0,10,10,10\":0,\"0,0,0,0,3,0,3,0,3\":0,\"0,0,0,0,3,0,6,6,6\":0,\"0,0,0,0,3,1,0,1,1\":1,\"0,0,0,0,3,2,0,3,2\":2,\"0,0,0,0,3,3,0,0,3\":0,\"0,0,0,0,6,6,0,3,8\":6,\"0,0,0,0,6,6,0,8,8\":6,\"0,0,0,1,0,3,0,0,3\":0,\"0,0,0,1,1,0,0,0,0\":0,\"0,0,0,1,1,1,0,1,1\":1,\"0,0,0,1,1,2,1,1,2\":1,\"0,0,0,1,2,3,1,2,3\":2,\"0,0,0,1,2,3,1,3,3\":2,\"0,0,0,1,3,3,1,2,3\":2,\"0,0,0,2,0,0,0,0,0\":0,\"0,0,0,2,0,0,0,3,0\":0,\"0,0,0,2,0,0,2,2,3\":0,\"0,0,0,2,0,0,3,0,0\":0,\"0,0,0,2,0,0,3,0,3\":0,\"0,0,0,2,0,2,0,0,3\":0,\"0,0,0,2,0,2,10,10,10\":0,\"0,0,0,2,2,0,0,0,0\":0,\"0,0,0,2,2,0,2,3,0\":2,\"0,0,0,2,2,0,3,0,0\":0,\"0,0,0,2,2,0,3,2,0\":0,\"0,0,0,2,2,0,3,3,0\":2,\"0,0,0,2,2,2,2,2,3\":2,\"0,0,0,2,2,2,2,3,0\":2,\"0,0,0,2,2,2,2,3,2\":2,\"0,0,0,2,2,2,3,2,2\":2,\"0,0,0,2,3,0,3,0,0\":0,\"0,0,0,2,3,2,2,3,3\":2,\"0,0,0,2,3,3,2,3,3\":3,\"0,0,0,3,0,0,0,0,0\":0,\"0,0,0,3,0,0,0,2,2\":0,\"0,0,0,3,0,0,0,3,0\":0,\"0,0,0,3,0,0,0,6,6\":0,\"0,0,0,3,0,0,10,10,10\":0,\"0,0,0,3,0,0,2,3,2\":0,\"0,0,0,3,0,0,3,0,0\":0,\"0,0,0,3,0,0,3,6,6\":0,\"0,0,0,3,0,0,6,6,6\":0,\"0,0,0,3,0,1,0,0,0\":0,\"0,0,0,3,0,1,3,0,1\":0,\"0,0,0,3,0,2,0,0,3\":0,\"0,0,0,3,0,2,2,0,0\":0,\"0,0,0,3,0,3,0,1,0\":0,\"0,0,0,3,0,3,3,0,0\":0,\"0,0,0,3,0,3,3,0,1\":0,\"0,0,0,3,0,3,3,3,0\":0,\"0,0,0,3,1,2,1,1,2\":1,\"0,0,0,3,1,3,1,1,2\":1,\"0,0,0,3,2,0,3,3,0\":2,\"0,0,0,3,2,2,2,3,3\":2,\"0,0,0,3,2,3,3,2,3\":2,\"0,0,0,3,3,0,0,3,0\":0,\"0,0,0,3,3,0,3,3,0\":3,\"0,0,0,3,3,0,3,3,3\":3,\"0,0,0,3,3,3,2,3,3\":3,\"0,0,0,3,6,6,3,3,8\":6,\"0,0,0,3,6,6,3,8,8\":6,\"0,0,0,6,0,0,3,0,3\":0,\"0,0,0,6,0,0,8,0,0\":0,\"0,0,0,6,3,6,8,3,3\":6,\"0,0,0,6,6,0,8,3,0\":6,\"0,0,0,6,6,0,8,8,0\":6,\"0,0,0,6,6,3,3,3,8\":6,\"0,0,0,6,6,3,3,8,3\":6,\"0,0,0,6,6,3,8,8,3\":6,\"0,0,0,6,6,6,3,3,3\":6,\"0,0,0,6,6,6,3,3,8\":6,\"0,0,0,6,6,6,3,8,3\":6,\"0,0,0,6,6,6,3,8,8\":6,\"0,0,0,6,6,6,8,3,3\":6,\"0,0,0,6,6,6,8,8,3\":6,\"0,0,1,0,0,0,0,0,0\":0,\"0,0,1,0,0,0,10,10,10\":0,\"0,0,1,1,1,2,1,1,3\":1,\"0,0,10,0,0,10,0,0,10\":0,\"0,0,10,0,0,10,0,3,10\":0,\"0,0,10,0,0,10,1,0,10\":0,\"0,0,10,0,0,10,10,10,10\":0,\"0,0,10,0,0,10,3,0,10\":0,\"0,0,10,0,1,10,0,0,10\":0,\"0,0,10,0,3,10,0,0,10\":0,\"0,0,10,1,0,10,0,0,10\":0,\"0,0,10,3,0,10,0,0,10\":0,\"0,0,10,3,0,10,0,3,10\":0,\"0,0,10,3,0,10,3,0,10\":0,\"0,0,2,0,0,0,0,0,0\":0,\"0,0,2,0,0,0,0,0,2\":0,\"0,0,2,0,0,0,10,10,10\":0,\"0,0,2,0,0,0,2,2,0\":0,\"0,0,2,0,0,3,0,0,3\":0,\"0,0,2,0,3,3,0,0,3\":0,\"0,0,2,2,0,0,10,10,10\":0,\"0,0,2,2,2,2,3,2,2\":2,\"0,0,3,0,0,0,0,0,0\":0,\"0,0,3,0,0,0,0,0,3\":0,\"0,0,3,0,0,0,0,0,6\":0,\"0,0,3,0,0,0,0,2,0\":0,\"0,0,3,0,0,0,10,10,10\":0,\"0,0,3,0,0,0,3,0,0\":0,\"0,0,3,0,0,2,0,0,0\":0,\"0,0,3,0,0,2,0,0,3\":0,\"0,0,3,0,0,3,0,0,0\":0,\"0,0,3,0,0,3,0,0,2\":0,\"0,0,3,0,0,3,0,0,3\":0,\"0,0,3,0,0,3,0,0,8\":0,\"0,0,3,0,0,3,0,3,3\":0,\"0,0,3,0,0,3,2,0,0\":0,\"0,0,3,0,0,3,3,0,0\":0,\"0,0,3,0,0,6,0,0,8\":0,\"0,0,3,0,0,8,0,0,8\":0,\"0,0,3,0,3,0,6,6,3\":0,\"0,0,3,0,3,3,0,0,0\":0,\"0,0,3,2,0,0,0,0,0\":0,\"0,0,3,2,0,0,2,0,0\":0,\"0,0,3,2,3,3,2,3,3\":3,\"0,0,3,2,3,3,3,3,3\":3,\"0,0,3,3,0,0,0,0,0\":0,\"0,0,3,3,0,0,10,10,10\":0,\"0,0,3,3,0,0,3,0,0\":0,\"0,0,3,6,0,3,8,0,0\":0,\"0,0,3,6,3,6,3,8,8\":6,\"0,0,3,6,6,6,8,3,3\":6,\"0,0,3,6,6,6,8,8,3\":6,\"0,0,6,0,0,3,0,0,3\":0,\"0,0,6,0,0,8,0,0,8\":0,\"0,0,8,0,0,0,0,0,0\":0,\"0,0,8,0,0,0,0,3,0\":0,\"0,0,8,0,0,3,0,0,0\":0,\"0,0,8,0,0,8,0,0,0\":0,\"0,0,8,0,0,8,0,0,3\":0,\"0,0,8,0,0,8,0,0,8\":0,\"0,0,8,0,0,8,0,3,8\":0,\"0,0,8,0,0,8,3,3,8\":0,\"0,0,8,0,3,8,0,3,8\":0,\"0,0,8,3,3,8,0,0,0\":0,\"0,1,0,0,0,0,0,0,1\":0,\"0,1,0,0,3,3,0,0,3\":0,\"0,1,0,1,2,3,1,3,3\":2,\"0,1,1,0,0,0,10,10,10\":0,\"0,1,1,0,1,1,0,1,1\":1,\"0,1,1,0,1,1,0,1,3\":1,\"0,1,1,0,1,1,0,8,8\":1,\"0,1,1,0,1,1,1,1,1\":1,\"0,1,1,0,1,1,1,8,8\":1,\"0,1,1,0,1,1,3,1,3\":1,\"0,1,1,0,1,3,0,1,1\":1,\"0,1,1,0,1,3,0,8,8\":1,\"0,1,1,0,8,8,0,0,0\":8,\"0,1,1,1,1,1,0,8,1\":1,\"0,1,1,1,1,1,3,8,8\":1,\"0,1,1,1,8,8,0,0,0\":8,\"0,1,1,3,1,3,0,1,8\":1,\"0,1,10,0,0,10,10,10,10\":0,\"0,1,3,0,1,1,0,8,8\":1,\"0,1,3,0,8,8,0,0,0\":8,\"0,1,8,0,0,0,0,1,1\":0,\"0,2,0,0,0,0,0,0,0\":0,\"0,2,0,0,0,0,0,2,0\":0,\"0,2,0,0,0,0,10,10,10\":0,\"0,2,0,0,0,0,2,0,0\":0,\"0,2,0,0,0,3,0,0,0\":0,\"0,2,0,0,0,3,2,0,0\":0,\"0,2,0,2,2,2,2,2,3\":2,\"0,2,2,0,0,0,0,0,0\":0,\"0,2,2,0,0,0,10,10,10\":0,\"0,2,2,0,3,2,0,2,3\":3,\"0,2,2,0,3,2,0,3,3\":3,\"0,2,2,0,3,2,3,3,3\":3,\"0,2,2,3,3,2,0,3,3\":3,\"0,2,3,0,0,0,0,0,0\":0,\"0,2,3,0,2,3,0,0,0\":3,\"0,2,3,0,3,2,0,3,2\":3,\"0,3,0,0,0,0,0,0,0\":0,\"0,3,0,0,0,0,0,6,6\":0,\"0,3,0,0,0,0,10,10,10\":0,\"0,3,0,0,0,1,10,10,10\":0,\"0,3,0,0,0,2,2,0,0\":0,\"0,3,0,0,0,3,0,0,0\":0,\"0,3,0,0,0,6,0,0,8\":0,\"0,3,0,0,1,1,0,1,1\":1,\"0,3,0,0,2,0,0,0,0\":0,\"0,3,0,0,2,3,0,3,2\":2,\"0,3,0,0,3,0,10,10,10\":0,\"0,3,0,0,3,6,0,0,8\":0,\"0,3,0,0,6,6,0,8,3\":6,\"0,3,0,1,0,0,10,10,10\":0,\"0,3,0,3,0,0,6,3,6\":0,\"0,3,0,3,0,3,0,0,0\":0,\"0,3,0,3,3,1,3,3,0\":3,\"0,3,0,3,6,0,8,8,0\":6,\"0,3,0,6,6,3,8,3,3\":6,\"0,3,0,6,6,6,3,3,8\":6,\"0,3,1,0,0,0,0,0,0\":0,\"0,3,1,0,0,0,0,3,0\":0,\"0,3,1,0,1,1,0,1,1\":1,\"0,3,1,0,1,1,0,1,3\":1,\"0,3,1,0,2,0,0,0,0\":0,\"0,3,10,0,0,10,0,0,10\":0,\"0,3,10,0,3,10,0,0,10\":0,\"0,3,2,0,2,3,0,2,3\":3,\"0,3,2,0,3,1,0,0,0\":3,\"0,3,2,0,3,2,0,3,1\":3,\"0,3,2,0,3,2,0,3,3\":3,\"0,3,2,0,3,3,0,2,2\":3,\"0,3,2,0,3,3,0,3,1\":3,\"0,3,2,0,3,3,0,3,3\":3,\"0,3,2,0,3,3,3,3,1\":3,\"0,3,2,3,3,3,0,3,1\":3,\"0,3,3,0,0,0,0,0,0\":0,\"0,3,3,0,0,0,0,0,3\":0,\"0,3,3,0,0,0,0,3,0\":0,\"0,3,3,0,0,3,0,0,0\":0,\"0,3,3,0,0,3,0,0,3\":0,\"0,3,3,0,0,3,10,10,10\":0,\"0,3,3,0,2,2,0,0,0\":3,\"0,3,3,0,3,1,0,0,0\":3,\"0,3,3,0,3,3,0,0,0\":3,\"0,3,3,3,3,0,3,3,0\":3,\"0,3,3,3,3,1,0,0,0\":3,\"0,3,6,0,0,8,0,0,8\":0,\"0,3,8,0,0,0,0,3,0\":0,\"0,3,8,0,3,8,0,0,0\":0,\"0,3,8,0,3,8,0,8,3\":8,\"0,3,8,0,8,3,0,8,8\":8,\"0,6,6,0,3,8,0,3,8\":8,\"0,6,6,0,8,3,0,8,8\":8,\"0,6,6,0,8,8,0,8,3\":8,\"0,6,6,0,8,8,0,8,8\":8,\"0,8,1,0,0,0,0,1,1\":0,\"0,8,3,0,8,8,0,0,0\":8,\"0,8,3,0,8,8,0,8,8\":8,\"0,8,8,0,0,0,0,0,0\":0,\"0,8,8,0,0,0,0,1,1\":0,\"0,8,8,0,0,0,0,3,1\":0,\"0,8,8,0,0,0,3,0,0\":0,\"0,8,8,0,3,0,0,0,0\":0,\"0,8,8,0,8,3,0,8,8\":8,\"0,8,8,0,8,8,0,0,0\":8,\"0,8,8,0,8,8,0,3,0\":8,\"0,8,8,0,8,8,0,8,8\":8,\"0,8,8,0,8,8,3,8,8\":8,\"0,8,8,3,8,8,0,0,0\":8,\"0,8,8,3,8,8,3,8,8\":8,\"1,0,0,2,3,3,3,3,3\":3,\"1,0,0,3,0,0,8,0,0\":0,\"1,0,0,3,3,0,0,3,0\":0,\"1,0,1,8,0,8,0,0,0\":0,\"1,0,10,0,0,10,0,1,10\":0,\"1,0,3,0,0,3,10,10,10\":0,\"1,1,0,0,0,0,10,10,10\":0,\"1,1,1,0,1,1,0,1,1\":1,\"1,1,1,0,8,1,0,0,0\":8,\"1,1,1,1,1,2,8,8,8\":1,\"1,1,1,3,8,8,0,1,0\":8,\"1,1,2,1,1,1,1,1,2\":1,\"1,1,2,1,1,2,1,1,1\":1,\"1,1,2,1,1,2,1,1,2\":1,\"1,1,2,1,1,2,1,3,2\":1,\"1,1,2,1,1,2,8,1,8\":1,\"1,1,2,1,1,2,8,8,8\":1,\"1,1,2,1,1,3,1,1,2\":1,\"1,1,2,1,3,2,1,1,2\":1,\"1,1,2,1,3,2,1,8,8\":1,\"1,1,2,1,3,3,8,8,8\":1,\"1,1,2,8,1,8,0,0,1\":8,\"1,1,2,8,8,8,0,0,0\":8,\"1,1,2,8,8,8,1,0,0\":8,\"1,1,3,0,0,0,0,0,0\":0,\"1,1,3,0,0,0,2,0,0\":0,\"1,1,3,0,0,3,0,0,0\":0,\"1,1,3,1,1,2,1,1,2\":1,\"1,1,3,1,1,2,1,3,3\":1,\"1,1,3,1,2,3,8,8,8\":2,\"1,2,0,0,0,2,0,0,0\":0,\"1,2,3,1,1,3,1,2,3\":2,\"1,2,3,1,2,3,1,1,3\":2,\"1,2,3,1,2,3,1,2,3\":2,\"1,2,3,1,2,3,1,8,8\":2,\"1,2,3,1,2,3,3,2,1\":2,\"1,2,3,1,2,3,3,2,3\":2,\"1,2,3,1,2,3,8,8,3\":2,\"1,2,3,1,2,3,8,8,8\":2,\"1,2,3,1,3,3,1,2,3\":2,\"1,2,3,1,8,8,0,1,0\":8,\"1,2,3,3,2,1,1,2,3\":2,\"1,2,3,3,2,3,8,8,8\":2,\"1,2,3,3,3,3,8,8,8\":2,\"1,2,3,8,8,3,0,0,0\":8,\"1,2,3,8,8,8,0,0,0\":8,\"1,3,0,0,0,0,0,0,0\":0,\"1,3,0,0,0,0,2,0,0\":0,\"1,3,0,0,3,0,0,0,0\":0,\"1,3,0,3,3,3,8,8,0\":3,\"1,3,2,1,1,2,8,8,8\":1,\"1,3,2,1,8,8,0,0,0\":8,\"1,3,3,1,2,3,1,2,3\":2,\"1,3,3,1,2,3,3,3,3\":2,\"1,3,3,2,3,1,8,8,8\":3,\"1,3,3,2,3,3,8,8,8\":3,\"1,3,3,8,8,8,0,0,0\":8,\"1,8,8,0,0,0,1,1,2\":0,\"1,8,8,0,0,0,3,0,1\":0,\"1,8,8,0,1,0,1,2,3\":0,\"10,0,0,10,0,0,10,0,0\":0,\"10,0,0,10,0,0,10,0,2\":0,\"10,0,0,10,0,0,10,0,3\":0,\"10,0,0,10,0,0,10,10,10\":0,\"10,0,0,10,0,0,10,3,3\":0,\"10,0,0,10,0,1,10,0,1\":0,\"10,0,0,10,0,2,10,0,0\":0,\"10,0,0,10,0,2,10,0,3\":0,\"10,0,0,10,0,3,10,0,0\":0,\"10,0,0,10,0,3,10,0,1\":0,\"10,0,0,10,0,3,10,0,3\":0,\"10,0,0,10,3,3,10,0,0\":0,\"10,0,1,10,0,1,10,0,1\":0,\"10,0,1,10,0,1,10,0,8\":0,\"10,0,1,10,0,1,10,1,1\":0,\"10,0,1,10,0,3,10,0,0\":0,\"10,0,1,10,0,8,10,0,0\":0,\"10,0,1,10,1,1,10,0,8\":0,\"10,0,1,10,1,1,10,3,8\":0,\"10,0,2,10,0,0,10,0,0\":0,\"10,0,2,10,0,0,10,0,2\":0,\"10,0,2,10,0,2,10,0,0\":0,\"10,0,2,10,0,3,10,0,2\":0,\"10,0,2,10,0,3,10,0,3\":0,\"10,0,2,10,0,3,10,3,3\":0,\"10,0,3,10,0,0,10,0,0\":0,\"10,0,3,10,0,0,10,0,3\":0,\"10,0,3,10,0,0,10,10,10\":0,\"10,0,3,10,0,1,10,0,1\":0,\"10,0,3,10,0,2,10,0,0\":0,\"10,0,3,10,0,2,10,0,2\":0,\"10,0,3,10,0,3,10,0,0\":0,\"10,0,3,10,0,3,10,0,3\":0,\"10,0,3,10,3,3,10,0,3\":0,\"10,0,8,10,0,0,10,0,1\":0,\"10,0,8,10,0,0,10,0,3\":0,\"10,1,1,10,0,8,10,0,0\":0,\"10,1,1,10,3,8,10,0,1\":0,\"10,10,10,0,0,0,0,0,0\":0,\"10,10,10,0,0,0,0,0,2\":0,\"10,10,10,0,0,0,0,0,6\":0,\"10,10,10,0,0,0,0,2,2\":0,\"10,10,10,0,0,0,0,3,0\":0,\"10,10,10,0,0,0,0,6,6\":0,\"10,10,10,0,0,0,1,1,1\":0,\"10,10,10,0,0,0,1,1,2\":0,\"10,10,10,0,0,0,1,2,3\":0,\"10,10,10,0,0,0,2,0,0\":0,\"10,10,10,0,0,0,2,0,2\":0,\"10,10,10,0,0,0,2,2,0\":0,\"10,10,10,0,0,0,2,2,2\":0,\"10,10,10,0,0,0,2,3,3\":0,\"10,10,10,0,0,0,3,0,0\":0,\"10,10,10,0,0,0,3,0,3\":0,\"10,10,10,0,0,0,3,3,0\":0,\"10,10,10,0,0,0,6,0,0\":0,\"10,10,10,0,0,0,6,6,0\":0,\"10,10,10,0,0,0,6,6,3\":0,\"10,10,10,0,0,0,6,6,6\":0,\"10,10,10,0,0,10,0,0,10\":0,\"10,10,10,0,0,3,0,0,3\":0,\"10,10,10,0,0,3,0,0,6\":0,\"10,10,10,0,0,3,2,3,3\":0,\"10,10,10,0,0,3,6,3,6\":0,\"10,10,10,0,3,0,0,1,1\":0,\"10,10,10,0,3,0,0,6,6\":0,\"10,10,10,0,3,0,3,3,1\":0,\"10,10,10,0,3,0,3,6,0\":0,\"10,10,10,0,3,10,0,3,10\":0,\"10,10,10,0,3,3,3,3,0\":0,\"10,10,10,10,0,0,10,0,0\":0,\"10,10,10,10,0,0,10,0,2\":0,\"10,10,10,10,0,3,10,0,1\":0,\"10,10,10,3,0,0,0,1,1\":0,\"10,10,10,3,0,0,1,1,2\":0,\"10,10,10,3,0,0,3,1,1\":0,\"10,10,10,3,0,0,6,0,0\":0,\"10,10,10,3,0,0,6,6,6\":0,\"10,10,10,3,3,0,3,0,1\":0,\"10,3,3,10,0,0,10,0,0\":0,\"10,3,3,10,0,3,10,0,2\":0,\"10,3,8,10,0,1,10,0,3\":0,\"2,0,0,0,0,0,0,0,0\":0,\"2,0,0,0,0,0,0,0,2\":0,\"2,0,0,0,0,0,0,0,3\":0,\"2,0,0,0,0,0,10,10,10\":0,\"2,0,0,0,0,0,2,0,0\":0,\"2,0,0,0,0,0,2,0,2\":0,\"2,0,0,0,2,0,0,0,0\":0,\"2,0,0,0,3,0,0,0,0\":0,\"2,0,0,0,3,0,0,0,2\":0,\"2,0,0,2,0,0,0,0,0\":0,\"2,0,0,2,2,3,2,3,0\":2,\"2,0,0,3,0,0,3,0,0\":0,\"2,0,0,3,0,3,3,0,0\":0,\"2,0,2,0,0,3,0,0,3\":0,\"2,1,2,0,0,0,0,0,0\":0,\"2,1,3,2,3,3,8,8,8\":3,\"2,2,0,0,0,0,10,10,10\":0,\"2,2,0,2,3,0,3,3,0\":3,\"2,2,0,3,0,0,3,0,0\":0,\"2,2,0,3,2,0,3,0,0\":0,\"2,2,0,3,3,0,3,3,0\":3,\"2,2,1,0,0,0,0,0,0\":0,\"2,2,2,2,2,3,3,3,3\":2,\"2,2,2,2,3,0,3,3,0\":3,\"2,2,2,2,3,2,3,3,0\":3,\"2,2,2,3,2,2,2,3,3\":2,\"2,2,2,3,2,2,3,3,3\":2,\"2,2,3,2,3,0,3,3,0\":3,\"2,2,3,3,3,3,1,1,3\":3,\"2,2,3,3,3,3,2,1,2\":3,\"2,2,3,3,3,3,3,1,3\":3,\"2,3,0,3,0,0,3,0,0\":0,\"2,3,0,3,3,0,1,2,0\":3,\"2,3,0,3,3,0,1,3,0\":3,\"2,3,1,0,0,0,0,0,2\":0,\"2,3,1,2,3,3,8,8,8\":3,\"2,3,1,8,8,8,0,0,0\":8,\"2,3,2,2,3,3,3,3,3\":2,\"2,3,2,3,2,3,3,2,3\":2,\"2,3,2,3,3,0,1,3,0\":3,\"2,3,3,1,1,3,0,0,0\":1,\"2,3,3,1,3,3,2,3,1\":3,\"2,3,3,1,3,3,2,3,3\":3,\"2,3,3,2,1,3,2,3,3\":3,\"2,3,3,2,3,1,0,0,0\":1,\"2,3,3,2,3,1,2,3,3\":3,\"2,3,3,2,3,3,1,1,3\":3,\"2,3,3,2,3,3,1,3,3\":3,\"2,3,3,2,3,3,2,1,3\":3,\"2,3,3,2,3,3,2,3,1\":3,\"2,3,3,2,3,3,2,3,3\":3,\"2,3,3,2,3,3,8,3,3\":3,\"2,3,3,2,3,3,8,8,3\":3,\"2,3,3,2,3,3,8,8,8\":3,\"2,3,3,3,3,1,8,8,8\":3,\"2,3,3,3,3,3,1,1,3\":3,\"2,3,3,3,3,3,2,3,3\":3,\"2,3,3,8,3,3,0,0,0\":8,\"2,3,3,8,8,3,1,0,0\":8,\"2,3,3,8,8,8,0,0,0\":8,\"3,0,0,0,0,0,0,0,0\":0,\"3,0,0,0,0,0,10,10,10\":0,\"3,0,0,0,0,0,3,6,6\":0,\"3,0,0,0,0,0,6,6,3\":0,\"3,0,0,0,0,2,0,0,0\":0,\"3,0,0,0,0,3,0,0,2\":0,\"3,0,0,0,0,3,3,0,0\":0,\"3,0,0,0,1,1,0,1,1\":1,\"3,0,0,0,2,2,0,0,0\":0,\"3,0,0,0,3,0,0,0,0\":0,\"3,0,0,0,3,0,0,0,3\":0,\"3,0,0,0,6,6,0,8,8\":6,\"3,0,0,1,0,0,3,0,0\":0,\"3,0,0,1,1,2,1,1,3\":1,\"3,0,0,2,0,0,0,2,0\":0,\"3,0,0,2,3,2,3,2,3\":2,\"3,0,0,3,0,0,0,0,0\":0,\"3,0,0,3,0,0,0,0,2\":0,\"3,0,0,3,0,0,1,0,0\":0,\"3,0,0,3,0,0,10,10,10\":0,\"3,0,0,3,0,0,3,0,0\":0,\"3,0,0,3,0,0,3,0,3\":0,\"3,0,0,3,0,0,8,0,0\":0,\"3,0,0,3,0,3,3,0,0\":0,\"3,0,0,3,1,1,3,0,1\":0,\"3,0,0,3,6,6,0,8,8\":6,\"3,0,0,6,0,0,8,0,0\":0,\"3,0,0,6,3,6,3,3,8\":6,\"3,0,0,6,6,6,3,8,8\":6,\"3,0,0,6,6,6,8,3,3\":6,\"3,0,0,8,0,0,0,0,0\":0,\"3,0,0,8,0,0,0,0,3\":0,\"3,0,0,8,3,0,0,0,0\":0,\"3,0,1,0,0,0,10,10,10\":0,\"3,0,1,1,0,1,8,0,8\":0,\"3,0,1,3,0,1,1,0,1\":0,\"3,0,1,3,0,1,3,0,1\":0,\"3,0,1,3,0,1,3,0,8\":0,\"3,0,1,3,0,1,3,1,8\":0,\"3,0,1,3,0,1,3,3,1\":0,\"3,0,1,3,0,1,8,0,8\":0,\"3,0,1,3,0,8,0,0,0\":0,\"3,0,1,3,1,8,0,0,0\":0,\"3,0,1,3,3,1,8,0,1\":0,\"3,0,1,8,0,8,0,0,0\":0,\"3,0,10,0,0,10,0,0,10\":0,\"3,0,10,0,3,10,0,0,10\":0,\"3,0,10,3,0,10,0,0,10\":0,\"3,0,2,0,0,3,0,0,3\":0,\"3,0,2,2,0,0,0,0,0\":0,\"3,0,3,0,0,0,0,0,0\":0,\"3,0,3,0,1,0,10,10,10\":0,\"3,0,3,3,0,0,0,0,3\":0,\"3,0,3,3,0,0,10,10,10\":0,\"3,0,3,3,0,0,2,0,0\":0,\"3,0,3,3,0,0,3,0,0\":0,\"3,0,3,3,0,1,3,0,1\":0,\"3,0,3,3,3,0,3,0,0\":0,\"3,0,3,8,0,0,8,0,0\":0,\"3,0,8,0,0,0,3,0,1\":0,\"3,1,0,3,3,0,8,8,0\":3,\"3,1,0,8,8,0,0,0,0\":8,\"3,1,1,0,0,0,0,0,0\":0,\"3,1,1,0,0,0,0,2,0\":0,\"3,1,1,0,0,0,3,0,0\":0,\"3,1,1,2,0,0,0,0,0\":0,\"3,1,1,3,0,1,3,0,1\":0,\"3,1,2,1,1,2,1,3,2\":1,\"3,1,3,0,0,0,0,0,0\":0,\"3,1,3,0,0,0,0,2,0\":0,\"3,1,3,0,1,8,0,0,0\":8,\"3,1,3,1,1,2,1,1,2\":1,\"3,1,8,0,0,0,0,3,0\":0,\"3,2,0,3,0,0,3,0,0\":0,\"3,2,0,3,3,0,3,3,0\":3,\"3,2,1,1,2,3,8,8,8\":2,\"3,2,2,2,3,3,2,3,1\":3,\"3,2,2,2,3,3,2,3,3\":2,\"3,2,2,3,3,3,2,2,1\":3,\"3,2,2,3,3,3,3,1,1\":3,\"3,2,2,3,3,3,3,3,1\":3,\"3,2,3,3,1,1,0,0,0\":1,\"3,2,3,3,2,3,3,1,1\":3,\"3,2,3,3,2,3,3,3,3\":2,\"3,2,3,3,3,3,3,1,1\":3,\"3,2,3,8,8,8,0,0,0\":8,\"3,3,0,0,0,0,0,3,0\":0,\"3,3,0,0,3,0,0,0,0\":0,\"3,3,0,0,3,0,10,10,10\":0,\"3,3,0,1,2,0,0,0,2\":3,\"3,3,0,1,3,0,0,0,0\":3,\"3,3,0,1,3,0,0,3,0\":3,\"3,3,0,1,3,0,3,3,3\":3,\"3,3,0,3,0,0,3,0,0\":0,\"3,3,0,3,0,1,3,0,1\":0,\"3,3,0,3,1,0,3,3,0\":3,\"3,3,0,3,1,0,8,8,0\":3,\"3,3,0,3,3,0,1,3,0\":3,\"3,3,0,3,3,0,3,1,0\":3,\"3,3,0,3,3,0,3,3,0\":3,\"3,3,0,3,3,0,3,3,1\":3,\"3,3,0,3,3,0,8,3,0\":3,\"3,3,0,3,3,0,8,8,0\":3,\"3,3,0,3,3,1,0,0,0\":8,\"3,3,0,3,3,3,3,3,0\":3,\"3,3,0,8,3,0,0,0,0\":8,\"3,3,0,8,8,0,0,0,0\":8,\"3,3,1,0,0,0,0,0,0\":0,\"3,3,1,0,0,0,3,0,2\":0,\"3,3,1,0,0,0,3,0,3\":0,\"3,3,1,3,3,0,3,3,0\":3,\"3,3,1,8,0,1,0,0,0\":0,\"3,3,1,8,8,8,0,0,0\":8,\"3,3,2,0,3,3,0,3,1\":3,\"3,3,3,0,3,1,0,2,0\":3,\"3,3,3,1,1,3,0,0,0\":1,\"3,3,3,1,1,3,0,0,3\":1,\"3,3,3,2,1,2,0,0,0\":1,\"3,3,3,2,2,1,0,0,0\":1,\"3,3,3,2,3,3,2,3,3\":3,\"3,3,3,2,3,3,3,3,1\":3,\"3,3,3,3,1,1,0,0,0\":1,\"3,3,3,3,1,1,2,0,0\":1,\"3,3,3,3,1,3,0,0,0\":1,\"3,3,3,3,3,0,3,3,0\":3,\"3,3,3,3,3,1,0,0,0\":1,\"3,3,3,3,3,8,0,3,0\":3,\"3,3,3,3,3,8,3,3,8\":3,\"3,3,3,8,3,3,0,0,3\":3,\"3,3,3,8,3,3,8,3,3\":3,\"3,3,3,8,8,0,0,0,0\":8,\"3,3,3,8,8,8,0,0,0\":8,\"3,3,8,0,0,0,0,0,0\":0,\"3,3,8,0,0,0,0,3,0\":0,\"3,3,8,0,0,0,3,0,0\":0,\"3,3,8,0,0,3,0,0,0\":0,\"3,3,8,0,3,0,3,0,0\":0,\"3,3,8,3,3,3,3,3,8\":3,\"3,3,8,3,3,8,0,0,0\":3,\"3,3,8,3,3,8,0,0,3\":3,\"3,3,8,3,3,8,3,3,3\":3,\"3,3,8,3,3,8,3,3,8\":3,\"3,3,8,3,8,8,3,0,0\":8,\"3,3,8,3,8,8,3,8,8\":8,\"3,6,0,8,8,0,8,8,0\":8,\"3,6,6,0,8,8,0,8,8\":8,\"3,6,6,3,3,8,3,3,8\":3,\"3,6,6,3,8,8,3,8,8\":8,\"3,8,0,8,8,0,0,0,0\":8,\"3,8,0,8,8,0,8,8,0\":8,\"3,8,3,3,8,3,8,3,3\":8,\"3,8,3,3,8,8,0,0,0\":8,\"3,8,3,3,8,8,3,3,8\":8,\"3,8,3,8,3,3,8,8,3\":8,\"3,8,8,0,0,0,0,0,0\":0,\"3,8,8,0,0,0,3,0,0\":0,\"3,8,8,0,1,0,0,3,3\":0,\"3,8,8,0,3,3,0,0,0\":0,\"3,8,8,3,0,0,0,0,0\":0,\"3,8,8,3,3,8,3,8,8\":8,\"3,8,8,3,8,3,3,8,8\":8,\"3,8,8,3,8,8,0,0,0\":8,\"3,8,8,3,8,8,0,3,3\":8,\"3,8,8,3,8,8,3,8,3\":8,\"3,8,8,3,8,8,3,8,8\":8,\"6,0,0,3,0,3,8,0,0\":0,\"6,0,0,8,0,0,8,0,0\":0,\"6,0,3,8,0,0,8,0,0\":0,\"6,3,6,3,3,8,3,3,8\":3,\"6,3,6,3,8,8,3,8,8\":8,\"6,3,6,8,3,3,3,3,3\":3,\"6,3,6,8,3,3,8,3,3\":3,\"6,6,0,8,3,0,8,8,0\":8,\"6,6,0,8,8,0,3,8,0\":8,\"6,6,0,8,8,0,8,8,0\":8,\"6,6,3,3,3,8,3,3,8\":3,\"6,6,3,3,8,3,3,8,3\":8,\"6,6,3,8,3,3,8,3,3\":3,\"6,6,3,8,8,3,8,3,3\":8,\"6,6,6,3,3,3,8,3,3\":3,\"6,6,6,3,3,8,3,3,3\":3,\"6,6,6,3,3,8,3,3,8\":3,\"6,6,6,3,8,3,3,8,8\":8,\"6,6,6,3,8,8,3,3,8\":8,\"6,6,6,3,8,8,3,8,8\":8,\"6,6,6,8,3,3,8,3,3\":3,\"6,6,6,8,3,3,8,8,3\":8,\"6,6,6,8,8,3,8,8,3\":8,\"8,0,0,0,0,0,0,0,0\":0,\"8,0,0,0,0,0,0,0,3\":0,\"8,0,0,0,0,0,0,3,0\":0,\"8,0,0,0,0,0,3,0,0\":0,\"8,0,0,0,0,3,3,0,0\":0,\"8,0,0,3,0,0,0,0,3\":0,\"8,0,0,3,0,0,8,3,0\":0,\"8,0,0,8,0,0,0,0,0\":0,\"8,0,0,8,0,0,3,0,0\":0,\"8,0,0,8,0,0,8,0,0\":0,\"8,0,1,0,0,0,3,0,1\":0,\"8,0,8,0,0,0,3,0,0\":0,\"8,0,8,0,0,0,3,0,1\":0,\"8,0,8,0,0,0,3,0,3\":0,\"8,1,8,0,0,1,1,1,2\":0,\"8,3,0,0,0,0,0,0,0\":0,\"8,3,0,0,0,0,3,3,0\":0,\"8,3,0,8,8,0,3,8,0\":8,\"8,3,0,8,8,3,0,0,0\":8,\"8,3,3,0,0,0,0,0,0\":0,\"8,3,3,0,0,0,0,0,3\":0,\"8,3,3,0,0,0,0,3,0\":0,\"8,3,3,0,0,3,0,3,0\":0,\"8,3,3,3,3,3,8,3,3\":3,\"8,3,3,8,3,3,0,0,0\":3,\"8,3,3,8,3,3,3,3,3\":3,\"8,3,3,8,3,3,8,3,3\":3,\"8,3,3,8,8,3,0,0,0\":8,\"8,3,3,8,8,3,8,8,3\":8,\"8,8,0,0,0,0,0,0,0\":0,\"8,8,0,0,0,0,0,0,3\":0,\"8,8,0,0,0,0,0,3,0\":0,\"8,8,0,0,0,0,3,3,0\":0,\"8,8,0,3,3,0,0,0,0\":0,\"8,8,0,3,8,0,8,8,0\":8,\"8,8,0,8,3,0,8,8,3\":8,\"8,8,0,8,8,0,0,0,0\":8,\"8,8,0,8,8,0,3,3,0\":8,\"8,8,0,8,8,0,8,3,0\":8,\"8,8,0,8,8,0,8,8,0\":8,\"8,8,3,0,0,0,0,0,0\":0,\"8,8,3,0,0,0,0,0,3\":0,\"8,8,3,0,0,0,3,0,3\":0,\"8,8,3,1,0,0,2,3,3\":0,\"8,8,3,3,0,0,0,0,0\":0,\"8,8,3,8,3,3,8,8,3\":8,\"8,8,3,8,8,3,0,0,0\":8,\"8,8,3,8,8,3,3,0,0\":8,\"8,8,3,8,8,3,8,8,3\":8,\"8,8,8,0,0,0,0,0,0\":0,\"8,8,8,0,0,0,0,1,1\":0,\"8,8,8,0,0,0,1,0,3\":0,\"8,8,8,0,0,0,1,1,0\":0,\"8,8,8,0,0,0,1,1,2\":0,\"8,8,8,0,0,0,1,2,3\":0,\"8,8,8,0,0,0,1,3,3\":0,\"8,8,8,0,0,0,2,3,3\":0,\"8,8,8,0,0,0,3,1,2\":0,\"8,8,8,0,0,0,3,1,3\":0,\"8,8,8,0,0,0,3,3,3\":0,\"8,8,8,1,0,0,3,3,0\":0}"
+            ]
+          }
+        ],
+        "training_exact": 3,
+        "training_total": 3,
+        "training_pixel_accuracy": 1.0,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies repeating rectangular patterns (objects) of specific colors and replaces the noisy or incomplete instances with clean, uniform versions. It appears to select a 'canonical' pattern based on size or completeness and tiles it across the grid, often resetting background noise.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  "bg",
+                  0
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  6
+                ]
+              },
+              {
+                "op": "tile",
+                "args": [
+                  2,
+                  2
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 1: ValueError: Nothing to crop",
+              "Example 2: ValueError: Nothing to crop",
+              "Example 0: predicted shape (2, 8), expected (23, 22)"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies repeating rectangular patterns (objects) of specific colors and replaces the noisy or incomplete instances with clean, uniform versions. It appears to select a 'canonical' pattern based on size or completeness and tiles it across the grid, often resetting background noise.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  "bg",
+                  0
+                ]
+              },
+              {
+                "op": "compress",
+                "args": []
+              },
+              {
+                "op": "repeat_pattern",
+                "args": [
+                  22,
+                  22
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: predicted shape (22, 22), expected (23, 22)",
+              "Example 1: predicted shape (22, 22), expected (21, 22)",
+              "Example 2: 380 wrong cells; [(0, 0, 2, 0), (0, 1, 2, 0), (0, 2, 2, 0), (0, 3, 2, 0)]"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies a specific 'canonical' rectangular object (often defined by having the most unique colors or being the largest/most complete) and uses it to reconstruct the entire grid. It replaces all other noisy or incomplete patterns with copies of this canonical object, effectively cleaning up the background and filling gaps.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  "bg",
+                  0
+                ]
+              },
+              {
+                "op": "compress",
+                "args": []
+              },
+              {
+                "op": "repeat_pattern",
+                "args": [
+                  22,
+                  22
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: predicted shape (22, 22), expected (23, 22)",
+              "Example 1: predicted shape (22, 22), expected (21, 22)",
+              "Example 2: 380 wrong cells; [(0, 0, 2, 0), (0, 1, 2, 0), (0, 2, 2, 0), (0, 3, 2, 0)]"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies a specific 'canonical' rectangular object (often defined by having the most unique colors or being the largest/most complete) and uses it to reconstruct the entire grid. It replaces all other noisy or incomplete patterns with copies of this canonical object, effectively cleaning up the background and filling gaps.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  "bg",
+                  0
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  6
+                ]
+              },
+              {
+                "op": "tile",
+                "args": [
+                  3,
+                  3
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 1: ValueError: Nothing to crop",
+              "Example 2: ValueError: Nothing to crop",
+              "Example 0: predicted shape (3, 12), expected (23, 22)"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              0,
+              0,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              2,
+              8,
+              3,
+              2,
+              0,
+              2,
+              2,
+              8,
+              2,
+              2,
+              0,
+              3,
+              2,
+              8,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              8,
+              8,
+              3,
+              3,
+              8,
+              0,
+              8,
+              8,
+              8,
+              8,
+              8,
+              0,
+              8,
+              8,
+              3,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              8,
+              8,
+              8,
+              3,
+              0,
+              8,
+              8,
+              8,
+              8,
+              8,
+              0,
+              8,
+              8,
+              8,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              3,
+              8,
+              2,
+              2,
+              0,
+              2,
+              2,
+              3,
+              2,
+              3,
+              0,
+              2,
+              2,
+              8,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              8,
+              8,
+              8,
+              8,
+              3,
+              8,
+              8,
+              8,
+              8,
+              3,
+              0,
+              8,
+              8,
+              8,
+              3,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              8,
+              8,
+              3,
+              8,
+              0,
+              8,
+              3,
+              8,
+              8,
+              8,
+              0,
+              8,
+              8,
+              8,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              3,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              2,
+              8,
+              2,
+              2,
+              0,
+              2,
+              2,
+              8,
+              2,
+              2,
+              0,
+              2,
+              2,
+              8,
+              2,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              3,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              3,
+              3,
+              8,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              8,
+              8,
+              8,
+              8,
+              0,
+              8,
+              8,
+              3,
+              3,
+              8,
+              0,
+              8,
+              8,
+              3,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              8,
+              8,
+              8,
+              8,
+              8,
+              0,
+              8,
+              8,
+              3,
+              8,
+              8,
+              0,
+              3,
+              8,
+              8,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "0692e18c",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 8.975274000000354,
+        "source": "synthesis",
+        "program": [
+          {
+            "op": "upscale",
+            "args": [
+              3,
+              3
+            ]
+          },
+          {
+            "op": "replace",
+            "args": [
+              7,
+              0
+            ]
+          }
+        ],
+        "training_exact": 0,
+        "training_total": 3,
+        "training_pixel_accuracy": 0.8148148148148149,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation replicates the input grid multiple times (3x3 tiling) and places these tiles into a larger canvas. The placement follows a specific pattern: the original grid appears at the center of each 3x3 block in a way that creates a symmetric, repeating structure across the output grid.",
+            "program": [
+              {
+                "op": "tile",
+                "args": [
+                  3,
+                  3
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: 65 wrong cells; [(0, 1, 7, 0), (0, 3, 0, 7), (0, 4, 7, 0), (0, 5, 0, 7)]",
+              "Example 1: 45 wrong cells; [(0, 2, 6, 0), (0, 5, 6, 0), (0, 6, 0, 6), (0, 7, 0, 6)]",
+              "Example 2: 56 wrong cells; [(0, 0, 4, 0), (0, 1, 4, 0), (0, 2, 0, 4), (0, 3, 4, 0)]"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation replicates the input grid multiple times (3x3 tiling) and places these tiles into a larger canvas. The placement follows a specific pattern: the original grid appears at the center of each 3x3 block in a way that creates a symmetric, repeating structure across the output grid.",
+            "program": [
+              {
+                "op": "crop_color",
+                "args": [
+                  0
+                ]
+              },
+              {
+                "op": "upscale",
+                "args": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "op": "repeat_pattern",
+                "args": [
+                  9,
+                  9
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: 47 wrong cells; [(0, 1, 7, 0), (0, 3, 0, 7), (0, 4, 7, 0), (0, 5, 0, 7)]",
+              "Example 1: 63 wrong cells; [(0, 0, 6, 0), (0, 1, 6, 0), (0, 2, 6, 0), (0, 3, 6, 0)]",
+              "Example 2: 61 wrong cells; [(0, 0, 4, 0), (0, 1, 4, 0), (0, 3, 4, 0), (0, 4, 4, 0)]"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation creates a large grid by tiling the input pattern. The input is treated as a single cell of a larger 'meta-grid'. This meta-cell is replicated to form a 3x3 arrangement of blocks, where each block contains the original input grid centered within it (surrounded by background color).",
+            "program": [
+              {
+                "op": "tile",
+                "args": [
+                  3,
+                  3
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: 65 wrong cells; [(0, 1, 7, 0), (0, 3, 0, 7), (0, 4, 7, 0), (0, 5, 0, 7)]",
+              "Example 1: 45 wrong cells; [(0, 2, 6, 0), (0, 5, 6, 0), (0, 6, 0, 6), (0, 7, 0, 6)]",
+              "Example 2: 56 wrong cells; [(0, 0, 4, 0), (0, 1, 4, 0), (0, 2, 0, 4), (0, 3, 4, 0)]"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation creates a large grid by tiling the input pattern. The input is treated as a single cell of a larger 'meta-grid'. This meta-cell is replicated to form a 3x3 arrangement of blocks, where each block contains the original input grid centered within it (surrounded by background color).",
+            "program": [
+              {
+                "op": "crop_color",
+                "args": [
+                  0
+                ]
+              },
+              {
+                "op": "upscale",
+                "args": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "op": "repeat_pattern",
+                "args": [
+                  9,
+                  9
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: 47 wrong cells; [(0, 1, 7, 0), (0, 3, 0, 7), (0, 4, 7, 0), (0, 5, 0, 7)]",
+              "Example 1: 63 wrong cells; [(0, 0, 6, 0), (0, 1, 6, 0), (0, 2, 6, 0), (0, 3, 6, 0)]",
+              "Example 2: 61 wrong cells; [(0, 0, 4, 0), (0, 1, 4, 0), (0, 3, 4, 0), (0, 4, 4, 0)]"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              3,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              3,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              3,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              3,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              3,
+              3,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "070dd51e",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 12.912864800000534,
+        "source": "pattern",
+        "program": [
+          {
+            "op": "connect",
+            "args": [
+              "all",
+              "same"
+            ]
+          }
+        ],
+        "training_exact": 0,
+        "training_total": 2,
+        "training_pixel_accuracy": 0.9966666666666666,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies distinct colored objects in the input grid and extends them vertically to form solid columns. Specifically, it finds the bounding box of each unique non-zero color, extracts that object, and then replicates its column structure downwards until it fills the height of the grid, effectively creating vertical bars for colors 2, 3, 4, 7, 8, and 9.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  2
+                ]
+              },
+              {
+                "op": "transpose",
+                "args": []
+              },
+              {
+                "op": "compress",
+                "args": []
+              },
+              {
+                "op": "tile",
+                "args": [
+                  1,
+                  10
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 1: ValueError: Nothing to crop",
+              "Example 0: predicted shape (1, 10), expected (30, 20)"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies distinct colored objects in the input grid and extends them vertically to form solid columns. Specifically, it finds the bounding box of each unique non-zero color, extracts that object, and then replicates its column structure downwards until it fills the height of the grid, effectively creating vertical bars for colors 2, 3, 4, 7, 8, and 9.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  3
+                ]
+              },
+              {
+                "op": "transpose",
+                "args": []
+              },
+              {
+                "op": "compress",
+                "args": []
+              },
+              {
+                "op": "tile",
+                "args": [
+                  1,
+                  10
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 0: ValueError: Nothing to crop",
+              "Example 1: ValueError: Nothing to crop"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies distinct colored objects in the input grid and extends them vertically to form solid columns. Specifically, it finds the bounding box of each unique non-zero color, extracts that object, and then replicates its column structure downwards until it fills the height of the grid, effectively creating vertical bars for colors 2, 3, 4, 7, 8, and 9.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  4
+                ]
+              },
+              {
+                "op": "transpose",
+                "args": []
+              },
+              {
+                "op": "compress",
+                "args": []
+              },
+              {
+                "op": "tile",
+                "args": [
+                  1,
+                  10
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 0: ValueError: Nothing to crop",
+              "Example 1: predicted shape (1, 10), expected (20, 10)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies distinct colored objects in the input grid and extends them vertically to form solid columns. Specifically, it finds the bounding box of each unique non-zero color, extracts that object, and then replicates its column structure downwards until it fills the height of the grid, effectively creating vertical bars for colors 2, 3, 4, 7, 8, and 9.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  2
+                ]
+              },
+              {
+                "op": "transpose",
+                "args": []
+              },
+              {
+                "op": "compress",
+                "args": []
+              },
+              {
+                "op": "tile",
+                "args": [
+                  1,
+                  30
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 1: ValueError: Nothing to crop",
+              "Example 0: predicted shape (1, 30), expected (30, 20)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies distinct colored objects in the input grid and extends them vertically to form solid columns. Specifically, it finds the bounding box of each unique non-zero color, extracts that object, and then replicates its column structure downwards until it fills the height of the grid, effectively creating vertical bars for colors 2, 3, 4, 7, 8, and 9.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  3
+                ]
+              },
+              {
+                "op": "transpose",
+                "args": []
+              },
+              {
+                "op": "compress",
+                "args": []
+              },
+              {
+                "op": "tile",
+                "args": [
+                  1,
+                  30
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 0: ValueError: Nothing to crop",
+              "Example 1: ValueError: Nothing to crop"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies distinct colored objects in the input grid and extends them vertically to form solid columns. Specifically, it finds the bounding box of each unique non-zero color, extracts that object, and then replicates its column structure downwards until it fills the height of the grid, effectively creating vertical bars for colors 2, 3, 4, 7, 8, and 9.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  4
+                ]
+              },
+              {
+                "op": "transpose",
+                "args": []
+              },
+              {
+                "op": "compress",
+                "args": []
+              },
+              {
+                "op": "tile",
+                "args": [
+                  1,
+                  20
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 2,
+            "feedback": [
+              "Example 0: ValueError: Nothing to crop",
+              "Example 1: predicted shape (1, 20), expected (20, 10)"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              2,
+              3,
+              2,
+              2,
+              2,
+              2,
+              2,
+              5,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "08573cc6",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 9.822579500000757,
+        "source": "pattern",
+        "program": [
+          {
+            "op": "remove_object",
+            "args": [
+              "largest",
+              4,
+              0
+            ]
+          }
+        ],
+        "training_exact": 0,
+        "training_total": 3,
+        "training_pixel_accuracy": 0.7533478726660544,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 3000,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies a single foreground object (non-background color) in the input grid and reconstructs it as a symmetric pattern centered on that object's location. The background is defined as the most frequent color (usually 0). The reconstruction involves filling a bounding box around the original object with its dominant color, creating a cross or plus shape using the secondary color present in the object, and ensuring vertical symmetry along the row containing the unique marker.",
+            "program": [
+              {
+                "op": "crop_color",
+                "args": [
+                  5
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 1: ValueError: Nothing to crop",
+              "Example 0: predicted shape (1, 1), expected (11, 11)",
+              "Example 2: predicted shape (1, 1), expected (12, 12)"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation identifies a single foreground object (non-background color) in the input grid and reconstructs it as a symmetric pattern centered on that object's location. The background is defined as the most frequent color (usually 0). The reconstruction involves filling a bounding box around the original object with its dominant color, creating a cross or plus shape using the secondary color present in the object, and ensuring vertical symmetry along the row containing the unique marker.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "fill_holes",
+                "args": [
+                  6
+                ]
+              },
+              {
+                "op": "symmetry",
+                "args": [
+                  "vertical"
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  6,
+                  5
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: predicted shape (1, 1), expected (11, 11)",
+              "Example 1: predicted shape (1, 1), expected (11, 11)",
+              "Example 2: predicted shape (1, 1), expected (12, 12)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation extracts the single non-background object from the input grid, fills its interior with a specific color (often derived from the object's dominant color or a fixed value like 5), and then applies vertical symmetry to create a mirrored pattern centered on the original object's location.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "most_colors",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "fill_holes",
+                "args": [
+                  5
+                ]
+              },
+              {
+                "op": "symmetry",
+                "args": [
+                  "vertical"
+                ]
+              },
+              {
+                "op": "replace",
+                "args": [
+                  6,
+                  5
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: predicted shape (1, 1), expected (11, 11)",
+              "Example 1: predicted shape (1, 1), expected (11, 11)",
+              "Example 2: predicted shape (1, 1), expected (12, 12)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation extracts the single non-background object from the input grid, fills its interior with a specific color (often derived from the object's dominant color or a fixed value like 5), and then applies vertical symmetry to create a mirrored pattern centered on the original object's location.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  0,
+                  1
+                ]
+              },
+              {
+                "op": "fill_holes",
+                "args": [
+                  5
+                ]
+              },
+              {
+                "op": "symmetry",
+                "args": [
+                  "vertical"
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 3,
+            "feedback": [
+              "Example 0: predicted shape (1, 1), expected (11, 11)",
+              "Example 1: predicted shape (1, 1), expected (11, 11)",
+              "Example 2: predicted shape (1, 1), expected (12, 12)"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "task_id": "0934a4d8",
+        "correct": false,
+        "test_correct": [
+          false
+        ],
+        "seconds": 13.712854899999911,
+        "source": "synthesis",
+        "program": [
+          {
+            "op": "select_object",
+            "args": [
+              "largest",
+              4,
+              1
+            ]
+          },
+          {
+            "op": "replace",
+            "args": [
+              8,
+              4
+            ]
+          }
+        ],
+        "training_exact": 0,
+        "training_total": 4,
+        "training_pixel_accuracy": 0.19067460317460316,
+        "few_shot_cross_validation": 0.0,
+        "search_nodes": 2392,
+        "search_truncated": true,
+        "llm_log": [
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation extracts the largest rectangular block of identical colors (a solid color rectangle) from the input grid and returns it as a smaller grid. The examples show extracting blocks of 6s, 3s, 4s, or 9s that appear in large contiguous areas.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  1,
+                  0
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 4,
+            "feedback": [
+              "Example 0: predicted shape (22, 12), expected (4, 4)",
+              "Example 1: predicted shape (30, 30), expected (4, 5)",
+              "Example 2: predicted shape (25, 25), expected (9, 4)",
+              "Example 3: predicted shape (30, 30), expected (3, 7)"
+            ]
+          },
+          {
+            "attempt": 0,
+            "hypothesis": "The transformation extracts the largest rectangular block of identical colors (a solid color rectangle) from the input grid and returns it as a smaller grid. The examples show extracting blocks of 6s, 3s, 4s, or 9s that appear in large contiguous areas.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  1,
+                  0
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  6
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 4,
+            "feedback": [
+              "Example 0: predicted shape (22, 12), expected (4, 4)",
+              "Example 1: predicted shape (30, 30), expected (4, 5)",
+              "Example 2: predicted shape (25, 25), expected (9, 4)",
+              "Example 3: predicted shape (30, 30), expected (3, 7)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies a specific rectangular region defined by its border color and extracts it. The output grid corresponds to the sub-grid enclosed by a frame of a single dominant color (often 9 or 8), removing the border itself.",
+            "program": [
+              {
+                "op": "crop_color",
+                "args": [
+                  9
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 4,
+            "feedback": [
+              "Example 0: predicted shape (30, 30), expected (4, 4)",
+              "Example 1: predicted shape (30, 30), expected (4, 5)",
+              "Example 2: predicted shape (30, 30), expected (9, 4)",
+              "Example 3: predicted shape (30, 30), expected (3, 7)"
+            ]
+          },
+          {
+            "attempt": 1,
+            "hypothesis": "The transformation identifies a specific rectangular region defined by its border color and extracts it. The output grid corresponds to the sub-grid enclosed by a frame of a single dominant color (often 9 or 8), removing the border itself.",
+            "program": [
+              {
+                "op": "select_object",
+                "args": [
+                  "largest",
+                  1,
+                  0
+                ]
+              },
+              {
+                "op": "crop_color",
+                "args": [
+                  9
+                ]
+              }
+            ],
+            "status": "REJECTED",
+            "training_exact": 0,
+            "training_total": 4,
+            "feedback": [
+              "Example 0: predicted shape (22, 12), expected (4, 4)",
+              "Example 1: predicted shape (30, 30), expected (4, 5)",
+              "Example 2: predicted shape (25, 25), expected (9, 4)",
+              "Example 3: predicted shape (30, 30), expected (3, 7)"
+            ]
+          }
+        ],
+        "predictions": [
+          [
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ]
+          ]
+        ]
+      }
+    ],
+    "selection": "first sorted official task IDs, same regression subset as v9",
+    "memory_frozen_during_evaluation": true
+  },
+  "meta_patterns": 2,
+  "meta_seconds": 5.9305332000003546,
+  "meta_source_split": "training",
+  "search_compute": "CPU numpy (bounded grids)",
+  "llm": {
+    "enabled": true,
+    "model": "qwen3.5:4b",
+    "calls": 20,
+    "seconds": 105.55436829999962,
+    "errors": []
+  },
+  "imagination": {
+    "device": "cuda:0",
+    "training": {
+      "state_loss": 0.06774526834487915,
+      "reward_loss": 0.005360553972423077,
+      "training_transitions": 32.0
+    },
+    "scenarios": [
+      {
+        "actions": [
+          3,
+          2,
+          2
+        ],
+        "predicted_reward": 0.08655723929405212,
+        "final_state": [
+          0.1259155571460724,
+          0.2983732521533966,
+          0.38275057077407837,
+          0.1897953450679779,
+          0.2547377943992615,
+          -0.47447535395622253,
+          -0.024030335247516632,
+          -0.019127141684293747,
+          -0.006798253394663334,
+          -0.02667851746082306,
+          0.1302599310874939,
+          -0.06379234045743942,
+          -0.07042434811592102,
+          0.37598758935928345,
+          0.29933077096939087
+        ]
+      },
+      {
+        "actions": [
+          2,
+          2,
+          2
+        ],
+        "predicted_reward": 0.08154244720935822,
+        "final_state": [
+          0.12496861815452576,
+          0.29586705565452576,
+          0.38029709458351135,
+          0.18873396515846252,
+          0.25268471240997314,
+          -0.47154664993286133,
+          -0.023729141801595688,
+          -0.018899928778409958,
+          -0.006395426578819752,
+          -0.026201948523521423,
+          0.128964364528656,
+          -0.06215956062078476,
+          -0.06960250437259674,
+          0.37271958589553833,
+          0.29740041494369507
+        ]
+      },
+      {
+        "actions": [
+          0,
+          2,
+          2
+        ],
+        "predicted_reward": 0.0780118927359581,
+        "final_state": [
+          0.12588618695735931,
+          0.29829496145248413,
+          0.3826695382595062,
+          0.18976236879825592,
+          0.25467342138290405,
+          -0.47438308596611023,
+          -0.024019360542297363,
+          -0.01911964640021324,
+          -0.0067871613427996635,
+          -0.02666422724723816,
+          0.13021934032440186,
+          -0.06374118477106094,
+          -0.07039953768253326,
+          0.3758845925331116,
+          0.2992696166038513
+        ]
+      },
+      {
+        "actions": [
+          4,
+          2,
+          2
+        ],
+        "predicted_reward": 0.0698605477809906,
+        "final_state": [
+          0.1255243867635727,
+          0.29731807112693787,
+          0.38169726729393005,
+          0.18935933709144592,
+          0.2538812756538391,
+          -0.47324857115745544,
+          -0.02388850972056389,
+          -0.019034244120121002,
+          -0.006631498225033283,
+          -0.02649115025997162,
+          0.12971660494804382,
+          -0.0630970373749733,
+          -0.07008890807628632,
+          0.3746127486228943,
+          0.29851657152175903
+        ]
+      }
+    ],
+    "note": "Predicted rewards from a small learned model; no planning-success claim."
+  },
+  "pytorch_memory": {
+    "allocated_mb": 48.891904,
+    "cached_mb": 73.40032,
+    "max_allocated_mb": 51.797504,
+    "max_reserved_mb": 73.40032,
+    "free_mb": 9406.775296,
+    "total_mb": 10736.76288,
+    "device_used_mb": 1329.987584
+  },
+  "sampled_total_device_peak_mb": 6461.325312,
+  "memory_note": "PyTorch allocator statistics exclude Ollama's separate process.",
+  "accuracy_note": "All test grids in a task must match exactly. No test outputs enter solve(). 60% is an empirical target, not guaranteed."
+}

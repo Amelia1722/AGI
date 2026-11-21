@@ -1,0 +1,31 @@
+# NEURO-AIF / CLIO .gitignore
+
+# Python caches & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+
+# Checkpoints, binary blobs, logs, archives
+ckpts_*/
+*.pkl
+*.pt
+*.pth
+*.ckpt
+*.log
+*.zip
+*.tmp
+.ckpt_*.tmp
+
+# External tool workspaces & local caches
+.arc_agi_cache/
+.gemini_state/
+.neon-sessions/
+.tools/
+neon-*/
+vertex-neon-cli/
+.venv*/
+venv*/

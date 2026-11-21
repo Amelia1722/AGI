@@ -1,0 +1,3662 @@
+{
+  "audit_date_jst": "2026-11-18",
+  "workspace": "D:\\AI\\AGI",
+  "scope": "HANDOVER_REPORT.md のStage 4〜11、および agi_unified_architecture_report.md 第7.6節のPhase 4・5",
+  "inspected_project_files": {
+    "directories": [
+      ".",
+      "audit",
+      "colab",
+      "tools"
+    ],
+    "python": 41,
+    "notebooks": 2,
+    "result_json_before_audit": 16,
+    "result_logs": 8
+  },
+  "environment": {
+    "os": "Windows x64",
+    "python": "3.14.5",
+    "numpy": "2.4.6",
+    "torch": "2.11.0+cu128",
+    "gymnasium": "1.4.0",
+    "minigrid": "3.2.0",
+    "pytest": "9.1.1",
+    "gpu": "NVIDIA GeForce RTX 3080"
+  },
+  "source_sha256": {
+    "neuro_aif_pure_latent.py": "3be9dd5abb8b071ece1c40772c66231f62f8c3fe63e63e9cdbf02a83922f0323",
+    "neuro_aif_scaling_128d.py": "e4cfea5929fe8f0f96ec2b05f0a54c09e817614015064c6b90e7f351cc351a43",
+    "cmn_sr_v9.py": "d603db6758cde43e923472c0ce94c9751929bda67ef6a40de726e14c73cec984",
+    "cmn_sr_v11.py": "95bf4e2b08bca1dad1aa7ef82972ffb81cbefbe00c4b04022d1bf800548fcb6c",
+    "test_cmn_sr_v9.py": "4c7477abffa0b685f157ebe5d2a8963ec86ec46c2a1687242cd3f40542de3f14",
+    "test_cmn_sr_v11.py": "aba977dc45953acbc9646e514e593f3ba64ff5e0d034f256cdb87ef5ce610b3e",
+    "neuro_aif_continual_c4.py": "3f04d0f51d61ca62e4d73de66dd4cfd31fd018d585386d619ab3d0ae10a7686c",
+    "neuro_aif_gate_b2.py": "a3795f465cf01d04e41f479852caec01ae31bd8b6d584500b53f3228a7f4c882",
+    "neuro_aif_gate_b1.py": "0c632905cf09ef39da92e65f74a91a2c1480cf4a3ee946f421dfef46c7487132",
+    "colab/suite_runner.py": "2a6adc8a4c8b9b3aa4cf18a7d9b61b00dc9bc0f7f0d4e00d0f7395fa38046c2d"
+  },
+  "stage_gate_status": {
+    "4": "未判定。既存の非階層エージェントのみを対象環境で採点。",
+    "5": "未判定。生RGBと現行エージェントの接続試験、合成観測のGPU部品のみ。",
+    "6": "未判定。離散行動の物理モデルとARCソルバの個別試験のみ。",
+    "7": "未判定。指示だけを変えた16/16組でエージェントの初期観測が一致。統合・連続運転の結果は未確認。",
+    "8": "未判定。明示的な疎グラフと論理演算の部品試験のみ。",
+    "9": "未判定。ARC例題の検索とプログラム保存の部品試験のみ。",
+    "10": "未判定。協調相手・信念・質問を扱う実行入口は監査範囲で未確認。",
+    "11": "未判定。固定候補によるARC格子変換の検証・修正・保存の部品試験のみ。"
+  },
+  "stage4_flat_baselines": [
+    {
+      "environment": "MiniGrid-MultiRoom-N6-v0",
+      "backend": "real_minigrid",
+      "benchmark_command": "python -B -X utf8 neuro_aif_pure_latent.py --env MiniGrid-MultiRoom-N6-v0 --train-episodes 60 --eval-episodes 16 --seeds 3",
+      "seed_indices": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": {
+        "train_episodes": 60,
+        "eval_episodes": 16
+      },
+      "agent_step_cap": 240,
+      "native_max_steps_at_seed_0": 120,
+      "frozen_evaluation": true,
+      "old_benchmark_gate": "FAIL",
+      "train_eval_fingerprint_matches": 0,
+      "metrics": [
+        {
+          "condition": "random",
+          "train_solve_percent": 0,
+          "eval_solve_percent": 0,
+          "eval_successes": 0,
+          "eval_trials": 48,
+          "train_noisy_action_rate": 0.167,
+          "eval_noisy_action_rate": 0.162,
+          "mean_steps_with_failure_cap": 240
+        },
+        {
+          "condition": "rnd_raw",
+          "train_solve_percent": 0,
+          "eval_solve_percent": 0,
+          "eval_successes": 0,
+          "eval_trials": 48,
+          "train_noisy_action_rate": 0.908,
+          "eval_noisy_action_rate": 0.85,
+          "mean_steps_with_failure_cap": 240
+        },
+        {
+          "condition": "p2e_ungated",
+          "train_solve_percent": 0,
+          "eval_solve_percent": 0,
+          "eval_successes": 0,
+          "eval_trials": 48,
+          "train_noisy_action_rate": 0.186,
+          "eval_noisy_action_rate": 0.157,
+          "mean_steps_with_failure_cap": 240
+        },
+        {
+          "condition": "neuro_aif_pure",
+          "train_solve_percent": 0,
+          "eval_solve_percent": 0,
+          "eval_successes": 0,
+          "eval_trials": 48,
+          "train_noisy_action_rate": 0.008,
+          "eval_noisy_action_rate": 0,
+          "mean_steps_with_failure_cap": 240
+        }
+      ]
+    },
+    {
+      "environment": "MiniGrid-ObstructedMaze-1Dlhb-v0",
+      "backend": "real_minigrid",
+      "benchmark_command": "python -B -X utf8 neuro_aif_pure_latent.py --env MiniGrid-ObstructedMaze-1Dlhb-v0 --train-episodes 60 --eval-episodes 16 --seeds 3",
+      "seed_indices": [
+        0,
+        1,
+        2
+      ],
+      "per_seed": {
+        "train_episodes": 60,
+        "eval_episodes": 16
+      },
+      "agent_step_cap": 240,
+      "native_max_steps_at_seed_0": 288,
+      "frozen_evaluation": true,
+      "old_benchmark_gate": "FAIL",
+      "train_eval_fingerprint_matches": 0,
+      "metrics": [
+        {
+          "condition": "random",
+          "train_solve_percent": 0,
+          "eval_solve_percent": 0,
+          "eval_successes": 0,
+          "eval_trials": 48,
+          "train_noisy_action_rate": 0.167,
+          "eval_noisy_action_rate": 0.157,
+          "mean_steps_with_failure_cap": 240
+        },
+        {
+          "condition": "rnd_raw",
+          "train_solve_percent": 0,
+          "eval_solve_percent": 0,
+          "eval_successes": 0,
+          "eval_trials": 48,
+          "train_noisy_action_rate": 0.906,
+          "eval_noisy_action_rate": 0.837,
+          "mean_steps_with_failure_cap": 240
+        },
+        {
+          "condition": "p2e_ungated",
+          "train_solve_percent": 0,
+          "eval_solve_percent": 0,
+          "eval_successes": 0,
+          "eval_trials": 48,
+          "train_noisy_action_rate": 0.163,
+          "eval_noisy_action_rate": 0.117,
+          "mean_steps_with_failure_cap": 240
+        },
+        {
+          "condition": "neuro_aif_pure",
+          "train_solve_percent": 0,
+          "eval_solve_percent": 0,
+          "eval_successes": 0,
+          "eval_trials": 48,
+          "train_noisy_action_rate": 0.004,
+          "eval_noisy_action_rate": 0,
+          "mean_steps_with_failure_cap": 240
+        }
+      ]
+    }
+  ],
+  "stage4_action_probe": {
+    "environment": "MiniGrid-ObstructedMaze-1Dlhb-v0",
+    "seed": 0,
+    "adapter_action_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "minigrid_action_forwarded": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      null
+    ],
+    "native_action_4": "drop",
+    "null_means": "Noisy-TVでアダプタが処理し、ネイティブ環境には送らない",
+    "target_type": "ball",
+    "door_was_locked": true,
+    "matched_key_toggle_returned": true,
+    "after_unlock_still_carrying_key": true
+  },
+  "actual_interface_probes": {
+    "raw_rgb": {
+      "environment": "MiniGrid-DoorKey-6x6-v0",
+      "wrapper": "RGBImgPartialObsWrapper",
+      "seed": 0,
+      "input_shape": [
+        56,
+        56,
+        3
+      ],
+      "input_dtype": "uint8",
+      "produced_vector_length": 9424,
+      "expected_vector_length": 163,
+      "result": "ValueError in PureLatentNeuroAIFAgent.encode_latent"
+    },
+    "continuous_control": {
+      "environment": "Pendulum-v1",
+      "native_observation_shape": [
+        3
+      ],
+      "native_action": "Box(-2.0, 2.0, (1,), float32)",
+      "adapter_reset": "IndexError"
+    },
+    "cartpole": {
+      "environment": "CartPole-v1",
+      "native_observation_shape": [
+        4
+      ],
+      "native_action": "Discrete(2)",
+      "adapter_reset": "IndexError"
+    },
+    "mission": {
+      "environment": "MiniGrid-DoorKey-6x6-v0",
+      "adapter_seed": 0,
+      "reset_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "only_changed_field": "mission",
+      "instructions": [
+        "pick up the key",
+        "leave the key"
+      ],
+      "identical_initial_vectors": 16,
+      "trials": 16
+    }
+  },
+  "stage5_related_c1": {
+    "command": "python -B -X utf8 neuro_aif_scaling_128d.py --patch-size 12 --steps 512 --seeds 1",
+    "device": "cuda",
+    "obs_dim": 160,
+    "encoder_input_dim": 166,
+    "latent_dim": 8,
+    "metrics": [
+      {
+        "condition": "rnd_obs",
+        "seed": 0,
+        "r2_struct": -1.082,
+        "r2_exo": 0,
+        "noisy_action_rate": 0.854,
+        "steps_per_second_displayed": 48,
+        "pytorch_peak_allocated_mib_displayed": 41.2
+      },
+      {
+        "condition": "p2e_obs",
+        "seed": 0,
+        "r2_struct": -0.205,
+        "r2_exo": 0,
+        "noisy_action_rate": 0.473,
+        "steps_per_second_displayed": 106,
+        "pytorch_peak_allocated_mib_displayed": 56.5
+      },
+      {
+        "condition": "neuro_aif_cib",
+        "seed": 0,
+        "r2_struct": 0.694,
+        "r2_exo": 0,
+        "noisy_action_rate": 0.15,
+        "steps_per_second_displayed": 99,
+        "pytorch_peak_allocated_mib_displayed": 56.5
+      }
+    ],
+    "peak_scope": "torch.cuda.max_memory_allocated / 2^20。全条件の開始前に一度リセット。"
+  },
+  "cmn_sr_v9_tests": {
+    "file": "test_cmn_sr_v9.py",
+    "normal": {
+      "passed": 17,
+      "failed": 0,
+      "warnings": 1,
+      "warning": "sparse invariant checks implicitly disabled"
+    },
+    "strict_sparse_invariants_enabled": {
+      "passed": 17,
+      "failed": 0
+    },
+    "small_default_model_observed_float_parameter_dtypes": [
+      "torch.float32"
+    ]
+  },
+  "cmn_sr_v11_tests": {
+    "file": "test_cmn_sr_v11.py",
+    "selection": "restricted_exec_runs_numpy or verifies_every_training_example or library_stores_training_success or solver_has_no_held_out_answer_parameter or correction_improves_program",
+    "standard_python": {
+      "selected": 5,
+      "passed": 1,
+      "failed": 4,
+      "deselected": 16,
+      "passed_case": "test_solver_has_no_held_out_answer_parameter",
+      "isolated_numpy_discoverable": false,
+      "worker_error": "ModuleNotFoundError: No module named 'numpy'"
+    },
+    "temporary_venv": {
+      "python": "3.14.5",
+      "parent_system_site_packages": true,
+      "worker_flags": [
+        "-I"
+      ],
+      "venv_local_wheel": "numpy-2.4.6-cp314-cp314-win_amd64.whl",
+      "selected": 5,
+      "passed": 5,
+      "failed": 0,
+      "deselected": 16
+    },
+    "generator_for_correction": "FakeGenerator using prewritten identity/flip grid transforms"
+  },
+  "arc400_input": {
+    "source": "https://github.com/fchollet/ARC-AGI/tree/399030444e0ab0cc8b4e199870fb20b863846f34/data/evaluation",
+    "revision": "399030444e0ab0cc8b4e199870fb20b863846f34",
+    "split": "evaluation",
+    "archive_sha256": "c57507f289aa398fc22547901ee05af61c8e71e4fe6795b73ee4dd5795bd8950",
+    "verified_git_blobs": 400,
+    "expected_git_blobs": 400,
+    "method": "各JSONの内容からGit blob SHA-1を算出し、固定リビジョンの tree.json 全400エントリと照合した。",
+    "runner": "python -B -X utf8 cmn_sr_v9.py --device cuda --steps 100 --batch-size 8 --arc-tasks 400 --arc-split evaluation",
+    "cache": "400ファイルを照合済みの一時 --arc-cache を使用。",
+    "task_scoring": "1問の全テスト格子で完全一致した場合にその問を正解とする。"
+  },
+  "cmn_sr_v9_native_report": {
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "torch": "2.11.0+cu128",
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 3080",
+    "cuda_launch_blocking": "1",
+    "summary": {
+      "experts": 20,
+      "total_neurons": 100000,
+      "named_neurons": 0,
+      "total_edges": 100006,
+      "cross_expert_links": 26,
+      "step_count": 544,
+      "device": "cuda:0"
+    },
+    "build_seconds": 1.0348312000278383,
+    "benchmark_steps": 100,
+    "batch_size": 8,
+    "milliseconds_per_batch": 27.347357000107877,
+    "milliseconds_per_sample": 3.4184196250134846,
+    "samples_per_second": 292.5328396440081,
+    "memory": {
+      "allocated_mb": 54.317568,
+      "cached_mb": 77.594624,
+      "max_allocated_mb": 65.502208,
+      "max_reserved_mb": 77.594624,
+      "free_mb": 9400.48384,
+      "total_mb": 10736.76288,
+      "device_used_mb": 1336.27904
+    },
+    "under_8gb_allocator_peak": true,
+    "embodiment": {
+      "grid": {
+        "total_reward": 0.07999999999999999,
+        "steps": 12,
+        "done": false,
+        "success": false,
+        "avg_pred_error": 0.14784068490068117,
+        "fisher_parameters": 12,
+        "fisher_device": "cuda:0",
+        "continual_update": {
+          "state_loss": 0.14200495183467865,
+          "latent_loss": 0.01753177121281624,
+          "total_loss": 0.15077084302902222,
+          "ewc_penalty": 0
+        }
+      },
+      "physics": {
+        "total_reward": -0.8128874315321446,
+        "steps": 12,
+        "done": false,
+        "success": false,
+        "avg_pred_error": 0.201532873014609,
+        "fisher_parameters": 12,
+        "fisher_device": "cuda:0",
+        "continual_update": {
+          "state_loss": 0.10401090979576111,
+          "latent_loss": 0.08136698603630066,
+          "total_loss": 0.14469440281391144,
+          "ewc_penalty": 0
+        }
+      }
+    },
+    "verification": {
+      "safe": [
+        true,
+        "Claim entailed by the finite Boolean knowledge base"
+      ],
+      "unknown": [
+        null,
+        "Unknown: neither claim nor negation was proved"
+      ],
+      "nestr": {
+        "claim": "safe",
+        "verdict": "VERIFIED",
+        "explanation": "Claim entailed by the finite Boolean knowledge base"
+      },
+      "bounds_ordered": true
+    },
+    "arc": {
+      "total": 400,
+      "correct": 1,
+      "accuracy": 0.0025,
+      "test_total": 419,
+      "test_correct": 1,
+      "tasks": [
+        {
+          "task_id": "00576224",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06691549997776747
+        },
+        {
+          "task_id": "009d5c81",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.1337618000106886
+        },
+        {
+          "task_id": "00dbd492",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09751420002430677
+        },
+        {
+          "task_id": "03560426",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07912160002160817
+        },
+        {
+          "task_id": "05a7bcf2",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07574689999455586
+        },
+        {
+          "task_id": "0607ce86",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07671469997148961
+        },
+        {
+          "task_id": "0692e18c",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08285159996012226
+        },
+        {
+          "task_id": "070dd51e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.053313400014303625
+        },
+        {
+          "task_id": "08573cc6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08745950000593439
+        },
+        {
+          "task_id": "0934a4d8",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06086309999227524
+        },
+        {
+          "task_id": "09c534e7",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08259210002142936
+        },
+        {
+          "task_id": "0a1d4ef5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.059276600019074976
+        },
+        {
+          "task_id": "0a2355a6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09782540000742301
+        },
+        {
+          "task_id": "0b17323b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06852919998345897
+        },
+        {
+          "task_id": "0bb8deee",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05715430004056543
+        },
+        {
+          "task_id": "0becf7df",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08141949999844655
+        },
+        {
+          "task_id": "0c786b71",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06583320000208914
+        },
+        {
+          "task_id": "0c9aba6e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.058540600002743304
+        },
+        {
+          "task_id": "0d87d2a6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06927770003676414
+        },
+        {
+          "task_id": "0e671a1a",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08977830002550036
+        },
+        {
+          "task_id": "0f63c0b9",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09495660004904494
+        },
+        {
+          "task_id": "103eff5b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07754550001118332
+        },
+        {
+          "task_id": "11e1fe23",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06372709997231141
+        },
+        {
+          "task_id": "12422b43",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08607209997717291
+        },
+        {
+          "task_id": "12997ef3",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.1263281999854371
+        },
+        {
+          "task_id": "12eac192",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0901006999774836
+        },
+        {
+          "task_id": "136b0064",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.052221400022972375
+        },
+        {
+          "task_id": "13713586",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06987680000020191
+        },
+        {
+          "task_id": "137f0df0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0781441000290215
+        },
+        {
+          "task_id": "140c817e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.11145970004145056
+        },
+        {
+          "task_id": "14754a24",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.11364699999103323
+        },
+        {
+          "task_id": "15113be4",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09789009997621179
+        },
+        {
+          "task_id": "15663ba9",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0691579999984242
+        },
+        {
+          "task_id": "15696249",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0756931000505574
+        },
+        {
+          "task_id": "16b78196",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06886060000397265
+        },
+        {
+          "task_id": "17b80ad2",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09246989997336641
+        },
+        {
+          "task_id": "17cae0c1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0755310999811627
+        },
+        {
+          "task_id": "18419cfa",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06875289999879897
+        },
+        {
+          "task_id": "184a9768",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06748999998671934
+        },
+        {
+          "task_id": "195ba7dc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.059355199977289885
+        },
+        {
+          "task_id": "1990f7a8",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05799579998711124
+        },
+        {
+          "task_id": "19bb5feb",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06592649995582178
+        },
+        {
+          "task_id": "1a2e2828",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0855887999641709
+        },
+        {
+          "task_id": "1a6449f1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06452549999812618
+        },
+        {
+          "task_id": "1acc24af",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.1066704000113532
+        },
+        {
+          "task_id": "1c02dbbe",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08222179999575019
+        },
+        {
+          "task_id": "1c0d0a4b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06768190005095676
+        },
+        {
+          "task_id": "1c56ad9f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07866500003729016
+        },
+        {
+          "task_id": "1d0a4b61",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08283229998778552
+        },
+        {
+          "task_id": "1d398264",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.16539099998772144
+        },
+        {
+          "task_id": "1da012fc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.057436500035692006
+        },
+        {
+          "task_id": "1e81d6f9",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09488589997636154
+        },
+        {
+          "task_id": "1e97544e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09156809997512028
+        },
+        {
+          "task_id": "2037f2c7",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.054457400052342564
+        },
+        {
+          "task_id": "2072aba6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06968259997665882
+        },
+        {
+          "task_id": "20818e16",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06305500003509223
+        },
+        {
+          "task_id": "20981f0e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06744130002334714
+        },
+        {
+          "task_id": "212895b5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06426819995976985
+        },
+        {
+          "task_id": "21f83797",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07188369997311383
+        },
+        {
+          "task_id": "22a4bbc2",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09073699999134988
+        },
+        {
+          "task_id": "25094a63",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08763820002786815
+        },
+        {
+          "task_id": "2546ccf6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0635071000433527
+        },
+        {
+          "task_id": "256b0a75",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06976069998927414
+        },
+        {
+          "task_id": "2685904e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.12092210003174841
+        },
+        {
+          "task_id": "2697da3f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06044329999713227
+        },
+        {
+          "task_id": "2753e76c",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05640220001805574
+        },
+        {
+          "task_id": "27a77e38",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08629609999479726
+        },
+        {
+          "task_id": "27f8ce4f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09302720002597198
+        },
+        {
+          "task_id": "281123b4",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08718309999676421
+        },
+        {
+          "task_id": "292dd178",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.1163929000031203
+        },
+        {
+          "task_id": "29700607",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09392159996787086
+        },
+        {
+          "task_id": "2a5f8217",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0883384000044316
+        },
+        {
+          "task_id": "2b01abd0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07460210000863299
+        },
+        {
+          "task_id": "2c0b0aff",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.060438399959821254
+        },
+        {
+          "task_id": "2c737e39",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08094899996649474
+        },
+        {
+          "task_id": "2f0c5170",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05930239998269826
+        },
+        {
+          "task_id": "310f3251",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08073310001054779
+        },
+        {
+          "task_id": "3194b014",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05724380002357066
+        },
+        {
+          "task_id": "319f2597",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08947109995642677
+        },
+        {
+          "task_id": "31adaf00",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08382560004247352
+        },
+        {
+          "task_id": "31d5ba1a",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.13544079998973757
+        },
+        {
+          "task_id": "32e9702f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08321810001507401
+        },
+        {
+          "task_id": "332efdb3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08601270004874095
+        },
+        {
+          "task_id": "3391f8c0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08691939996788278
+        },
+        {
+          "task_id": "33b52de3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08594630000879988
+        },
+        {
+          "task_id": "3490cc26",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08123750000959262
+        },
+        {
+          "task_id": "34b99a2b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06567999999970198
+        },
+        {
+          "task_id": "351d6448",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0543531000148505
+        },
+        {
+          "task_id": "358ba94e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06612189998850226
+        },
+        {
+          "task_id": "37d3e8b2",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07904540002346039
+        },
+        {
+          "task_id": "3979b1a8",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.055068999994546175
+        },
+        {
+          "task_id": "3a301edc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08131879998836666
+        },
+        {
+          "task_id": "3b4c2228",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.1358851999975741
+        },
+        {
+          "task_id": "3d31c5b3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07214539998676628
+        },
+        {
+          "task_id": "3ed85e70",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08037219999823719
+        },
+        {
+          "task_id": "3ee1011a",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05363410001154989
+        },
+        {
+          "task_id": "3f23242b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06606460001785308
+        },
+        {
+          "task_id": "40f6cd08",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07256010000128299
+        },
+        {
+          "task_id": "414297c0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0677311000181362
+        },
+        {
+          "task_id": "423a55dc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0896657999837771
+        },
+        {
+          "task_id": "42918530",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07942869997350499
+        },
+        {
+          "task_id": "42a15761",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06581709999591112
+        },
+        {
+          "task_id": "4364c1c4",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07314980000955984
+        },
+        {
+          "task_id": "456873bc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09523589996388182
+        },
+        {
+          "task_id": "45737921",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07706300000427291
+        },
+        {
+          "task_id": "45bbe264",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0847024999675341
+        },
+        {
+          "task_id": "477d2879",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0752824999508448
+        },
+        {
+          "task_id": "47996f11",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.1716921999468468
+        },
+        {
+          "task_id": "48131b3c",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06471830001100898
+        },
+        {
+          "task_id": "4852f2fa",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.13102729996899143
+        },
+        {
+          "task_id": "48f8583b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08341439999639988
+        },
+        {
+          "task_id": "4aab4007",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08345630002440885
+        },
+        {
+          "task_id": "4acc7107",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08839570003328845
+        },
+        {
+          "task_id": "4b6b68e5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06809459999203682
+        },
+        {
+          "task_id": "4c177718",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.13155609997920692
+        },
+        {
+          "task_id": "4cd1b7b2",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0864601000212133
+        },
+        {
+          "task_id": "4e45f183",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10135380004066974
+        },
+        {
+          "task_id": "4e469f39",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08255340001778677
+        },
+        {
+          "task_id": "4f537728",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07795960002113134
+        },
+        {
+          "task_id": "4ff4c9da",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08904440002515912
+        },
+        {
+          "task_id": "505fff84",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07129900000290945
+        },
+        {
+          "task_id": "506d28a5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06152980000479147
+        },
+        {
+          "task_id": "50a16a69",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10282639996148646
+        },
+        {
+          "task_id": "50aad11f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05442569998558611
+        },
+        {
+          "task_id": "50f325b5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09379979997174814
+        },
+        {
+          "task_id": "516b51b7",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06976339995162562
+        },
+        {
+          "task_id": "5207a7b5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08809650002513081
+        },
+        {
+          "task_id": "5289ad53",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06428270001197234
+        },
+        {
+          "task_id": "52fd389e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0832442999817431
+        },
+        {
+          "task_id": "54db823b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09882109996397048
+        },
+        {
+          "task_id": "55059096",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06537449994357303
+        },
+        {
+          "task_id": "551d5bf1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06611919996794313
+        },
+        {
+          "task_id": "55783887",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10341450001578778
+        },
+        {
+          "task_id": "575b1a71",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0852743000141345
+        },
+        {
+          "task_id": "5783df64",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05511680000927299
+        },
+        {
+          "task_id": "5833af48",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05748279998078942
+        },
+        {
+          "task_id": "58743b76",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07699470000807196
+        },
+        {
+          "task_id": "58e15b12",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0646409000037238
+        },
+        {
+          "task_id": "59341089",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.062403000018093735
+        },
+        {
+          "task_id": "5a5a2103",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06905210000695661
+        },
+        {
+          "task_id": "5af49b42",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06563510000705719
+        },
+        {
+          "task_id": "5b526a93",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.060837100027129054
+        },
+        {
+          "task_id": "5b692c0f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.060466399998404086
+        },
+        {
+          "task_id": "5b6cbef5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06598299997858703
+        },
+        {
+          "task_id": "5d2a5c43",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.13521410000976175
+        },
+        {
+          "task_id": "5ffb2104",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07369029999244958
+        },
+        {
+          "task_id": "604001fa",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07380539999576285
+        },
+        {
+          "task_id": "60a26a3e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06392330001108348
+        },
+        {
+          "task_id": "60c09cac",
+          "correct": true,
+          "test_correct": [
+            true
+          ],
+          "seconds": 0.06676080002216622
+        },
+        {
+          "task_id": "626c0bcc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09193410002626479
+        },
+        {
+          "task_id": "62ab2642",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07408339995890856
+        },
+        {
+          "task_id": "62b74c02",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06388759997207671
+        },
+        {
+          "task_id": "639f5a19",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07593259995337576
+        },
+        {
+          "task_id": "642248e4",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06707230000756681
+        },
+        {
+          "task_id": "642d658d",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06448190001538023
+        },
+        {
+          "task_id": "64a7c07e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09075480001047254
+        },
+        {
+          "task_id": "66e6c45b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06805269996402785
+        },
+        {
+          "task_id": "66f2d22f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06500369997229427
+        },
+        {
+          "task_id": "67636eac",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05789489997550845
+        },
+        {
+          "task_id": "67b4a34d",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.061826499993912876
+        },
+        {
+          "task_id": "67c52801",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07402510003885254
+        },
+        {
+          "task_id": "68b67ca3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06274079997092485
+        },
+        {
+          "task_id": "692cd3b6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08516550000058487
+        },
+        {
+          "task_id": "695367ec",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05604950000997633
+        },
+        {
+          "task_id": "696d4842",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08195130003150553
+        },
+        {
+          "task_id": "69889d6e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08784649998415262
+        },
+        {
+          "task_id": "6a11f6da",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06141540000680834
+        },
+        {
+          "task_id": "6ad5bdfd",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07141189998947084
+        },
+        {
+          "task_id": "6df30ad6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.12485749996267259
+        },
+        {
+          "task_id": "6ea4a07e",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.22737089998554438
+        },
+        {
+          "task_id": "6f473927",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06621610000729561
+        },
+        {
+          "task_id": "7039b2d7",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05603899998823181
+        },
+        {
+          "task_id": "705a3229",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07669760001590475
+        },
+        {
+          "task_id": "712bf12e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06827529997099191
+        },
+        {
+          "task_id": "72207abc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06627810001373291
+        },
+        {
+          "task_id": "72a961c9",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07246649998705834
+        },
+        {
+          "task_id": "73182012",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0608492000028491
+        },
+        {
+          "task_id": "73c3b0d8",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07242489996133372
+        },
+        {
+          "task_id": "73ccf9c2",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05548119999002665
+        },
+        {
+          "task_id": "759f3fd3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06609640002716333
+        },
+        {
+          "task_id": "762cd429",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07059870002558455
+        },
+        {
+          "task_id": "770cc55f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07941730000311509
+        },
+        {
+          "task_id": "782b5218",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08453150000423193
+        },
+        {
+          "task_id": "79369cc6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06783359998371452
+        },
+        {
+          "task_id": "7953d61e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10743759997421876
+        },
+        {
+          "task_id": "79fb03f4",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.12548579997383058
+        },
+        {
+          "task_id": "7bb29440",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06480079999892041
+        },
+        {
+          "task_id": "7c8af763",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08188879996305332
+        },
+        {
+          "task_id": "7c9b52a0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05656130000716075
+        },
+        {
+          "task_id": "7d18a6fb",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.056338900001719594
+        },
+        {
+          "task_id": "7d1f7ee8",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07170190004399046
+        },
+        {
+          "task_id": "7d419a02",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07740110001759604
+        },
+        {
+          "task_id": "7e02026e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08316809998359531
+        },
+        {
+          "task_id": "7ee1c6ea",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08583170000929385
+        },
+        {
+          "task_id": "817e6c09",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08874470001319423
+        },
+        {
+          "task_id": "81c0276b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05344350001541898
+        },
+        {
+          "task_id": "833dafe3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.054304499994032085
+        },
+        {
+          "task_id": "845d6e51",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08305770001607016
+        },
+        {
+          "task_id": "84db8fc4",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09304780000820756
+        },
+        {
+          "task_id": "84f2aca1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07455650001065806
+        },
+        {
+          "task_id": "8597cfd7",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06130619999021292
+        },
+        {
+          "task_id": "85b81ff1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.077554700023029
+        },
+        {
+          "task_id": "85fa5666",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08918389998143539
+        },
+        {
+          "task_id": "8719f442",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05344559997320175
+        },
+        {
+          "task_id": "88207623",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.055312200041953474
+        },
+        {
+          "task_id": "891232d6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07812659995397553
+        },
+        {
+          "task_id": "896d5239",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06664390000514686
+        },
+        {
+          "task_id": "8a371977",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08176129998173565
+        },
+        {
+          "task_id": "8b28cd80",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.14930039999308065
+        },
+        {
+          "task_id": "8ba14f53",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07604960002936423
+        },
+        {
+          "task_id": "8cb8642d",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06976440001744777
+        },
+        {
+          "task_id": "8dae5dfc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08150979998754337
+        },
+        {
+          "task_id": "8e2edd66",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06410650000907481
+        },
+        {
+          "task_id": "8ee62060",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08084059995599091
+        },
+        {
+          "task_id": "8fbca751",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07002240000292659
+        },
+        {
+          "task_id": "90347967",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06588970002485439
+        },
+        {
+          "task_id": "903d1b4a",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.1856611999683082
+        },
+        {
+          "task_id": "9110e3c5",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.16938040003878996
+        },
+        {
+          "task_id": "917bccba",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08430399995995685
+        },
+        {
+          "task_id": "929ab4e9",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.15425020002294332
+        },
+        {
+          "task_id": "92e50de0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08745960000669584
+        },
+        {
+          "task_id": "9356391f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07779170002322644
+        },
+        {
+          "task_id": "93b4f4b3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06115480000153184
+        },
+        {
+          "task_id": "93c31fbe",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06994319998193532
+        },
+        {
+          "task_id": "94133066",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.061524400021880865
+        },
+        {
+          "task_id": "94414823",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07848770002601668
+        },
+        {
+          "task_id": "94be5b80",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.058590899978298694
+        },
+        {
+          "task_id": "95a58926",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07730780000565574
+        },
+        {
+          "task_id": "963f59bc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07510619994718581
+        },
+        {
+          "task_id": "96a8c0cd",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08098879997851327
+        },
+        {
+          "task_id": "97239e3d",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08291389996884391
+        },
+        {
+          "task_id": "9772c176",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06537020002724603
+        },
+        {
+          "task_id": "981571dc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09830349998082966
+        },
+        {
+          "task_id": "992798f6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08869339997181669
+        },
+        {
+          "task_id": "99306f82",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09386919997632504
+        },
+        {
+          "task_id": "9a4bb226",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.059269300021696836
+        },
+        {
+          "task_id": "9b2a60aa",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06840519997058436
+        },
+        {
+          "task_id": "9b365c51",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0854049000190571
+        },
+        {
+          "task_id": "9b4c17c4",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.16157370002474636
+        },
+        {
+          "task_id": "9bebae7a",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0903929999913089
+        },
+        {
+          "task_id": "9c1e755f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09746769996127114
+        },
+        {
+          "task_id": "9c56f360",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07099719997495413
+        },
+        {
+          "task_id": "9caba7c3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10635419999016449
+        },
+        {
+          "task_id": "9ddd00f0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07465619995491579
+        },
+        {
+          "task_id": "9def23fe",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0722803000244312
+        },
+        {
+          "task_id": "9f27f097",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09002879995387048
+        },
+        {
+          "task_id": "a04b2602",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07036169996717945
+        },
+        {
+          "task_id": "a096bf4d",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10028449998935685
+        },
+        {
+          "task_id": "a3f84088",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09661479998612776
+        },
+        {
+          "task_id": "a406ac07",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08769980003125966
+        },
+        {
+          "task_id": "a57f2f04",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06603370001539588
+        },
+        {
+          "task_id": "a59b95c0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06691870000213385
+        },
+        {
+          "task_id": "a680ac02",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05772159999469295
+        },
+        {
+          "task_id": "a8610ef7",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.13486400002148002
+        },
+        {
+          "task_id": "a934301b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07294059998821467
+        },
+        {
+          "task_id": "aa18de87",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07576229999540374
+        },
+        {
+          "task_id": "aa300dc3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09769799996865913
+        },
+        {
+          "task_id": "aa4ec2a5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07520590000785887
+        },
+        {
+          "task_id": "aab50785",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07785370002966374
+        },
+        {
+          "task_id": "ac0c5833",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08097220002673566
+        },
+        {
+          "task_id": "ac2e8ecf",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07140630000503734
+        },
+        {
+          "task_id": "ac3e2b04",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07350749999750406
+        },
+        {
+          "task_id": "ac605cbb",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.11916140001267195
+        },
+        {
+          "task_id": "ad7e01d0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06508049997501075
+        },
+        {
+          "task_id": "ae58858e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09546669997507706
+        },
+        {
+          "task_id": "aee291af",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.061617700033821166
+        },
+        {
+          "task_id": "af22c60d",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10768169997027144
+        },
+        {
+          "task_id": "af24b4cc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06621700001414865
+        },
+        {
+          "task_id": "b0722778",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05914860003395006
+        },
+        {
+          "task_id": "b0f4d537",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06710089999251068
+        },
+        {
+          "task_id": "b15fca0b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10906260000774637
+        },
+        {
+          "task_id": "b1fc8b8e",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.13545140001224354
+        },
+        {
+          "task_id": "b20f7c8b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08126740000443533
+        },
+        {
+          "task_id": "b457fec5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09092469996539876
+        },
+        {
+          "task_id": "b4a43f3b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06236680003348738
+        },
+        {
+          "task_id": "b7999b51",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06905679998453707
+        },
+        {
+          "task_id": "b7cb93ac",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.059355299978051335
+        },
+        {
+          "task_id": "b7f8a4d8",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07672740000998601
+        },
+        {
+          "task_id": "b7fb29bc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08586379996268079
+        },
+        {
+          "task_id": "b942fd60",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10025550000136718
+        },
+        {
+          "task_id": "b9630600",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08476080000400543
+        },
+        {
+          "task_id": "ba9d41b8",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08094549999805167
+        },
+        {
+          "task_id": "baf41dbf",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07841120002558455
+        },
+        {
+          "task_id": "bb52a14b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09957860002759844
+        },
+        {
+          "task_id": "bbb1b8b6",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.173816499998793
+        },
+        {
+          "task_id": "bc4146bd",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07465409999713302
+        },
+        {
+          "task_id": "bcb3040b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0990050999680534
+        },
+        {
+          "task_id": "bd14c3bf",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09244149998994544
+        },
+        {
+          "task_id": "be03b35f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08288850000826642
+        },
+        {
+          "task_id": "bf32578f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10096900002099574
+        },
+        {
+          "task_id": "bf699163",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07319150003604591
+        },
+        {
+          "task_id": "bf89d739",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09015420003561303
+        },
+        {
+          "task_id": "c074846d",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.2137172999791801
+        },
+        {
+          "task_id": "c1990cce",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0722051999764517
+        },
+        {
+          "task_id": "c3202e5a",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07413109997287393
+        },
+        {
+          "task_id": "c35c1b4c",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10944080003537238
+        },
+        {
+          "task_id": "c48954c1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08121840003877878
+        },
+        {
+          "task_id": "c62e2108",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07144830003380775
+        },
+        {
+          "task_id": "c64f1187",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.057069199974648654
+        },
+        {
+          "task_id": "c658a4bd",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.059270999976433814
+        },
+        {
+          "task_id": "c663677b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10661690001143143
+        },
+        {
+          "task_id": "c6e1b8da",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09268729999894276
+        },
+        {
+          "task_id": "c7d4e6ad",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08575530000962317
+        },
+        {
+          "task_id": "c87289bb",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07510249997721985
+        },
+        {
+          "task_id": "c8b7cc0f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05550859996583313
+        },
+        {
+          "task_id": "c92b942c",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07370569999329746
+        },
+        {
+          "task_id": "c97c0139",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05643010005587712
+        },
+        {
+          "task_id": "ca8de6ea",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06000319996383041
+        },
+        {
+          "task_id": "ca8f78db",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0879982000333257
+        },
+        {
+          "task_id": "cad67732",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06977579998783767
+        },
+        {
+          "task_id": "cb227835",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06799900002079085
+        },
+        {
+          "task_id": "ccd554ac",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07214699999894947
+        },
+        {
+          "task_id": "cd3c21df",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05872169998474419
+        },
+        {
+          "task_id": "ce039d91",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10139949998119846
+        },
+        {
+          "task_id": "ce8d95cc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06153960002120584
+        },
+        {
+          "task_id": "cf133acc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08194529998581856
+        },
+        {
+          "task_id": "cfb2ce5a",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08017969998763874
+        },
+        {
+          "task_id": "d017b73f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05614810000406578
+        },
+        {
+          "task_id": "d19f7514",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06450080004287884
+        },
+        {
+          "task_id": "d282b262",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0739546999684535
+        },
+        {
+          "task_id": "d2acf2cb",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06595680001191795
+        },
+        {
+          "task_id": "d304284e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05869789997814223
+        },
+        {
+          "task_id": "d37a1ef5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06883319996995851
+        },
+        {
+          "task_id": "d47aa2ff",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05463139998028055
+        },
+        {
+          "task_id": "d492a647",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06212940003024414
+        },
+        {
+          "task_id": "d4b1c2b1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0717519999598153
+        },
+        {
+          "task_id": "d4c90558",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05374410003423691
+        },
+        {
+          "task_id": "d56f2372",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05430810002144426
+        },
+        {
+          "task_id": "d5c634a2",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.1615555000025779
+        },
+        {
+          "task_id": "d931c21c",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07658120000269264
+        },
+        {
+          "task_id": "d94c3b52",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07061499997507781
+        },
+        {
+          "task_id": "da2b0fe3",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.15676939999684691
+        },
+        {
+          "task_id": "da515329",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08505199995124713
+        },
+        {
+          "task_id": "dc2aa30b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.10871790000237525
+        },
+        {
+          "task_id": "dc2e9a9d",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06996729999082163
+        },
+        {
+          "task_id": "dd2401ed",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0763316999655217
+        },
+        {
+          "task_id": "de493100",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06240100000286475
+        },
+        {
+          "task_id": "df8cc377",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08283090003533289
+        },
+        {
+          "task_id": "e0fb7511",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08143130003008991
+        },
+        {
+          "task_id": "e133d23d",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06251449999399483
+        },
+        {
+          "task_id": "e1baa8a4",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06312960002105683
+        },
+        {
+          "task_id": "e1d2900e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07144870003685355
+        },
+        {
+          "task_id": "e2092e0c",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0837724000448361
+        },
+        {
+          "task_id": "e21a174a",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.15656579995993525
+        },
+        {
+          "task_id": "e345f17b",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.12535440002102405
+        },
+        {
+          "task_id": "e4075551",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06796449999092147
+        },
+        {
+          "task_id": "e41c6fd3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06741090002469718
+        },
+        {
+          "task_id": "e57337a4",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06076520000351593
+        },
+        {
+          "task_id": "e5790162",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08494770003017038
+        },
+        {
+          "task_id": "e5c44e8f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0804022999946028
+        },
+        {
+          "task_id": "e619ca6e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06981329998234287
+        },
+        {
+          "task_id": "e633a9e5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.060540500038769096
+        },
+        {
+          "task_id": "e66aafb8",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06920829997397959
+        },
+        {
+          "task_id": "e681b708",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07862179999938235
+        },
+        {
+          "task_id": "e69241bd",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08429179998347536
+        },
+        {
+          "task_id": "e6de6e8f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.05625349999172613
+        },
+        {
+          "task_id": "e74e1818",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08863340003881603
+        },
+        {
+          "task_id": "e760a62e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08791180001571774
+        },
+        {
+          "task_id": "e7639916",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07836210000095889
+        },
+        {
+          "task_id": "e78887d1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06436760001815856
+        },
+        {
+          "task_id": "e7a25a18",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.053997900045942515
+        },
+        {
+          "task_id": "e7b06bea",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08449979999568313
+        },
+        {
+          "task_id": "e7dd8335",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06790159997763112
+        },
+        {
+          "task_id": "e872b94a",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06454579997807741
+        },
+        {
+          "task_id": "e88171ec",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08253150002565235
+        },
+        {
+          "task_id": "e95e3d8e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08347680000588298
+        },
+        {
+          "task_id": "e99362f0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07745410001371056
+        },
+        {
+          "task_id": "e9ac8c9e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09324920002836734
+        },
+        {
+          "task_id": "e9b4f6fc",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0643316000350751
+        },
+        {
+          "task_id": "e9bb6954",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0798320000176318
+        },
+        {
+          "task_id": "e9c9d9a1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.069357400003355
+        },
+        {
+          "task_id": "ea959feb",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08163050003349781
+        },
+        {
+          "task_id": "ea9794b1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0784101999597624
+        },
+        {
+          "task_id": "ecaa0ec1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07360659999540076
+        },
+        {
+          "task_id": "ed74f2f2",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07108349999180064
+        },
+        {
+          "task_id": "ed98d772",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07778230000985786
+        },
+        {
+          "task_id": "ef26cbf6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.067487699969206
+        },
+        {
+          "task_id": "f0afb749",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06163589999778196
+        },
+        {
+          "task_id": "f0df5ff0",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07905220001703128
+        },
+        {
+          "task_id": "f21745ec",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08289189997594804
+        },
+        {
+          "task_id": "f3b10344",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0695189000107348
+        },
+        {
+          "task_id": "f3cdc58f",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08158350002486259
+        },
+        {
+          "task_id": "f3e62deb",
+          "correct": false,
+          "test_correct": [
+            false,
+            false
+          ],
+          "seconds": 0.2237203000113368
+        },
+        {
+          "task_id": "f4081712",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06669930001953617
+        },
+        {
+          "task_id": "f45f5ca7",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07446700002765283
+        },
+        {
+          "task_id": "f5aa3634",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.0558609000290744
+        },
+        {
+          "task_id": "f5c89df1",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07461330003570765
+        },
+        {
+          "task_id": "f823c43c",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.09746060002362356
+        },
+        {
+          "task_id": "f83cb3f6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06623259995831177
+        },
+        {
+          "task_id": "f8be4b64",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08818820002488792
+        },
+        {
+          "task_id": "f9a67cb5",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07643030001781881
+        },
+        {
+          "task_id": "f9d67f8b",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.17329940001945943
+        },
+        {
+          "task_id": "fafd9572",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06321759999264032
+        },
+        {
+          "task_id": "fb791726",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.057558200031053275
+        },
+        {
+          "task_id": "fc754716",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07143319997703657
+        },
+        {
+          "task_id": "fd096ab6",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08488010003929958
+        },
+        {
+          "task_id": "fd4b2b02",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08028340002056211
+        },
+        {
+          "task_id": "fe9372f3",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.06245259998831898
+        },
+        {
+          "task_id": "fea12743",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.07323889998951927
+        },
+        {
+          "task_id": "ff72ca3e",
+          "correct": false,
+          "test_correct": [
+            false
+          ],
+          "seconds": 0.08148480003001168
+        }
+      ],
+      "solver": "untrained GPU transform/color search with CMN feature propagation",
+      "split": "evaluation",
+      "revision": "399030444e0ab0cc8b4e199870fb20b863846f34"
+    }
+  }
+}

@@ -1,0 +1,1691 @@
+{
+  "source_sha256": "c52bb8919392d45b6fee3217e773ed24473ed7e1c267042c12664474eae7e5f1",
+  "runs": [
+    {
+      "size": 6,
+      "seed": 0,
+      "warmup_state": {
+        "sym_to_bin": {
+          "Sym_1": 5,
+          "Sym_2": 6,
+          "Sym_3": 4,
+          "Sym_4": 8
+        },
+        "confirmed": {},
+        "pruned_decoys": [
+          "Sym_2"
+        ],
+        "fail_log": [
+          "Sym_2 falsified: failed to unlock Sym_3"
+        ]
+      },
+      "eval_episodes": [
+        {
+          "seed": 5000,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5001,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5002,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5003,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5004,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5005,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5006,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5007,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5008,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5009,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5010,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5011,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5012,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5013,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5014,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5015,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        }
+      ],
+      "http_events": [
+        {
+          "ok": true,
+          "seconds": 2.408391600009054,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.441882399987662,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4409137000038754,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.42587150001782,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.3835301999934018,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.506079699989641,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.3171749000030104,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4182773000211455,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.5187708000012208,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        }
+      ],
+      "queries": [
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_2",
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_4",
+            "Sym_3"
+          ],
+          "returned": "Sym_4",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_4",
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_4",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        }
+      ]
+    },
+    {
+      "size": 6,
+      "seed": 1,
+      "warmup_state": {
+        "sym_to_bin": {
+          "Sym_1": 6,
+          "Sym_2": 5,
+          "Sym_3": 4,
+          "Sym_4": 8
+        },
+        "confirmed": {},
+        "pruned_decoys": [
+          "Sym_1"
+        ],
+        "fail_log": [
+          "Sym_1 falsified: failed to unlock Sym_3"
+        ]
+      },
+      "eval_episodes": [
+        {
+          "seed": 15000,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15001,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15002,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15003,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15004,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15005,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15006,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15007,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15008,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15009,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15010,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15011,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15012,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15013,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15014,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15015,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        }
+      ],
+      "http_events": [
+        {
+          "ok": true,
+          "seconds": 2.3046882999769878,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.439408200007165,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4631830000143964,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.367050200002268,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.5358320999948774,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4712273000041023,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4249259999778587,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.3719207999820355,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        }
+      ],
+      "queries": [
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1",
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_2"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_4",
+            "Sym_3"
+          ],
+          "returned": "Sym_4",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_4",
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_4",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        }
+      ]
+    },
+    {
+      "size": 6,
+      "seed": 2,
+      "warmup_state": {
+        "sym_to_bin": {
+          "Sym_1": 5,
+          "Sym_2": 4,
+          "Sym_3": 8,
+          "Sym_4": 6
+        },
+        "confirmed": {},
+        "pruned_decoys": [],
+        "fail_log": []
+      },
+      "eval_episodes": [
+        {
+          "seed": 25000,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25001,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25002,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25003,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25004,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25005,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25006,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25007,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25008,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25009,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25010,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25011,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25012,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25013,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25014,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25015,
+          "solved": false,
+          "steps": 140,
+          "ending_stage": 0,
+          "ending_carrying_decoy": false
+        }
+      ],
+      "http_events": [
+        {
+          "ok": true,
+          "seconds": 2.3093755999871064,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.252317699982086,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4201426999934483,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4258320999797434,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4422734999971,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.3201887999894097,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        }
+      ],
+      "queries": [
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1",
+            "Sym_2"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_2"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3",
+            "Sym_4",
+            "Sym_2"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3",
+            "Sym_2"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_3",
+            "Sym_4",
+            "Sym_1",
+            "Sym_2"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        }
+      ]
+    },
+    {
+      "size": 8,
+      "seed": 0,
+      "warmup_state": {
+        "sym_to_bin": {
+          "Sym_1": 6,
+          "Sym_2": 5,
+          "Sym_3": 4,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_2",
+          "1": "Sym_3",
+          "2": "Sym_4"
+        },
+        "pruned_decoys": [
+          "Sym_1"
+        ],
+        "fail_log": [
+          "Sym_1 falsified: failed to unlock Sym_3"
+        ]
+      },
+      "eval_episodes": [
+        {
+          "seed": 5000,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5001,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5002,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5003,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5004,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5005,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5006,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5007,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5008,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5009,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5010,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5011,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5012,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5013,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5014,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 5015,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        }
+      ],
+      "http_events": [
+        {
+          "ok": true,
+          "seconds": 2.403598900011275,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.361928700003773,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.474404799984768,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.294292000005953,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4551057999779005,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4782989000086673,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.3234270999964792,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.2771519999951124,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        }
+      ],
+      "queries": [
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1",
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 2,
+          "avail": [
+            "Sym_4"
+          ],
+          "returned": "Sym_4",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        }
+      ]
+    },
+    {
+      "size": 8,
+      "seed": 1,
+      "warmup_state": {
+        "sym_to_bin": {
+          "Sym_1": 6,
+          "Sym_2": 5,
+          "Sym_3": 4,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_2",
+          "1": "Sym_3"
+        },
+        "pruned_decoys": [
+          "Sym_1"
+        ],
+        "fail_log": [
+          "Sym_1 falsified: failed to unlock Sym_3"
+        ]
+      },
+      "eval_episodes": [
+        {
+          "seed": 15000,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15001,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15002,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15003,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15004,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15005,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15006,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15007,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15008,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15009,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15010,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15011,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15012,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15013,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15014,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 15015,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        }
+      ],
+      "http_events": [
+        {
+          "ok": true,
+          "seconds": 2.2974482999998145,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4656484999868553,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4219871999812312,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4272497999772895,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.391141300002346,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.433682500006398,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.477535899990471,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.483716999995522,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        }
+      ],
+      "queries": [
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1",
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 2,
+          "avail": [
+            "Sym_1",
+            "Sym_2",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 2,
+          "avail": [
+            "Sym_4"
+          ],
+          "returned": "Sym_4",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        }
+      ]
+    },
+    {
+      "size": 8,
+      "seed": 2,
+      "warmup_state": {
+        "sym_to_bin": {
+          "Sym_1": 5,
+          "Sym_2": 6,
+          "Sym_3": 4,
+          "Sym_4": 8
+        },
+        "confirmed": {
+          "0": "Sym_1",
+          "1": "Sym_3"
+        },
+        "pruned_decoys": [
+          "Sym_2"
+        ],
+        "fail_log": [
+          "Sym_2 falsified: failed to unlock Sym_3"
+        ]
+      },
+      "eval_episodes": [
+        {
+          "seed": 25000,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25001,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25002,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25003,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25004,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25005,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25006,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25007,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25008,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25009,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25010,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25011,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25012,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25013,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25014,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        },
+        {
+          "seed": 25015,
+          "solved": false,
+          "steps": 240,
+          "ending_stage": 1,
+          "ending_carrying_decoy": false
+        }
+      ],
+      "http_events": [
+        {
+          "ok": true,
+          "seconds": 2.3303871999960393,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.2425818000047,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.443680600001244,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.442142000014428,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.243665400019381,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.4861156000115443,
+          "response": "Sym_1",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.472966000001179,
+          "response": "Sym_3",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.439462200010894,
+          "response": "Sym_2",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        },
+        {
+          "ok": true,
+          "seconds": 2.2943856999918353,
+          "response": "Sym_4",
+          "model": "qwen3.5:9b",
+          "eval_count": 4
+        }
+      ],
+      "queries": [
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_2",
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 0,
+          "avail": [
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_1",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 1,
+          "avail": [
+            "Sym_3"
+          ],
+          "returned": "Sym_3",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 2,
+          "avail": [
+            "Sym_2",
+            "Sym_1",
+            "Sym_3"
+          ],
+          "returned": "Sym_2",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        },
+        {
+          "stage": 2,
+          "avail": [
+            "Sym_4"
+          ],
+          "returned": "Sym_4",
+          "matches_first_candidate": true,
+          "valid_http_symbol_response": true,
+          "fallback_used": false
+        }
+      ]
+    }
+  ]
+}
