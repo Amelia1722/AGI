@@ -20,6 +20,7 @@ import io
 import json
 import os
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,18 @@ import numpy as np
 
 SAFE_CKPT_FORMAT = "neuro_aif_v2"
 SAFE_CKPT_VERSION = 2
+
+
+def _atomic_replace_with_retry(src: str | Path, dst: str | Path, *, max_attempts: int = 6, base_delay_s: float = 0.02) -> None:
+    """D4: Windows-safe `os.replace` with short exponential backoff against transient AV/indexer locks."""
+    for attempt in range(int(max_attempts)):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt + 1 >= int(max_attempts):
+                raise
+            time.sleep(float(base_delay_s) * (2.0 ** attempt))
 
 
 def save_safe_checkpoint(
@@ -67,7 +80,7 @@ def save_safe_checkpoint(
             f.write(payload)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp_name, target)
+        _atomic_replace_with_retry(tmp_name, target)
     except Exception:
         if os.path.exists(tmp_name):
             os.remove(tmp_name)

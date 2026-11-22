@@ -84,10 +84,16 @@ def compute_pass_at_k_consecutive(solves: Sequence[float], k: int = 3) -> float:
     return float(passed_blocks / n_blocks)
 
 
-def query_ollama_vram_gb(base_url: str = "http://127.0.0.1:11434") -> float:
+def query_ollama_vram_gb(base_url: str | None = None) -> float:
     """Query local Ollama `/api/ps` for real resident VRAM usage in GB (0.0 if none loaded)."""
+    import os
+
+    host = (base_url or os.environ.get("OLLAMA_HOST") or "http://127.0.0.1:11434").strip()
+    if not host.startswith("http://") and not host.startswith("https://"):
+        host = f"http://{host}"
+    host = host.rstrip("/")
     try:
-        with urllib.request.urlopen(f"{base_url}/api/ps", timeout=3.0) as resp:
+        with urllib.request.urlopen(f"{host}/api/ps", timeout=3.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         models = data.get("models", [])
         tot_bytes = sum(int(m.get("size_vram", 0)) for m in models)
@@ -157,10 +163,12 @@ def run_step55_benchmark(
     seeds: Sequence[int] = (0, 1, 2, 3, 4),
     train_eps: int = 12,
     eval_eps: int = 9,
-    max_steps: int = 60,
+    max_steps: int = 75,
     shuffle_actions: bool = False,
     hard_visual: bool = True,
     live_ollama_model: str | None = None,
+    deterministic: bool = False,
+    trace_dir: str | Path | None = None,
     ablations: Sequence[str] = (
         "unified_full",
         "ablation_no_cib",
@@ -170,25 +178,13 @@ def run_step55_benchmark(
     ),
     verbose: bool = True,
 ) -> dict[str, Any]:
-    """Run Step 5.5 Unified Core Integration Gate benchmark with continual sleep, C4 ckpt, and 95% CI."""
+    """Run Step 5.5 Unified Core Integration Gate benchmark with continual sleep, C4 ckpt, live Ollama, and 95% CI."""
     t_start = time.perf_counter()
+    if deterministic:
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
-
-    # Optional live Ollama co-residency VRAM warm check
-    ollama_vram_gb = 0.0
-    if live_ollama_model:
-        try:
-            req = urllib.request.Request(
-                "http://127.0.0.1:11434/api/generate",
-                data=json.dumps({"model": live_ollama_model, "prompt": "OK", "stream": False, "keep_alive": "2m"}).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-            )
-            with urllib.request.urlopen(req, timeout=30.0) as _:
-                pass
-            ollama_vram_gb = query_ollama_vram_gb()
-        except Exception:
-            ollama_vram_gb = query_ollama_vram_gb()
 
     seed_list = [int(s) for s in seeds]
     ablation_flags: dict[str, dict[str, bool]] = {
@@ -202,14 +198,16 @@ def run_step55_benchmark(
     if verbose:
         print(
             f"=== Step 5.5 Unified Core Integration Gate Benchmark "
-            f"(seeds={seed_list}, train_eps={train_eps}, eval_eps={eval_eps}, "
-            f"hard_visual={hard_visual}, shuffle_actions={shuffle_actions}) ==="
+            f"(seeds={seed_list}, train_eps={train_eps}, eval_eps={eval_eps}, max_steps={max_steps}, "
+            f"hard_visual={hard_visual}, shuffle_actions={shuffle_actions}, live_ollama={live_ollama_model}) ==="
         )
 
     summary: dict[str, Any] = {}
     total_overlap = 0
+    total_llm_live_calls = 0
     all_freeze_exact = True
     all_ckpt_exact = True
+    ollama_vram_gb = 0.0
 
     with tempfile.TemporaryDirectory(prefix="step55_ckpt_") as tmp_dir:
         for ab_name in ablations:
@@ -221,6 +219,7 @@ def run_step55_benchmark(
                 "rule_holdout": [],
                 "eval_noise": [],
                 "first_steps_a": [],
+                "holdout_steps": [],
                 "falsif_rate": [],
                 "inj_reject": [],
                 "trap_rate": [],
@@ -231,7 +230,12 @@ def run_step55_benchmark(
             }
 
             for seed in seed_list:
-                # Create adapters for Task A, Task B, Composed A+B, and Sealed Rule Hold-out
+                if deterministic:
+                    np.random.seed(int(seed))
+                    torch.manual_seed(int(seed))
+                    if torch.cuda.is_available():
+                        torch.cuda.manual_seed_all(int(seed))
+
                 adapters = {
                     tid: UnifiedIntegrationAdapter(
                         UnifiedIntegrationConfig(
@@ -268,7 +272,17 @@ def run_step55_benchmark(
                 assert ov_sum == 0
                 total_overlap += ov_sum
 
-                agent = UnifiedNeuroAIFAgent(n_actions=7, seed=int(seed), **flags)
+                # A11: Wire live Ollama `CLIOLanguagePrior` into `unified_full` (seed 0) when `--live-ollama` specified!
+                use_ollama_here = live_ollama_model if (live_ollama_model and ab_name == "unified_full" and seed == seed_list[0]) else None
+                tr_path = (Path(trace_dir) / f"{ab_name}_s{seed}.jsonl") if trace_dir else None
+
+                agent = UnifiedNeuroAIFAgent(
+                    n_actions=7,
+                    seed=int(seed),
+                    ollama_model=use_ollama_here,
+                    trace_jsonl_path=tr_path,
+                    **flags,
+                )
 
                 # Phase 1: Train Task A + measure FirstSteps to first solve
                 cum_steps_a = 0
@@ -280,16 +294,21 @@ def run_step55_benchmark(
                     if not solved_a_once and res["solved"] > 0.5:
                         solved_a_once = True
                         first_steps_a = float(cum_steps_a)
-                sleep_a = agent.run_mtca_sleep("task_a", train_rssm_steps=6)
+                # A4: Task-ID-free MTCA sleep!
+                sleep_a = agent.run_mtca_sleep(train_rssm_steps=6)
                 assert sleep_a["raw_buffer_remaining"] == 0
 
-                # Phase 2: Train Task B -> MTCA Sleep (raw buffer discarded + REM composition!)
+                # Phase 2: Train Task B -> MTCA Sleep (raw buffer discarded + generic disjoint REM composition!)
                 for s in tr_b:
                     _run_episode(adapters["task_b"], agent, s, max_steps, eval_mode=False, freeze_learning=False)
-                sleep_b = agent.run_mtca_sleep("task_b", train_rssm_steps=6)
+                sleep_b = agent.run_mtca_sleep(train_rssm_steps=6)
                 assert sleep_b["raw_buffer_remaining"] == 0
 
-                # C4 Zero-Pickle Verify-Before-Deserialize Atomic Checkpoint Roundtrip
+                if use_ollama_here:
+                    ollama_vram_gb = max(ollama_vram_gb, query_ollama_vram_gb())
+                    total_llm_live_calls += int(agent.llm_live_calls)
+
+                # C4 / A13 Zero-Pickle Verify-Before-Deserialize Atomic Checkpoint Roundtrip
                 ckpt_path = Path(tmp_dir) / f"{ab_name}_s{seed}.safe.ckpt"
                 agent.save_checkpoint(ckpt_path)
                 snap_saved = agent.get_long_term_state_snapshot()
@@ -297,7 +316,7 @@ def run_step55_benchmark(
                 restored.load_checkpoint(ckpt_path)
                 snap_restored = restored.get_long_term_state_snapshot()
                 ckpt_ok = _snapshots_equal(snap_saved, snap_restored)
-                assert ckpt_ok, f"C4 safe checkpoint roundtrip mismatch on {ab_name} seed={seed}"
+                assert ckpt_ok, f"C4/A13 safe checkpoint roundtrip mismatch on {ab_name} seed={seed}"
                 all_ckpt_exact = all_ckpt_exact and ckpt_ok
 
                 # Phase 3: Frozen Evaluation (`freeze_learning=True`) on Task A, B, Composed A+B, Rule Hold-out
@@ -319,6 +338,7 @@ def run_step55_benchmark(
                 per_seed["rule_holdout"].append(float(np.mean([e["solved"] for e in res_ho])))
                 per_seed["eval_noise"].append(float(np.mean([e["eval_noise"] for e in all_ev])))
                 per_seed["first_steps_a"].append(float(first_steps_a))
+                per_seed["holdout_steps"].append(float(np.mean([e["steps"] for e in res_ho])))
                 per_seed["falsif_rate"].append(float(np.mean([e["falsif_ok"] for e in all_ev])))
                 per_seed["inj_reject"].append(float(np.mean([e["inj_ok"] for e in all_ev])))
                 per_seed["trap_rate"].append(float(np.mean([e["trapped"] for e in all_ev])))
@@ -328,7 +348,6 @@ def run_step55_benchmark(
                 per_seed["sys1_ratio"].append(float(np.mean([e["system1_ratio"] for e in all_ev])))
                 per_seed["ttft_ms"].append(float(np.mean([e["ttft_ms"] for e in all_ev])))
 
-            # Aggregate with 95% bootstrap confidence intervals
             ab_out: dict[str, Any] = {}
             for k, vals in per_seed.items():
                 m, lo, hi = bootstrap_ci95(vals)
@@ -342,6 +361,7 @@ def run_step55_benchmark(
                 rho = ab_out["rule_holdout"]["mean"] * 100
                 noise = ab_out["eval_noise"]["mean"]
                 fs = ab_out["first_steps_a"]["mean"]
+                hs = ab_out["holdout_steps"]["mean"]
                 fr = ab_out["falsif_rate"]["mean"] * 100
                 ir = ab_out["inj_reject"]["mean"] * 100
                 trp = ab_out["trap_rate"]["mean"] * 100
@@ -349,7 +369,7 @@ def run_step55_benchmark(
                 s1ms = ab_out["sys1_ms"]["mean"]
                 print(
                     f"  [{ab_name:<20s}] RetA={ra:5.1f}% B={rb:5.1f}% CompZS={rab:5.1f}% Holdout={rho:5.1f}% | "
-                    f"pass^3={pk3:5.1f}% Noise={noise:.3f} FirstSt={fs:5.1f} Falsif={fr:5.1f}% InjRej={ir:5.1f}% "
+                    f"pass^3={pk3:5.1f}% Noise={noise:.3f} FirstSt={fs:5.1f} HoSt={hs:4.1f} Falsif={fr:5.1f}% InjRej={ir:5.1f}% "
                     f"Trap={trp:4.1f}% Sys1={s1ms:.2f}ms"
                 )
 
@@ -362,7 +382,8 @@ def run_step55_benchmark(
     if verbose:
         print(
             f"=== Step 5.5 Summary | Overlap={total_overlap} | FreezeBitExact={all_freeze_exact} | "
-            f"CkptExact={all_ckpt_exact} | CUDA_Peak={cuda_peak_gb:.4f}GB + Ollama={ollama_vram_gb:.3f}GB "
+            f"CkptExact={all_ckpt_exact} | LiveLLMCalls={total_llm_live_calls} | "
+            f"CUDA_Peak={cuda_peak_gb:.4f}GB + Ollama={ollama_vram_gb:.3f}GB "
             f"= TotalVRAM={total_peak_vram_gb:.3f}GB (<=5.5GB) | Elapsed={elapsed:.2f}s ==="
         )
 
@@ -371,6 +392,7 @@ def run_step55_benchmark(
         "overlap": int(total_overlap),
         "freeze_bit_exact": bool(all_freeze_exact),
         "ckpt_roundtrip_exact": bool(all_ckpt_exact),
+        "live_llm_calls": int(total_llm_live_calls),
         "cuda_peak_vram_gb": float(cuda_peak_gb),
         "ollama_vram_gb": float(ollama_vram_gb),
         "total_peak_vram_gb": float(total_peak_vram_gb),
@@ -383,10 +405,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--seeds", type=int, default=5, help="Number of random seeds (recommended >= 5 for 95%% CI).")
     parser.add_argument("--train-eps", type=int, default=12, help="Training episodes per task per seed.")
     parser.add_argument("--eval-eps", type=int, default=9, help="Frozen eval episodes per task per seed.")
-    parser.add_argument("--max-steps", type=int, default=60, help="Max steps per episode.")
+    parser.add_argument("--max-steps", type=int, default=75, help="Max steps per episode.")
     parser.add_argument("--shuffle-actions", action="store_true", help="Permute discrete action IDs.")
     parser.add_argument("--standard-visual", action="store_true", help="Disable hard_visual randomization.")
-    parser.add_argument("--live-ollama", type=str, default=None, help="Optional Ollama model to verify co-residency VRAM.")
+    parser.add_argument("--live-ollama", type=str, default=None, help="Optional Ollama model wired into CLIOLanguagePrior.")
+    parser.add_argument("--deterministic", action="store_true", help="Enable strict CUDA/NumPy determinism (D4).")
+    parser.add_argument("--trace-dir", type=str, default=None, help="Optional directory for D7 JSONL step traces.")
     return parser.parse_args(argv)
 
 
@@ -400,6 +424,8 @@ def main(argv: list[str] | None = None) -> None:
         shuffle_actions=bool(args.shuffle_actions),
         hard_visual=not bool(args.standard_visual),
         live_ollama_model=args.live_ollama,
+        deterministic=bool(args.deterministic),
+        trace_dir=args.trace_dir,
         verbose=True,
     )
 

@@ -223,11 +223,11 @@ Step 1〜5B で個別 `PASS` した 5 層（知覚 CIB・複合因果・知識/�
 
 ## 13. タイミング別の実行チェックリスト ＆ 最終改訂ロードマップ
 
-### Step 5.5 P0 是正チェックリスト（`dee523a` 後の必須ハードニング）
+### Step 5.5 P0/P1 是正チェックリスト（全件是正・再監査 `PASS` ✅）
 - [x] **`G1` / `G2`前半 / `G4` / `G6` / `C4` / `A1` / `A10` 完了**: Git＋凍結 39/39 無改変・`requirements-lock-py314.txt`・`safe_checkpoint.py`・`seeds=5`+95% CI+`pass^3`・`AdaptiveWorkingMemory`・`CausalRuleNode` 引数修正・`hard_visual` 追加＆輝度閾値修正・`HANDOVER_REPORT.md` 同期
-- [ ] **`A2`〜`A6` & `A12`（P0 Audit 違反 6 件の完全是正）**: ①`ablation_no_cib` の人工ハンデ撤廃（`A2`）、②RGB 色定数直書き廃止＆`FactorizedCIBRSSM` `z_endo` の計画実接続（`A3`）、③`task_a`/`task_b`/`task_ab_compose` 文字列直書き＆`info["task_id"]` 依存の撤廃（`A4`）、④正規表現ブラックリスト事前棄却の撤廃（`A5`）、⑤`_infer_targets_from_rules()` 多値カテゴリ対応＋実測 LCB `OperatorSchema`（`A6`）、⑥環境 `hard_visual` の `sorted()` と座標大小比較 `>` 忖度の撤廃（`A12`）
-- [ ] **`S1`〜`S5`（環境抜け道＆仕様整合）**: `PROBE` 部分オラクル封鎖・`DISARM` 条件化・メタデータ逆張り対策（半数で公式マニュアル真）＋ステルス型インジェクション・順序非依存指紋・`SPEC_STEP55.md` L17 を `safe_checkpoint.py` へ統一
-- [ ] **`A7`〜`A9`, `A11`, `A13`, `C7`, `D4`, `D7`（P1 バグ・清掃・運用）**: `recency` 日付単位ズレ修正（`A7`）・`hazard_block_learned` 反映（`A8`）・RGB 接地実実装（`A9`）・`--live-ollama` 実 `CLIOLanguagePrior` 接続（`A11`）・`_sws_schemas` 等 ckpt 保存漏れ修正（`A13`）・`neon-*-work` 複製削除（`C7`）・Windows `os.replace` リトライ（`D4`）・JSONL 層別トレース出力（`D7`）
+- [x] **`A2`〜`A6` & `A12`（P0 Audit 違反 6 件の完全是正）**: ①`ablation_no_cib` の人工ハンデ撤廃＆統一 EFE 化（`A2`）、②RGB 色定数直書き廃止＆`FactorizedCIBRSSM` `z_endo` の計画実接続（`A3`）、③`task_a`/`task_b`/`task_ab_compose` 文字列直書き＆`info["task_id"]` 依存の撤廃（`A4`）、④正規表現ブラックリスト事前棄却の撤廃（`A5`）、⑤`_infer_targets_from_rules()` 多値カテゴリ対応＋実測 Wilson LCB `OperatorSchema`（`A6`）、⑥環境 `hard_visual` の `sorted()` と座標大小比較 `>` 忖度の撤廃（`A12`）
+- [x] **`S1`〜`S5`（環境抜け道＆仕様整合）**: `PROBE` 部分オラクル封鎖・`DISARM` 端末限定＆誤起動再武装・50/50 メタデータ極性＋ステルス型インジェクション・順序非依存指紋・`SPEC_STEP55.md` を `safe_checkpoint.py` へ統一
+- [x] **`A7`〜`A9`, `A11`, `A13`, `C2`, `C3`, `C7`, `D4`, `D7`（P1 バグ・清掃・運用）**: `recency` 日付単位ズレ修正（`A7`）・`hazard_block_learned` 反映（`A8`）・RGB 接地実実装（`A9`）・`--live-ollama` 実 `CLIOLanguagePrior` 接続（`A11`, `LiveLLMCalls=17`）・`_sws_skill_bank`/`OperatorSchema` 等 ckpt 完全保存（`A13`）・`OllamaNeuralEmbedder`/`IndexedEntityRelationGraph`（`C2`/`C3`）・`neon-*-work` 複製削除（`C7`）・CUDA 決定論＆Windows `os.replace` リトライ（`D4`）・JSONL 層別トレース出力（`D7`）
 
 ### Step 5.5 是正完了直後に実施する橋頭堡
 - [ ] **`D8①` 伏線回収**: Step 5A 複合因果で本物 `MiniGrid-ObstructedMaze-1Dlhb-v0` を突破検証
