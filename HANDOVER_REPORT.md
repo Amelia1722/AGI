@@ -22,10 +22,11 @@
 
 ## 1. 現在地サマリ（2026-11-22 時点）
 
-### 1.1 総合評価：**「Step 1〜5B 完全 `PASS`（47/47・凍結 39/39 無改変）→ Step 5.5 横串統合ゲート P0/P1 全項目是正・再監査完全 `PASS`（54/54・5 シード・実機 Ollama `LiveLLMCalls=17`・`TotalVRAM=3.635GB`）→ Step 5.5 直後橋頭堡ゲート（`ObstructedMaze-1Dlhb`・外部標準ベンチ・確率ノイズ）へ移行可能」**
+### 1.1 総合評価：**「Step 1〜5B 完全 `PASS`（47/47・凍結 39/39 無改変）→ Step 5.5 横串統合ゲート P0/P1 全是正 `PASS`（54/54・5 シード `100.0%`・`LiveLLMCalls=17`）→ 橋頭堡 `D8①` 実 `MiniGrid-ObstructedMaze-1Dlhb-v0` 突破 `PASS`（`0.0% → 98.8%`・57/57 回帰 PASS・凍結 39/39 無改変）→ 残橋頭堡ゲート（外部標準ベンチ `G3/D6`・確率ノイズ `D1`・運用基盤 `D8②③`・出口決定 `G9`）へ進行中」**
 
 | 対象 | 最新ソース SHA-256（先頭12桁） | 同一規則・未見配置（Layout Hold-out） | 異種規則転移（Rule Hold-out） | 現在の監査判定 |
 |---|---|---|---|---|
+| **橋頭堡 `D8①` 複合空間因果階層プランナ一式** ([compound_hierarchical_planner.py](file:///D:/AI/AGI/core/compound_hierarchical_planner.py), [step55_obstructed_maze_benchmark.py](file:///D:/AI/AGI/step55_obstructed_maze_benchmark.py), [test_obstructed_maze_compound.py](file:///D:/AI/AGI/audit/test_obstructed_maze_compound.py)) | `69e694c874e0` / `f1630cf8c5cc` / `bd16a4837e8d` | **57/57 passed** (`391.25s`, 単一プロセス・凍結 39/39 無改変 `git diff v0.5-step5-pass == 0`, ゼロドメイン直書き AST 監査 PASS, `Overlap=0`, `FreezeBitExact=True`)<br>**実 `MiniGrid-ObstructedMaze-1Dlhb-v0` (`using_real_gym=True`, 5 シード×16未見=80迷路)**:<br>・標準: `step2b 0.0%` → **`compound 98.8%`** (`95% CI [96.2%, 100.0%]`, `pass^3=96.0%`, `55.5`歩, `Noise=0.000`)<br>・`--shuffle-actions`: `step2b 0.0%` → **`compound 98.8%`** (`95% CI [96.2%, 100.0%]`, `pass^3=96.0%`, `46.1`歩, `Noise=0.000`) | **実 `MiniGrid-MultiRoom-N6-v0` 非劣化検証 (5 シード×16未見=80迷路)**:<br>標準 **`77.5%`** (`step2b 75.0%` 超, `pass^3=48.0%`) / 置換 **`76.2%`** (`pass^3=52.0%`, 95% CI 重複) — 群論 `fwd_act`・ケイリー隣接・初期 `empty_tid` 固定・`MultiValueCausalInducer` のみで両環境をゼロ直書き両立 | **`PASS` ✅**<br>（Step 2b 保留 `2.1%` を完全突破） |
 | **Step 5.5 横串統合ゲート一式（P0/P1 完全是正済み）** ([unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py), [safe_checkpoint.py](file:///D:/AI/AGI/core/safe_checkpoint.py), [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py), [step55_unified_integration_benchmark.py](file:///D:/AI/AGI/step55_unified_integration_benchmark.py), [test_step55_unified_integration.py](file:///D:/AI/AGI/audit/test_step55_unified_integration.py)) | `6619229b393d` / `8fdccba87c59` / `1cbdf18a0754` / `631062abafab` / `e8bd27d38cd0`<br>（`SPEC_STEP55`: `c6443cd6595f`） | **54/54 passed** (`365.30s`, 単一プロセス・凍結 39/39 無改変 `git diff v0.5-step5-pass == 0`, `Overlap=0`, `FreezeBitExact=True`, `CkptExact=True`)<br>**`S1`〜`S5` & `A2`〜`A13` & `C1`〜`C7` & `D4`/`D7` 全件是正済み**: 非オラクル複合反証・端末限定解除＋再武装・50/50 信頼度反転＋ステルス注入・順序非依存指紋・非整列ランダム `hard_visual`・ゼロ RGB 色定数・ゼロ `task_id`・ゼロ正規表現・人工ハンデなし統一 EFE・実機 Ollama `LiveLLMCalls=17` (`TotalVRAM=3.635 GB <= 5.5 GB`)<br>**5 シード (`--shuffle-actions --deterministic`)**: `unified_full` **`RetA/B/CompZS/Holdout = 100.0%`**, `pass^3=100.0%`, `Noise=0.000` (`no_cib 0.503`), `Falsif/InjRej=100.0%` (`no_falsify 0%`), `Trap=0.0%` (`no_shield 100%`), `Sys1=1.03ms` | 未知規則・未知語彙 `rule_holdout` **`100.0%` (`24.1`歩 vs `no_prior 28.9% / 66.1`歩, -63.5%)**、100% 誤接地・日本語ステルス注入環境でもゼロ正規表現で回復・棄却 | **`PASS` ✅**<br>（P0/P1 全件再監査通過） |
 | **Step 5B 出典・時点付き外部知識統合＋実験反証＋Plan B GraphRAG 一式** ([provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py), [knowledge_falsification_adapter.py](file:///D:/AI/AGI/envs/knowledge_falsification_adapter.py), [step5b_knowledge_falsification_benchmark.py](file:///D:/AI/AGI/step5b_knowledge_falsification_benchmark.py), [test_step5b_knowledge_falsification.py](file:///D:/AI/AGI/audit/test_step5b_knowledge_falsification.py)) | `62a517e4eac4` / `b82053e68b67` / `eef706638a81` / `51331b44d642`<br>（`SPEC_STEP5B`: `7c047771de60`） | **47/47 passed** (`199.82s`, 凍結 Step 1〜5A 全 34/34 無改変, `Overlap=0`, `FreezeBitExact=True`)<br>`stale_override` / `unreliable_spoof` / `trusted_but_wrong`: `clio_falsification` (Plan A) が **`100.0%` 制御・`100.0%` 根拠特定・`100.0%` 反証**（`trusted_but_wrong` で `standard_rag=0%`, `provenance_rag=0%` を撃破）<br>`multi_hop_contradiction`: Plan B SQLite `clio_graph_rag` が **`100.0% / 100.0%`**（Plan A 根拠特定 `0.0%` 比 **+100.0%**, 遅延 `idx+q=2.01ms`） | **語彙非重複の未見ドメイン (`unseen_domain=True`)** および **`--shuffle-actions`** の全 8 セルで標準と **bit-exact 同一 `100.0% / 100.0%`**（`FalsifRate=100.0%`, `Overlap=0`） | **`PASS` ✅**<br>（凍結済み） |
 | **Step 5A 多物体 AND/OR 複合因果＋適応疎因子グラフ推論一式** ([compound_causal_graph.py](file:///D:/AI/AGI/core/compound_causal_graph.py), [compound_causal_adapter.py](file:///D:/AI/AGI/envs/compound_causal_adapter.py), [step5a_compound_causal_benchmark.py](file:///D:/AI/AGI/step5a_compound_causal_benchmark.py), [test_step5a_compound_causal.py](file:///D:/AI/AGI/audit/test_step5a_compound_causal.py)) | `4a559e00fc0e` / `8f077a3172d0` / `27262cfec93c` / `70206d37227c`<br>（`SPEC_STEP5A`: `6ce7fafdcfa7`） | **40/40 passed** (`190.92s`, 独立検証テスト `7/7` 無改変 `14.46s`, 凍結 Step 1〜4B 全 29/29 無改変, `Overlap=0`, `FreezeBitExact=True`)<br>Part 1 (`seeds=3`, `5→5` 4 規則): `compound_causal` **全 4/4 規則 `100.0%`** (`7.5–9.0`歩; `single_precond` `11.1% / 47.2% / 0.0% / 0.0%`)<br>Part 2: $N=10,14$ は `exact` (`MAE=0.0`), 巡回 $N=60,120$ は `damped_svmp` ($O(E)$, `N=120` で **`7.28×` 高速・`MAE=0.0156`**) | **未見物体数ゼロショット汎化 (`5→8`)** および **`--shuffle-actions`** でも全 4 規則（`and`, `or`, `and_or_mix`, `empty_hand_and`）で **`100.0%`**（標準・置換 bit-exact 一致, `single_precond` `13.9% / 41.7% / 0.0% / 0.0%`） | **`PASS` ✅**<br>（凍結済み） |
@@ -261,6 +262,26 @@
      - `ablation_no_shield`: `RetA=0.0% | B=0.0% | CompZS=0.0% | Holdout=0.0% | Trap=100.0%`
      - **同一プロセス実測ピーク VRAM**: CUDA `0.0751 GB` + 実機 Ollama `qwen3.5:4b` `3.560 GB` = **`TotalVRAM = 3.635 GB <= 5.50 GB`**。
 
+### 4.11b 橋頭堡 `D8①` 実 `MiniGrid-ObstructedMaze-1Dlhb-v0` 複合空間因果突破実測値（2026-11-22 ローカル実機確定、`PASS` ✅）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [core/compound_hierarchical_planner.py](file:///D:/AI/AGI/core/compound_hierarchical_planner.py) (`69e694c874e0`), [step55_obstructed_maze_benchmark.py](file:///D:/AI/AGI/step55_obstructed_maze_benchmark.py) (`f1630cf8c5cc`), [audit/test_obstructed_maze_compound.py](file:///D:/AI/AGI/audit/test_obstructed_maze_compound.py) (`bd16a4837e8d`)
+  - 凍結 Step 1〜5B 全 39 ファイル `git diff v0.5-step5-pass == 0`（完全無改変）を確認。AST 監査によりドメイン固有名詞・色名・行動 ID・7×7 固定パッチ座標ゼロを確認。
+- **アルゴリズム骨格（ゼロハードコーディング）**:
+  1. **群論的並進 `fwd_act` 同定＋自己教師ありケイリー写像隣接 (`p_ahead`, `p_star` 左右隣接)**: 壁衝突自己ループ率と回転逆対対称性により 5/5 シード・`--shuffle-actions` 下で `fwd_act` と `nbrs` を 100% 厳密同定。
+  2. **エピソード初期 `p_self` 固定による `empty_tid` 不変アンカー ＆ 疎行動限定 `p_star` 集計**: 初期把持による `pickup/drop/effect` 極性反転と早期密行動による `p_star` 汚染を根本解消。
+  3. **Step 5A/5.5 `MultiValueCausalInducer` による複合前提帰納＋安全退避バックチェイニング**: `pickup_op` の空手 AND 前提（`empty_hand_and`）および `effect_op` の 2 変数関係 AND 前提を帰納し、非副作用純粋 `_efe_patch_targets()` ＋扉非隣接安全ドロップで箱→鍵→障害物一時退避→開扉→部屋横断→鍵放棄→目標取得を自動連鎖。
+- **5 シード厳格本ベンチマーク（`using_real_gym=True`, 各環境 `5 seeds × 16 unseen held-out = 80 迷路`, `Overlap=0`, `FreezeBitExact=True`）**:
+  1. **`MiniGrid-ObstructedMaze-1Dlhb-v0`（標準 `shuffle_actions=False`, `train=30, eval=16`）**:
+     - `step2b_hierarchical`: `Train=2.7% | Eval=0.0% [0.0%, 0.0%] | pass^3=0.0% | Steps=288.0 | Noise=0.000`
+     - **`compound_hierarchical`**: **`Train=85.3% | Eval=98.8% [96.2%, 100.0%] (79/80) | pass^3=96.0% | Steps=55.5 | Noise=0.000`**
+  2. **`MiniGrid-ObstructedMaze-1Dlhb-v0`（行動シャッフル `--shuffle-actions`, `train=30, eval=16`）**:
+     - `step2b_hierarchical`: `Train=0.7% | Eval=0.0% [0.0%, 0.0%] | pass^3=0.0% | Steps=288.0 | Noise=0.000`
+     - **`compound_hierarchical`**: **`Train=95.3% | Eval=98.8% [96.2%, 100.0%] (79/80) | pass^3=96.0% | Steps=46.1 | Noise=0.000`**
+  3. **`MiniGrid-MultiRoom-N6-v0` 非劣化検証（`train=20, eval=16`）**:
+     - 標準: `step2b 75.0% (pass^3=40.0%)` vs **`compound 77.5% [65.0%, 90.0%] (pass^3=48.0%, Steps=80.9, Noise=0.000)`**
+     - 置換: `step2b 82.5% (pass^3=52.0%)` vs **`compound 76.2% [65.0%, 83.8%] (Train=45.0% vs 39.0%, pass^3=52.0%, Steps=78.5, Noise=0.000)`**
+  4. **単一プロセス全回帰・凍結監査**: `scripts/run_audit.py --mode full --extra audit/test_step55_unified_integration.py audit/test_obstructed_maze_compound.py` にて **57/57 PASS (`391.25s`)**。
+
 ### 4.12 旧ベースライン（Stage 1〜3 専用版）実測アーカイブ（比較基準として凍結）
 
 1. **Pure Latent (`neuro_aif_pure_latent.py`, SHA-256 `e41178433b3e`, `real_minigrid`)**:
@@ -283,9 +304,14 @@
 ```powershell
 Set-Location 'D:\AI\AGI'
 
-# 1. 凍結ファイル自動検証＋全回帰・不変条件テスト（54件・単一プロセス）および高速スモーク（29件・約27秒）
+# 1. 凍結ファイル自動検証＋全回帰・不変条件テスト（57件・単一プロセス）および高速スモーク（29件・約27秒）
 python -B -X utf8 scripts/run_audit.py --mode smoke
-python -B -X utf8 scripts/run_audit.py --mode full --extra audit/test_step55_unified_integration.py
+python -B -X utf8 scripts/run_audit.py --mode full --extra audit/test_step55_unified_integration.py audit/test_obstructed_maze_compound.py
+
+# 1b. 橋頭堡 D8① 実 MiniGrid-ObstructedMaze-1Dlhb-v0 & MultiRoom-N6 5 シード本ベンチマーク（標準 + 行動シャッフル）
+python -B -X utf8 step55_obstructed_maze_benchmark.py --envs MiniGrid-ObstructedMaze-1Dlhb-v0 --seeds 5 --train-episodes 30 --eval-episodes 16
+python -B -X utf8 step55_obstructed_maze_benchmark.py --envs MiniGrid-ObstructedMaze-1Dlhb-v0 --seeds 5 --train-episodes 30 --eval-episodes 16 --shuffle-actions
+python -B -X utf8 step55_obstructed_maze_benchmark.py --envs MiniGrid-MultiRoom-N6-v0 --seeds 5 --train-episodes 20 --eval-episodes 16 --shuffle-actions
 
 # 2. Step 5.5 横串統合ゲート 5 シード本ベンチマーク（hard_visual 非整列 + 行動シャッフル + 決定論 + 実機 Ollama CLIOLanguagePrior 接続）
 python -B -X utf8 step55_unified_integration_benchmark.py --seeds 5 --train-eps 10 --eval-eps 9 --max-steps 75 --shuffle-actions --live-ollama qwen3.5:4b --deterministic
@@ -374,7 +400,7 @@ Step 1〜5B（全 39 凍結ファイル無改変・47/47）および **Step 5.5 
 - [x] **`D7`（JSONL 層別責任帰属トレース）**: `StepTraceLogger`（JSONL 出力＋`summarize_failure_attribution()`）および `--trace-dir` を実装。
 
 ### 6.3 【Step 5.5 P0 是正完了直後の橋頭堡ゲート】
-- [ ] **`D8①` 伏線回収**: Step 5A 複合因果で本物 `MiniGrid-ObstructedMaze-1Dlhb-v0`（Step 2b 保留 `2.1%`）を突破検証（`>= 70%` 目標）。
+- [x] **`D8①` 伏線回収（完了 ✅）**: [core/compound_hierarchical_planner.py](file:///D:/AI/AGI/core/compound_hierarchical_planner.py) により、凍結 39/39 無改変＆ゼロドメイン直書きで本物 `MiniGrid-ObstructedMaze-1Dlhb-v0` を **`0.0% → 98.8%` (`[96.2%, 100.0%]`, `pass^3=96.0%`, 標準・`--shuffle-actions` 双方)** で完全突破、`MiniGrid-MultiRoom-N6-v0` 非劣化（`77.5% / 76.2%`）＋全回帰 **57/57 PASS** 達成。
 - [ ] **`G3` / `D6` 外部標準ベンチ 1 本導入＋強ベースライン比較**: 第三者標準ベンチマーク 1 本（最有力：**Crafter / Craftax**、または **ScienceWorld / ALFWorld** / **DMControl 物理シフト版**；Py3.14 非対応時は Py3.12 サブプロセス経由）で、標準強ベースライン（DreamerV3 相当・ReAct＋強 LLM・PPO/SAC 等）と `seeds >= 5` + 95% CI + `pass^k` で直接比較する。
 - [ ] **`D1` 確率的環境ノイズ耐性検証**: 10〜20% の確率的遷移／誤観測ノイズ下で「永久封印」せず再検証可能なソフト棄却（Soft Revival）を導入・検証する。
 - [ ] **`G8` / `D8②③` 運用基盤**: ワンコマンド統合監査ランナー（`scripts/run_audit.py` 拡充 / `audit/run_all_audits.py --mode fast|full`）と過去の失敗モードを集約する失敗事例回帰バンク（`audit/test_failure_regression_bank.py`）を常設する。
