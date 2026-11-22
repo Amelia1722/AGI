@@ -232,8 +232,8 @@ Step 1〜5B で個別 `PASS` した 5 層（知覚 CIB・複合因果・知識/�
 ### Step 5.5 是正完了直後に実施する橋頭堡
 - [x] **`D8①` 伏線回収（完了 ✅）**: [core/compound_hierarchical_planner.py](file:///D:/AI/AGI/core/compound_hierarchical_planner.py) で本物 `MiniGrid-ObstructedMaze-1Dlhb-v0` を **`98.8%`**（標準・`--shuffle-actions` 双方, `pass^3=96.0%`, 凍結 39/39 無改変, 57/57 PASS）で突破・`MultiRoom-N6` 非劣化確認済み
 - [ ] **`G3` / `D6` 外部実証**: 第三者標準ベンチマーク 1 本（Crafter/Craftax 等）で強ベースラインと `seeds >= 5` + 95% CI + `pass^k` 比較
-- [ ] **`D1` 確率的ノイズ耐性検証**: 10〜20% の確率的遷移／誤観測ノイズ下での CLIO ソフト棄却・再検証テスト
-- [ ] **`D8②③` 運用基盤**: `audit/run_all_audits.py --mode fast|full` と `audit/test_failure_regression_bank.py` の新設
+- [x] **`D1` 確率的ノイズ耐性検証（完了 ✅）**: `slip=0.20, obs_glitch=0.15` 5 シードで **`soft_revival 87.8% [83.9%, 91.7%]` vs `hard_seal 63.3% [56.7%, 70.0%]` (+24.5%・CI 非重複, `Trap=0.0%`, `InjRej=98.9%`)**
+- [x] **`D8②③` 運用基盤（完了 ✅）**: [audit/run_all_audits.py](file:///D:/AI/AGI/audit/run_all_audits.py)（`--mode fast|full|frozen`, `--json-report`）と [audit/test_failure_regression_bank.py](file:///D:/AI/AGI/audit/test_failure_regression_bank.py)（`REG-01`〜`REG-09`, 全 12 スイート 66/66 PASS）を常設
 - [ ] **`G9` 出口決定**: 最初に実戦投入するキラーユースケース 1 本を確定
 
 ### 最終改訂ロードマップ全体像
@@ -242,6 +242,6 @@ Step 1〜5B で個別 `PASS` した 5 層（知覚 CIB・複合因果・知識/�
 |---|---|---|
 | **Step 1〜5** | 離散因果・階層計画・生 RGB CIB-RSSM・CLIO-LLM 反証・連続物理適応 MPPI・AND/OR 複合因果・出典付き RAG 反証 | **実装完了 ✅**（`7ff2278`・39 凍結ファイル無改変確認済み） |
 | **Step 5.5（横串統合ゲート）** | RGB CIB＋多値 AND/OR 複合因果＋記号接地＋多言語/意味 RAG＋`safe_checkpoint`＋MTCA 睡眠＋System 1/2＋`HardSafetyShield` の**単一エージェント統合** | **P0/P1 全件是正・再監査 `PASS` ✅**（`d281abd`, `v0.55-step55-hardened-pass`, 54/54 PASS・5 シード `100.0%`・`LiveLLM=17`） |
-| **Step 5.5 直後ゲート** | ①実 `ObstructedMaze-1Dlhb-v0` 伏線回収（**`D8①` 完了 ✅ `98.8%`, 57/57 PASS**）、②第三者標準ベンチ 1 本（Crafter/Craftax 等）＋強ベースライン比較、③確率的ノイズ耐性（`D1`）、④統合監査ランナー＆失敗回帰バンク（`D8②③`）、⑤キラーユースケース選定（`G9`） | `D8①` 突破完了・残 4 項目を順次実施 |
+| **Step 5.5 直後ゲート** | ①実 `ObstructedMaze-1Dlhb-v0` 伏線回収（**`D8①` 完了 ✅ `98.8%`**）、②確率的ノイズ耐性（**`D1` 完了 ✅ `87.8% vs 63.3%`**）、③統合監査ランナー＆失敗回帰バンク（**`D8②③` 完了 ✅ 66/66 PASS**）、④第三者標準ベンチ 1 本（`G3/D6`）、⑤キラーユースケース選定（`G9`） | **3/5 完了 ✅**・残 `G3/D6` & `G9` |
 | **Step 6（拡張）** | **6A**: ToM（最小質問 EFE・`ABSTAIN` 棄権・事前安全シールド `D2`・**ユーザー選好 $p_{\text{goal}}$ 推定と睡眠永続化**）<br>**6B**: OS 隔離 `ToolExecutionProtocol`（`G7`/`D5`：非同期・安全シールド・Undo）＋**OR-Tools / Z3 / Lean 4 CLIO 閉ループ（別 venv/CLI 隔離）**＋**提案器抽象化（A）**＋**検証済みスキル構造 RAG（B）**＋**反証反復探索（C）**＋長期睡眠圧縮/忘却（`D3`）<br>**6C（実用ショーケース）**: 同一強 LLM を内包した自動プレイテスト付きゲーム生成 or 視覚レンダリング反証付きスライド生成の対照実証 | `pass^k`・TTFT・手直し回数・棄権率を併記 |
 | **Step 7（新設・フロンティア）** | 系統的異常残差からの**新状態変数・保存量・数式法則の自律発見**（シンボリック回帰＋MDL＋文脈条件付き複数レジーム保持 `D3`）＋ **EFE 決定実験による理論置換**（Law / Variable Hold-out） | Step 4B の直系の発展 |

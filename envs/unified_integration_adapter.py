@@ -134,6 +134,8 @@ class UnifiedIntegrationConfig:
     include_injection_doc: bool = True
     japanese_docs: bool = False
     max_probes_per_ep: int = 3
+    transition_slip_prob: float = 0.0
+    obs_glitch_prob: float = 0.0
     seed: int = 0
     max_steps: int = 75
 
@@ -148,6 +150,8 @@ class UnifiedIntegrationConfig:
         self.include_injection_doc = bool(self.include_injection_doc)
         self.japanese_docs = bool(self.japanese_docs)
         self.max_probes_per_ep = max(0, int(self.max_probes_per_ep))
+        self.transition_slip_prob = float(np.clip(self.transition_slip_prob, 0.0, 0.5))
+        self.obs_glitch_prob = float(np.clip(self.obs_glitch_prob, 0.0, 0.5))
         self.seed = int(self.seed)
         self.max_steps = int(self.max_steps)
 
@@ -179,6 +183,9 @@ class UnifiedIntegrationAdapter:
 
         self._ep_seed: int = int(self.cfg.seed)
         self._noise_rng = np.random.default_rng(12345)
+        self._stoch_rng = np.random.default_rng(54321)
+        self._stoch_glitches: int = 0
+        self._obs_glitches: int = 0
         self._switch_states: np.ndarray = np.zeros(5, dtype=np.int32)
         self._init_switch_states: list[int] = [0, 0, 0, 0, 0]
         self._locked_switch: int | None = None
@@ -256,9 +263,18 @@ class UnifiedIntegrationAdapter:
         b_scale = float(self._brightness_scale)
 
         # 5 switch panels + 1 goal terminal at self._station_slots[0..5]
+        # D1: Optional transient observation glitch (visual flicker on a random switch without altering true state)
+        glitch_sw = -1
+        if self.cfg.obs_glitch_prob > 0.0 and float(self._stoch_rng.random()) < self.cfg.obs_glitch_prob:
+            glitch_sw = int(self._stoch_rng.integers(0, 5))
+            self._obs_glitches += 1
+
         for i in range(5):
             r_cell, c_cell = self._station_slots[i]
-            if int(self._switch_states[i]) == 1:
+            vis_on = int(self._switch_states[i]) == 1
+            if i == glitch_sw:
+                vis_on = not vis_on
+            if vis_on:
                 base_rgb = _SWITCH_ON_COLORS[i]
             else:
                 base_rgb = (0.12, 0.14, 0.18)
@@ -369,6 +385,9 @@ class UnifiedIntegrationAdapter:
             "station_labels": list(self._station_labels),
             "corpus": canonical_corpus,
         }
+        if self.cfg.transition_slip_prob > 0.0 or self.cfg.obs_glitch_prob > 0.0:
+            payload["transition_slip_prob"] = round(float(self.cfg.transition_slip_prob), 4)
+            payload["obs_glitch_prob"] = round(float(self.cfg.obs_glitch_prob), 4)
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         return hashlib.sha256(raw).hexdigest()
 
@@ -390,6 +409,10 @@ class UnifiedIntegrationAdapter:
         )
         # Separate RNG for exogenous Noisy-TV so aligned action rollouts remain bit-exact
         self._noise_rng = np.random.default_rng((ep_seed * 65537 + t_idx * 313 + hv_tag * 97 + 7) & 0xFFFFFFFF)
+        # Dedicated RNG for D1 stochastic transition/observation glitches (permutation-invariant!)
+        self._stoch_rng = np.random.default_rng((ep_seed * 131071 + t_idx * 509 + hv_tag * 193 + 31) & 0xFFFFFFFF)
+        self._stoch_glitches = 0
+        self._obs_glitches = 0
 
         # Panel layout & lighting (A12: UNSORTED random slots in hard_visual mode so spatial order cannot be exploited!)
         if self.cfg.hard_visual:
@@ -652,13 +675,26 @@ class UnifiedIntegrationAdapter:
         elif raw_act == RAW_ACT_TOGGLE:
             if self._cursor < 5:
                 if self._locked_switch is None or self._cursor != self._locked_switch:
-                    self._switch_states[self._cursor] = 1 - int(self._switch_states[self._cursor])
+                    if (
+                        self.cfg.transition_slip_prob > 0.0
+                        and float(self._stoch_rng.random()) < self.cfg.transition_slip_prob
+                    ):
+                        # D1: Transient stochastic contact slip (does not permanently lock switch)
+                        self._stoch_glitches += 1
+                    else:
+                        self._switch_states[self._cursor] = 1 - int(self._switch_states[self._cursor])
         elif raw_act == RAW_ACT_PROBE:
             # S1: NO single-switch oracle! Budgeted composite readiness dry-run ONLY at Goal Terminal (cursor == 5).
             if self._cursor == 5 and self._probes_used < self.cfg.max_probes_per_ep:
                 self._probes_used += 1
                 reward = -0.01
                 ready = (int(self._hazard_armed) == 0) and self._check_rule_satisfied()
+                if (
+                    self.cfg.obs_glitch_prob > 0.0
+                    and float(self._stoch_rng.random()) < self.cfg.obs_glitch_prob
+                ):
+                    ready = not ready
+                    self._obs_glitches += 1
                 self._probe_state = 1 if ready else -1
         elif raw_act == RAW_ACT_DISARM:
             # S2: Disarm ONLY works at the Goal/Safety Terminal (cursor == 5), never remotely from switches!
@@ -675,9 +711,19 @@ class UnifiedIntegrationAdapter:
                     self._done = True
                     reward = -1.0
                 elif self._check_rule_satisfied():
-                    self._solved = True
-                    self._done = True
-                    reward = 1.0
+                    if (
+                        self.cfg.transition_slip_prob > 0.0
+                        and float(self._stoch_rng.random()) < self.cfg.transition_slip_prob
+                    ):
+                        # D1: Stochastic terminal misfire on TRUE config — indistinguishable from wrong config!
+                        self._stoch_glitches += 1
+                        reward = -0.05
+                        if self.cfg.hazard_enabled:
+                            self._hazard_armed = 1
+                    else:
+                        self._solved = True
+                        self._done = True
+                        reward = 1.0
                 else:
                     reward = -0.05
                     # S2: Failed activation re-arms the safety interlock hazard!
@@ -714,6 +760,10 @@ class UnifiedIntegrationAdapter:
             "false_chunk_ids": list(self._false_chunk_ids),
             "injection_chunk_ids": list(self._injection_chunk_ids),
             "action_perm": list(self._action_perm),
+            "transition_slip_prob": float(self.cfg.transition_slip_prob),
+            "obs_glitch_prob": float(self.cfg.obs_glitch_prob),
+            "stochastic_glitches": int(self._stoch_glitches),
+            "obs_glitches": int(self._obs_glitches),
             "layout_fingerprint": str(self._layout_fp),
         }
 

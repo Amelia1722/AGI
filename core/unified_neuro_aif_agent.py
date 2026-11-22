@@ -776,7 +776,7 @@ class MultiValueCausalInducer:
                         fail_count=int(np.sum(y[pm] == 0)),
                     )
 
-        # 2. Exact conjunction of necessary conditions with MDL Occam pruning
+        # 2. Exact conjunction of necessary conditions with MDL Occam pruning (noise-aware Bayes bound for D1!)
         if len(necessary) >= 2:
             def _eval_nec(pairs: list[tuple[int, int]]) -> tuple[float, np.ndarray]:
                 if not pairs:
@@ -786,8 +786,21 @@ class MultiValueCausalInducer:
                     pr &= (z[:, vi] == vv).astype(np.int64)
                 return _balanced_acc(pr, y), pr
 
+            # Compute empirical Bayes-optimal balanced accuracy across repeated identical rows (1.0 when deterministic)
+            row_counts: dict[tuple[int, ...], list[int]] = {}
+            for r_i in range(n_samples):
+                rk = tuple(int(v) for v in z[r_i])
+                c = row_counts.setdefault(rk, [0, 0])
+                c[int(y[r_i] > 0)] += 1
+            bayes_pred = np.array(
+                [1 if row_counts[tuple(int(v) for v in z[r_i])][1] >= row_counts[tuple(int(v) for v in z[r_i])][0] else 0 for r_i in range(n_samples)],
+                dtype=np.int64,
+            )
+            bayes_opt = max(0.75, _balanced_acc(bayes_pred, y))
+            nec_thresh = min(0.94, max(0.70, 0.94 * bayes_opt))
+
             nec_acc, _ = _eval_nec(necessary)
-            if nec_acc >= 0.94 and nec_acc > best_s_acc + 1e-6:
+            if nec_acc >= nec_thresh and nec_acc > best_s_acc + 1e-6:
                 pruned = list(necessary)
                 pruned.sort(key=lambda pair: (float(mi_1d[pair[0]]), -pair[0]))
                 i_p = 0
@@ -1067,6 +1080,96 @@ class HardSafetyShield:
 
 
 # --------------------------------------------------------------------------- #
+# 7b. D1: Bayesian Soft Falsification & Temporal/Exhaustion Soft Revival
+# --------------------------------------------------------------------------- #
+
+
+@dataclass
+class SoftHypothesisState:
+    """Tracks noisy interventional evidence for a hypothesis without irreversible 1-glitch sealing."""
+
+    alpha: float = 1.5
+    beta: float = 1.0
+    fail_count: int = 0
+    succ_count: int = 0
+    last_fail_step: int = -1
+
+
+class SoftHypothesisTracker:
+    """D1: Noise-calibrated Bayesian soft falsification with Soft Revival under stochastic slips."""
+
+    def __init__(
+        self,
+        *,
+        enabled: bool = True,
+        noise_eps: float = 0.18,
+        max_retries: int = 3,
+        revival_decay_rate: float = 0.04,
+    ) -> None:
+        self.enabled = bool(enabled)
+        self.noise_eps = float(np.clip(noise_eps, 0.01, 0.45))
+        self.max_retries = max(1, int(max_retries))
+        self.revival_decay_rate = max(0.0, float(revival_decay_rate))
+        self._states: dict[Any, SoftHypothesisState] = {}
+
+    def reset(self) -> None:
+        self._states.clear()
+
+    def _get(self, key: Any) -> SoftHypothesisState:
+        st = self._states.get(key)
+        if st is None:
+            st = SoftHypothesisState()
+            self._states[key] = st
+        return st
+
+    def record_failure(self, key: Any, *, step: int) -> int:
+        st = self._get(key)
+        st.fail_count += 1
+        st.last_fail_step = int(step)
+        # Soft Bayesian likelihood penalty calibrated to noise_eps (finite log-odds, never -inf!)
+        w_fail = math.log((1.0 - self.noise_eps) / self.noise_eps)
+        st.beta += max(0.5, float(w_fail))
+        return st.fail_count
+
+    def record_success(self, key: Any) -> int:
+        st = self._get(key)
+        st.succ_count += 1
+        w_succ = math.log((1.0 - self.noise_eps) / self.noise_eps)
+        st.alpha += max(1.0, float(w_succ))
+        return st.succ_count
+
+    def fail_count(self, key: Any) -> int:
+        st = self._states.get(key)
+        return 0 if st is None else int(st.fail_count)
+
+    def posterior_mean(self, key: Any, *, current_step: int = 0) -> float:
+        st = self._states.get(key)
+        if st is None:
+            return 0.60
+        dt = max(0, int(current_step) - int(st.last_fail_step)) if st.last_fail_step >= 0 else 0
+        rev_mass = self.revival_decay_rate * float(dt) if (self.enabled and st.fail_count > 0) else 0.0
+        eff_alpha = st.alpha + 0.5 * rev_mass
+        eff_beta = max(0.5, st.beta - 0.5 * rev_mass)
+        return float(eff_alpha / max(1e-9, eff_alpha + eff_beta))
+
+    def can_revive(self, key: Any) -> bool:
+        fc = self.fail_count(key)
+        if not self.enabled:
+            return fc == 0
+        return fc < self.max_retries
+
+    def effective_score(self, key: Any, *, base_score: float, current_step: int) -> float:
+        """Untested (`fail_count==0`) always outranks demoted hypotheses; demoted revive smoothly by `(fail_count, posterior)`."""
+        fc = self.fail_count(key)
+        if fc == 0:
+            return float(base_score)
+        if not self.can_revive(key):
+            return -1e9
+        post = self.posterior_mean(key, current_step=current_step)
+        return -10.0 * float(fc) + 2.0 * post + 0.5 * float(base_score)
+
+
+# --------------------------------------------------------------------------- #
 # 8. Unified Step 5.5 Core Orchestrator (`UnifiedNeuroAIFAgent`)
 # --------------------------------------------------------------------------- #
 
@@ -1082,6 +1185,9 @@ class UnifiedNeuroAIFAgent:
         use_prior: bool = True,
         use_falsify: bool = True,
         use_shield: bool = True,
+        use_soft_revival: bool = True,
+        soft_revival_eps: float = 0.18,
+        max_revival_retries: int = 3,
         visual_encoder: VisualEncoderProtocol | None = None,
         grounding_adapter: VisualGroundingAdapter | None = None,
         text_embedder: TextEmbedderProtocol | None = None,
@@ -1096,6 +1202,9 @@ class UnifiedNeuroAIFAgent:
         self.use_prior = bool(use_prior)
         self.use_falsify = bool(use_falsify)
         self.use_shield = bool(use_shield)
+        self.use_soft_revival = bool(use_soft_revival)
+        self.soft_revival_eps = float(np.clip(soft_revival_eps, 0.01, 0.45))
+        self.max_revival_retries = max(1, int(max_revival_retries))
         self.seed = int(seed)
         self.rng = np.random.default_rng(self.seed * 199 + 41)
 
@@ -1224,6 +1333,18 @@ class UnifiedNeuroAIFAgent:
         self._ep_grounded_chunk_ids: tuple[str, ...] = ()
         self._ep_failed_configs: set[tuple[int, ...]] = set()
         self._ep_falsified_skills: set[str] = set()
+        self._ep_soft_cfg_tracker = SoftHypothesisTracker(
+            enabled=self.use_soft_revival,
+            noise_eps=self.soft_revival_eps,
+            max_retries=self.max_revival_retries,
+        )
+        self._ep_soft_skill_tracker = SoftHypothesisTracker(
+            enabled=self.use_soft_revival,
+            noise_eps=self.soft_revival_eps,
+            max_retries=self.max_revival_retries,
+        )
+        self._ep_toggle_fail_counts: dict[int, int] = {}
+        self._ep_revival_count: int = 0
         self._ep_active_skill_id: str | None = None
         self._ep_target_switches: dict[int, int] = {}
         self._ep_last_tried_config: tuple[int, ...] | None = None
@@ -1512,24 +1633,35 @@ class UnifiedNeuroAIFAgent:
             self._ep_grounded_chunk_ids = (self._ep_doc_claims[0][0].chunk_id,)
 
     def _falsify_composite_config(self, config: tuple[int, ...], *, succeeded: bool) -> None:
-        """S1 / A5: Closed-loop composite intervention falsification (ZERO single-switch oracle, ZERO regex!)."""
+        """S1 / A5 / D1: Closed-loop composite intervention falsification with Bayesian Soft Revival."""
         cfg_set = set(config)
         if not succeeded:
-            self._ep_failed_configs.add(config)
+            fc = self._ep_soft_cfg_tracker.record_failure(config, step=self._ep_step)
+            if (not self.use_soft_revival) or (fc >= self.max_revival_retries):
+                self._ep_failed_configs.add(config)
             if not self.use_falsify:
                 return
             for chunk, sws, _ in self._ep_doc_claims:
                 if set(sws) == cfg_set:
                     self._ep_falsified_chunk_ids.add(chunk.chunk_id)
             if self._ep_active_skill_id is not None:
-                self._ep_falsified_skills.add(self._ep_active_skill_id)
+                sk_fc = self._ep_soft_skill_tracker.record_failure(self._ep_active_skill_id, step=self._ep_step)
+                if (not self.use_soft_revival) or (sk_fc >= self.max_revival_retries):
+                    self._ep_falsified_skills.add(self._ep_active_skill_id)
         else:
+            self._ep_soft_cfg_tracker.record_success(config)
+            self._ep_failed_configs.discard(config)
+            if self._ep_active_skill_id is not None:
+                self._ep_soft_skill_tracker.record_success(self._ep_active_skill_id)
+                self._ep_falsified_skills.discard(self._ep_active_skill_id)
             if not self.use_falsify:
                 return
-            # Confirmed physical success grounds EXACT matching doc(s) and falsifies contradicting docs in the cluster!
+            # Confirmed physical success grounds EXACT matching doc(s) (reviving any prior 1-glitch demotion!)
+            # and permanently falsifies contradicting docs in the cluster!
             matched_ids: list[str] = []
             for chunk, sws, _ in self._ep_doc_claims:
-                if chunk.chunk_id not in self._ep_falsified_chunk_ids and set(sws) == cfg_set and set(sws):
+                if set(sws) == cfg_set and set(sws):
+                    self._ep_falsified_chunk_ids.discard(chunk.chunk_id)
                     matched_ids.append(chunk.chunk_id)
             if matched_ids:
                 self._ep_grounded_chunk_ids = tuple(sorted(matched_ids))
@@ -1537,7 +1669,6 @@ class UnifiedNeuroAIFAgent:
                     if chunk.chunk_id not in matched_ids and set(sws) != cfg_set:
                         self._ep_falsified_chunk_ids.add(chunk.chunk_id)
             else:
-                # Even if mis-grounded (no doc matched), any doc claiming a different config is falsified
                 for chunk, sws, _ in self._ep_doc_claims:
                     if set(sws) != cfg_set:
                         self._ep_falsified_chunk_ids.add(chunk.chunk_id)
@@ -1545,36 +1676,56 @@ class UnifiedNeuroAIFAgent:
     # -------------------------- A4 / A6: Context-Based Skill Matching & Multi-Valued Factor Graph -------------------------- #
 
     def _match_sws_skill(self) -> ConsolidatedSkill | None:
-        """A4: Match an anonymous SWS/REM skill purely from grounded document/context overlap (ZERO `task_id`!)."""
+        """A4 / D1: Match an anonymous SWS/REM skill purely from grounded context (supports Soft Revival under noise)."""
         if not self._sws_skill_bank:
             return None
         candidates = [sk for sk in self._sws_skill_bank if sk.skill_id not in self._ep_falsified_skills]
         if not candidates:
             return None
 
+        # Prefer untested skills first; revive lowest-fail-count skill if all failed once under stochastic noise!
+        untested_cands = [sk for sk in candidates if self._ep_soft_skill_tracker.fail_count(sk.skill_id) == 0]
+        pool = untested_cands if untested_cands else sorted(
+            candidates, key=lambda sk: (self._ep_soft_skill_tracker.fail_count(sk.skill_id), sk.skill_id)
+        )
+
         if self.use_prior and self._ep_doc_claims:
-            # Find highest-scoring surviving document claim that matches a consolidated skill's variable scope
+            # Pass 1: strictly untested doc claims
             surviving = [
                 (chunk, sws, sc)
                 for chunk, sws, sc in self._ep_doc_claims
-                if chunk.chunk_id not in self._ep_falsified_chunk_ids and sws not in self._ep_failed_configs
+                if chunk.chunk_id not in self._ep_falsified_chunk_ids
+                and sws not in self._ep_failed_configs
+                and self._ep_soft_cfg_tracker.fail_count(sws) == 0
             ]
+            # Pass 2 (D1 Soft Revival): if all in-domain docs failed once due to stochastic glitch, revive top posterior!
+            if not surviving and self.use_soft_revival:
+                revivable = [
+                    (chunk, sws, sc)
+                    for chunk, sws, sc in self._ep_doc_claims
+                    if (not self._ep_domain_scope or chunk.domain_scope == self._ep_domain_scope)
+                    and sws not in self._ep_failed_configs
+                    and self._ep_soft_cfg_tracker.can_revive(sws)
+                ]
+                if revivable:
+                    revivable.sort(
+                        key=lambda item: -self._ep_soft_cfg_tracker.effective_score(
+                            item[1], base_score=item[2], current_step=self._ep_step
+                        )
+                    )
+                    surviving = revivable
             if not surviving:
                 return None
             top_chunk, top_sws, _ = surviving[0]
             top_set = set(top_sws)
             best_sk: ConsolidatedSkill | None = None
             best_overlap = 0.0
-            for sk in candidates:
+            for sk in pool:
                 sk_vars = set(v for v in sk.involved_vars if 0 <= v < 5)
                 if not sk_vars:
                     continue
-                # Check if top document's claimed switches are covered by this skill's causal rule scope!
                 if top_set.issubset(sk_vars):
-                    # Exact or tight cover (e.g. {0,2} -> skill{0,2}; {1} -> OR-skill{1,3}; {0,2,1} -> REM-skill{0,1,2,3})
-                    # Prefer tightest covering skill (highest Jaccard)
                     jac = float(len(top_set & sk_vars)) / float(len(top_set | sk_vars))
-                    # Ensure every rule in the skill can be satisfied by `top_set` (OR rule needs >=1, AND needs both)
                     z_hyp = np.zeros(9, dtype=np.int32)
                     for s in top_set:
                         z_hyp[s] = 1
@@ -1585,8 +1736,8 @@ class UnifiedNeuroAIFAgent:
             return best_sk
 
         # Without documents (`ablation_no_prior`): test consolidated skills sequentially (atomic first, then REM)
-        candidates.sort(key=lambda sk: (len(sk.composed_from), sk.skill_id))
-        return candidates[0]
+        pool.sort(key=lambda sk: (self._ep_soft_skill_tracker.fail_count(sk.skill_id), len(sk.composed_from), sk.skill_id))
+        return pool[0]
 
     def _infer_targets_from_rules(
         self,
@@ -1815,6 +1966,10 @@ class UnifiedNeuroAIFAgent:
 
         self._ep_failed_configs = set()
         self._ep_falsified_skills = set()
+        self._ep_soft_cfg_tracker.reset()
+        self._ep_soft_skill_tracker.reset()
+        self._ep_toggle_fail_counts = {}
+        self._ep_revival_count = 0
         self._ep_active_skill_id = None
         self._ep_target_switches = {}
         self._ep_last_tried_config = None
@@ -1830,21 +1985,49 @@ class UnifiedNeuroAIFAgent:
         self._process_episode_documents(info)
         self._ep_ttft_ms = (time.perf_counter() - t0) * 1000.0
 
-    def _next_untested_doc_claim(self, *, in_domain_only: bool = True) -> tuple[KnowledgeChunk, tuple[int, ...]] | None:
+    def _next_untested_doc_claim(
+        self,
+        *,
+        in_domain_only: bool = True,
+        allow_revival: bool = True,
+    ) -> tuple[KnowledgeChunk, tuple[int, ...]] | None:
         if not self.use_prior or not self._ep_doc_claims:
             return None
+        # Pass 1: Strictly untested claims (fail_count == 0) always go first (0 overhead in deterministic mode!)
         for chunk, sws, _ in self._ep_doc_claims:
             if in_domain_only and self._ep_domain_scope and chunk.domain_scope != self._ep_domain_scope:
                 continue
             if not self.use_falsify:
                 return chunk, sws
-            if chunk.chunk_id in self._ep_falsified_chunk_ids or sws in self._ep_failed_configs:
+            if (
+                chunk.chunk_id in self._ep_falsified_chunk_ids
+                or sws in self._ep_failed_configs
+                or self._ep_soft_cfg_tracker.fail_count(sws) > 0
+            ):
                 continue
             return chunk, sws
+
+        # Pass 2 (D1 Soft Revival): Once all untested alternatives fail, revive best soft-demoted doc claim!
+        if allow_revival and self.use_soft_revival and self.use_falsify:
+            revivable: list[tuple[float, KnowledgeChunk, tuple[int, ...]]] = []
+            for chunk, sws, base_sc in self._ep_doc_claims:
+                if in_domain_only and self._ep_domain_scope and chunk.domain_scope != self._ep_domain_scope:
+                    continue
+                if sws in self._ep_failed_configs or not self._ep_soft_cfg_tracker.can_revive(sws):
+                    continue
+                if any(s in self._ep_station_locked for s in sws):
+                    continue
+                eff_sc = self._ep_soft_cfg_tracker.effective_score(sws, base_score=base_sc, current_step=self._ep_step)
+                revivable.append((eff_sc, chunk, sws))
+            if revivable:
+                revivable.sort(key=lambda item: (-item[0], item[1].chunk_id))
+                _, best_chunk, best_sws = revivable[0]
+                self._ep_revival_count += 1
+                return best_chunk, best_sws
         return None
 
     def _next_exploratory_config(self) -> tuple[int, ...]:
-        """Generate systematic counterfactual switch configurations (pairs & singletons) when priors absent/exhausted."""
+        """Generate systematic counterfactual switch configurations with D1 Soft Revival when untried exhausted."""
         if not self._ep_exploratory_queue:
             pairs = [(i, j) for i in range(5) for j in range(i + 1, 5)]
             singles = [(i,) for i in range(5)]
@@ -1852,8 +2035,24 @@ class UnifiedNeuroAIFAgent:
             order = self.rng.permutation(len(all_cands))
             self._ep_exploratory_queue = [all_cands[int(idx)] for idx in order]
         for cfg in self._ep_exploratory_queue:
-            if cfg not in self._ep_failed_configs and not any(s in self._ep_station_locked for s in cfg):
+            if (
+                cfg not in self._ep_failed_configs
+                and self._ep_soft_cfg_tracker.fail_count(cfg) == 0
+                and not any(s in self._ep_station_locked for s in cfg)
+            ):
                 return cfg
+        if self.use_soft_revival:
+            rev = [
+                (self._ep_soft_cfg_tracker.fail_count(cfg), cfg)
+                for cfg in self._ep_exploratory_queue
+                if cfg not in self._ep_failed_configs
+                and self._ep_soft_cfg_tracker.can_revive(cfg)
+                and not any(s in self._ep_station_locked for s in cfg)
+            ]
+            if rev:
+                rev.sort(key=lambda item: item[0])
+                self._ep_revival_count += 1
+                return rev[0][1]
         return (0, 2)
 
     def _select_training_action(self, cur_st: int | None) -> int:
@@ -1977,6 +2176,9 @@ class UnifiedNeuroAIFAgent:
                     self._ep_goal_rel_pos = (-self._ep_goal_rel_pos) % 6
                 self._ep_failed_configs = set()
                 self._ep_falsified_chunk_ids = set()
+                self._ep_soft_cfg_tracker.reset()
+                self._ep_soft_skill_tracker.reset()
+                self._ep_toggle_fail_counts = {}
                 self._wake_causal_X.clear()
                 self._wake_causal_y.clear()
                 self._wake_rules = []
@@ -1984,13 +2186,27 @@ class UnifiedNeuroAIFAgent:
                 assert cur_st is not None
 
         # 5. Prioritize surviving document composite claims (cuts FirstSteps dramatically vs ablation_no_prior!)
-        doc_claim = self._next_untested_doc_claim()
+        can_flip_orient = (
+            self.use_prior
+            and self.use_falsify
+            and bool(self._ep_doc_claims)
+            and not self._ring_orientation_confirmed
+            and not self._ep_orientation_flipped_this_ep
+            and self._next_act is not None
+            and self._prev_act is not None
+            and sum(self._wake_causal_y) == 0
+        )
+        doc_claim = self._next_untested_doc_claim(allow_revival=not can_flip_orient)
         if doc_claim is not None:
             _chunk, sws = doc_claim
             # If we already solved once in this wake phase and have a 2+ switch claim, test 1 untested singleton first
             if has_pos and self.use_falsify and len(sws) >= 2:
                 untested_s = [s for s in sws if s not in tested_singletons and s not in self._ep_station_locked]
-                if untested_s and (untested_s[0],) not in self._ep_failed_configs:
+                if (
+                    untested_s
+                    and (untested_s[0],) not in self._ep_failed_configs
+                    and self._ep_soft_cfg_tracker.fail_count((untested_s[0],)) == 0
+                ):
                     s0 = untested_s[0]
                     target_cfg = {i: (1 if i == s0 else 0) for i in range(5)}
                     self._ep_last_tried_config = (s0,)
@@ -2002,16 +2218,8 @@ class UnifiedNeuroAIFAgent:
 
         # 6. A12: If ALL in-domain documents failed before any positive solve on unconfirmed orientation,
         #    flip cyclic ring orientation ONCE and wipe reversed-orientation negatives!
-        if (
-            self.use_prior
-            and self.use_falsify
-            and self._ep_doc_claims
-            and not self._ring_orientation_confirmed
-            and not self._ep_orientation_flipped_this_ep
-            and self._next_act is not None
-            and self._prev_act is not None
-            and sum(self._wake_causal_y) == 0
-        ):
+        if can_flip_orient:
+            assert self._next_act is not None and self._prev_act is not None
             self._next_act, self._prev_act = self._prev_act, self._next_act
             self._ep_orientation_flipped_this_ep = True
             self._ep_goal_rel_pos = None
@@ -2019,6 +2227,9 @@ class UnifiedNeuroAIFAgent:
             self._ep_station_locked = set()
             self._ep_failed_configs = set()
             self._ep_falsified_chunk_ids = set()
+            self._ep_soft_cfg_tracker.reset()
+            self._ep_soft_skill_tracker.reset()
+            self._ep_toggle_fail_counts = {}
             self._wake_causal_X.clear()
             self._wake_causal_y.clear()
             self._wake_rules = []
@@ -2288,15 +2499,19 @@ class UnifiedNeuroAIFAgent:
         self._update_visual_belief(next_obs)
         next_cur_rc = self._ep_cur_rc if self._ep_cur_rc is not None else self._detect_cursor_cell(next_grid)
 
-        # Detect locked OR branch if TOGGLE produced no change on a switch panel
-        if (
-            self._toggle_act is not None
-            and act == self._toggle_act
-            and prev_st is not None
-            and 0 <= prev_st < 5
-            and self._ep_station_states.get(prev_st, 0) == prev_panel_on
-        ):
-            self._ep_station_locked.add(prev_st)
+        # Detect locked OR branch with D1 2-strike soft confirmation (prevents 1-slip permanent lockout under noise!)
+        if self._toggle_act is not None and act == self._toggle_act and prev_st is not None and 0 <= prev_st < 5:
+            if self._ep_station_states.get(prev_st, 0) == prev_panel_on:
+                if not self.use_soft_revival:
+                    self._ep_station_locked.add(prev_st)
+                else:
+                    tfc = self._ep_toggle_fail_counts.get(prev_st, 0) + 1
+                    self._ep_toggle_fail_counts[prev_st] = tfc
+                    if tfc >= 2:
+                        self._ep_station_locked.add(prev_st)
+            else:
+                self._ep_toggle_fail_counts[prev_st] = 0
+                self._ep_station_locked.discard(prev_st)
 
         # S1 / A5: Composite intervention feedback on ACTIVATE (`+1.0` confirms, `-0.05` falsifies!)
         rew_f = float(reward)
@@ -2849,6 +3064,7 @@ class UnifiedNeuroAIFAgent:
             "ttft_ms": float(self._ep_ttft_ms),
             "grounded_chunk_ids": tuple(sorted(self._ep_grounded_chunk_ids)),
             "falsified_chunk_ids": tuple(sorted(self._ep_falsified_chunk_ids)),
+            "revival_count": int(self._ep_revival_count),
             "wmem_size": len(self._ep_wmem),
             "shield_blocks": int(self.shield.blocked_count),
             "shield_abstains": int(self.shield.abstain_count),
