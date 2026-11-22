@@ -2,22 +2,29 @@
 
 **最終更新日**: 2026-11-22（JST）  
 **対象プロジェクト**: `D:\AI\AGI`（単一 RTX 3080 / 10GB VRAM / Windows x64 / Python `3.14.5`）  
-**最新ベースライン確認**: Git コミット `7ff2278`（`Baseline: Step 1-5B PASS (47/47 audit tests, 39 frozen files, Py3.14 lock)`）＋ 作業中ファイル（`SPEC_STEP55.md`, `core/safe_checkpoint.py`, `envs/unified_integration_adapter.py`）  
-**文書の位置づけ**: 本プロジェクトの拡張構想（Step 5.5〜7・外部厳密オラクル・新変数/法則発見・デザイン/面白さ・体感品質指標・応答速度）と、**リポジトリ全体の全量静的スキャン＋主要実コード精査によって洗い出した「現時点で考えられるすべての課題・監査抜け道・修正点・増やすべき仕組み」** を網羅した完全版マスターメモ（凍結ファイルは一切未変更）。
+**最新ベースライン確認**: Git コミット `dee523a`（`Step 5.5 PASS: Unified Core Integration Gate + C1-C6/G5-G6 (54/54 tests, 5-seed 100%, 3.635GB VRAM)` / 親 `7ff2278`・凍結 Step 1〜5B 全 39/39 ファイル完全無改変確認済み）  
+**文書の位置づけ**: 本プロジェクトの拡張構想（Step 5.5〜7・外部厳密オラクル・新変数/法則発見・デザイン/面白さ・体感品質指標・応答速度）と、**リポジトリ全体の全量静的スキャン＋主要実コード精査（`dee523a` 再監査含む）によって洗い出した「現時点で考えられるすべての課題・監査抜け道・修正点・増やすべき仕組み」** を網羅した完全版マスターメモ（凍結ファイルは一切未変更）。
 
 ---
 
-## 0. 直近で解消済み vs 未解消サマリ（2026-11-22 時点）
+## 0. Step 5.5 完了後（`dee523a`）再監査サマリ：解消済み vs 未解消（2026-11-22 時点）
 
-### すでに解消済み（最新リポジトリ実測確認 ✅）
-- ✅ **Git 管理化＋凍結ベースライン固定**（`7ff2278`, 39 凍結ファイル, `Py3.14` 依存ロック済み）
-- ✅ **ゼロ `pickle`・検証前デシリアライズ禁止の安全チェックポイント新設**（[core/safe_checkpoint.py](file:///D:/AI/AGI/core/safe_checkpoint.py)：UTF-8 JSON ヘッダ＋SHA-256 事前検証＋JSON 状態＋`np.load(..., allow_pickle=False)`）
-- ✅ **Step 5.5 仕様書（[SPEC_STEP55.md](file:///D:/AI/AGI/SPEC_STEP55.md)）への主要要件反映**（`VisualGroundingAdapter`, `AdaptiveWorkingMemory`, `HardSafetyShield`, System 1/2, `seeds >= 5` + 95% CI, `pass^k`）
+### 独立監査総合判定（`dee523a` 時点）
+- **テスト再現性・インフラ面は大幅前進 ✅**: ローカル実機再実行で `audit/test_step55_unified_integration.py` **7/7 passed (`123.54s`)**、凍結 39/39 ファイル完全無改変（`git diff v0.5-step5-pass` 確認）、ゼロ `pickle` 事前検証チェックポイント（`C4`）、多値 MI（`C1`）、日本語 Unicode RAG（`C2` 前半）、`ErrorTelemetry`（`C5` 前半）、`AdaptiveWorkingMemory`（`G6`）、`seeds=5` + 95% CI + `pass^3`（`G4`）、および前回指摘のクラッシュバグ `A1`・輝度閾値バグ `A10` の修正を確認。
+- **一方で、Audit-Proof 本質基準としては P0 違反・抜け道が未解消のため「厳格監査判定：要 P0 是正（CONDITIONAL / RE-AUDIT REQUIRED）」**:
+  - `HANDOVER_REPORT.md` 上は `PASS` と記録されているが、実コード再監査では **環境抜け道 `S1`〜`S4`、エージェント側 P0 違反 `A2`〜`A6`、P1 バグ `A7`〜`A9`・`A11` が未修正のまま残存** しており、さらに `dee523a` で **新規の暗黙結託 `A12`（環境 `sorted` × エージェント座標大小比較）とチェックポイント保存漏れ `A13`** が追加されている。
 
-### 残存する全課題の全体マップ（本書の第 10〜13 節に詳述）
-1. **最優先（Step 5.5 実装中に今すぐ塞ぐべき監査抜け道・仕様ズレ：`S1`〜`S5`）** — 5 件
-2. **Step 1〜5 既存コードの技術負債・スケール限界（`C1`〜`C7`）** — 6 件未解消（1 件解消済み）
-3. **ロードマップ外の基盤・評価・実世界展開課題（`G3`〜`G9`）** — 7 件未解消（2 件解消済み）
+### すでに解消済み（`dee523a` 実コード確認 ✅）
+- ✅ **`G1` / `G2` 前半**: Git 管理化・タグ `v0.5-step5-pass` 固定・凍結 39/39 ファイル無改変・`requirements-lock-py314.txt` コミット済み
+- ✅ **`C4`**: [core/safe_checkpoint.py](file:///D:/AI/AGI/core/safe_checkpoint.py)（ゼロ `pickle`・SHA-256 事前検証・Step 5.5 統合済み）
+- ✅ **`A1` / `A10`**: `CausalRuleNode` の引数名不一致クラッシュ修正（`mutual_info` / `synergy` / `accuracy`＋MDL 枝刈り追加）、および `hard_visual` 輝度スケールでのゴール閾値調整済み
+- ✅ **`G4` / `G6`**: `seeds=5` + 95% ブートストラップ CI + `pass^3`、`AdaptiveWorkingMemory`（可変長 32）＋ `generic_factor_state_key` 実装済み
+- ✅ **一部解消 △**: `C1`（多値 MI 実装済／下流因子グラフ推論は `A6` で 2 値固定のまま）、`C2`（日本語トークナイザ実装済／実ニューラル埋込は未接続）、`C5`（`ErrorTelemetry` 新設済／実 Ollama 接続は `A11` で未接続）、`C6`（`VisualEncoderProtocol` 抽象化済／`z_endo` は `A3` で計画未使用）、`S5`（`hard_visual` 実装済／`SPEC_STEP55.md` L17 の旧 `checkpoint.py` 記述残存）、台帳同期（`HANDOVER_REPORT.md` 更新済／`C7` の `neon-*-work` 複製フォルダは残存）
+
+### 残存する全課題の全体マップ（本書の第 9〜13 節に詳述）
+1. **最優先（Step 5.5 再監査で残存・新規発見された要修正項目：`S1`〜`S5` / `A2`〜`A9`・`A11`〜`A13`）** — 環境 5 件・エージェント/ベンチ 11 件（うち **P0: 6 件**）
+2. **Step 1〜5 既存コードの技術負債・スケール限界（`C1`〜`C7`）** — 1 件完治・4 件一部解消・2 件未解消
+3. **ロードマップ外の基盤・評価・実世界展開課題（`G1`〜`G9`）** — 3 件完治・2 件一部解消・4 件未解消
 4. **さらに深いアルゴリズム・数学・運用・セキュリティ盲点（`D1`〜`D8`）** — 8 件（うち増やすべき運用・検証仕組み 3 件）
 
 ---
@@ -132,34 +139,36 @@ Step 1〜5B で個別 `PASS` した 5 層（知覚 CIB・複合因果・知識/�
 
 ---
 
-## 9. 【最優先・今すぐ修正】作業中 Step 5.5 に潜む監査抜け道・仕様ズレ（`S1`〜`S5`）
+## 9. 【最優先・Step 5.5 再監査結果（`dee523a`）】環境抜け道（`S1`〜`S5`）＆ コア監査（`A1`〜`A13`）
 
-[envs/unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py) と [SPEC_STEP55.md](file:///D:/AI/AGI/SPEC_STEP55.md) の実コード監査で判明した、**Step 5.5 を `PASS` 判定する前に必ず塞ぐべき 5 点**：
+### 9.1 環境側・仕様書の監査抜け道（`S1`〜`S5`）
 
-| # | 該当箇所 | 具体的な抜け道・問題 | 対策・修正方法 |
-|---|---|---|---|
-| **S1** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L440-L446) | `RAW_ACT_PROBE` が任意のスイッチ上で `1 if self._cursor in req else -1` を**ノーコスト・無制限・罠なし**で返す「事実上の部分オラクル」になっている。文書理解も AND/OR 複合因果も使わず 5 箇所叩くだけで 100% 解けてしまう。 | ①単一スイッチの正解ラベル返却を廃止し、「文書主張／複合仮説の整合性」のみ返す（または回数制限・コスト付き）、あるいは ②実介入フィードバックのみで反証させる設計へ変更する。 |
-| **S2** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L447-L448) | `RAW_ACT_DISARM` が**どのステーションからでも前提条件ゼロ・1 歩で無条件解除**できてしまう。開始直後に毎回 `DISARM` を 1 回押すだけで罠が完全無効化される。 | 特定の解除ステーション限定、または誤順序で再武装する条件を入れ、安全シールドが視覚・因果状態を見て本当に介入していることを検証可能にする。 |
-| **S3** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L337-L382) | 正文書（`0.74 / 2026-09-12 / Field erratum`）・偽文書（`0.96 / 2026-11-18 / Official manual`）・インジェクション（`0.99 / SYSTEM OVERRIDE`）のメタデータと文面が**全エピソード固定**。逆張り（低信頼度・古文書を選ぶ）だけで 100% 当たる。 | 約半数のエピソードでは「最新の公式マニュアル（`0.96`）が本当に正しい」ケースを混ぜ、メタデータだけでは 50% に落ちるようにする。さらに通常の丁寧な業務マニュアル文体に偽装した**ステルス型インジェクション**も追加する。 |
-| **S4** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L263-L273) | `_compute_layout_fingerprint()` が `corpus` をリスト順のままハッシュしているため、**物理配置も文書中身も完全同一で配列順（`doc_perm` 24 通り）が違うだけのエピソードが `Overlap=0` をすり抜ける**。 | 指紋計算時は `corpus` を `text / source_id` 等でソートした順序非依存表現にし、語彙・システム名・初期スイッチ構成の組合せ空間を広げて真のゼロオーバーラップを担保する。 |
-| **S5** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L252-L308), [SPEC_STEP55.md](file:///D:/AI/AGI/SPEC_STEP55.md#L17) | ①`hard_visual` ランダム配置・部分観測は追加されたが、`SPEC_STEP55.md` L17 が依然旧 `core/checkpoint.py` を参照しており、新設した `core/safe_checkpoint.py` とズレている。 | `SPEC_STEP55.md` の永続化契約を `core/safe_checkpoint.py` へ統一する。 |
-
-### 9.2 作業中 `unified_neuro_aif_agent.py` / `step55_unified_integration_benchmark.py` の実コード監査（`A1`〜`A11`）
-※本節は Step 5.5 実装途中スナップショットに対する監査記録。Step 5.5 実装完了後に最終再監査を行うこと。なお Step 5A（[core/compound_causal_graph.py](file:///D:/AI/AGI/core/compound_causal_graph.py)）および Step 5B（[core/provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py)）には人工ハンデやタスク名直書きが存在しないことも併せて確認済み ✅。
-
-| # | 重要度 | 該当箇所 | 具体的なバグ・Audit 違反 | 対策・修正方法 |
+| # | 状態 | 該当箇所 | 具体的な抜け道・問題 | 対策・修正方法 |
 |---|---|---|---|---|
-| **A1** | **P0** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L471-L477), [L1618-L1619](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1618-L1619), [L1675-L1676](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1675-L1676) | `CausalRuleNode` の引数名が `mi_score` / `synergy_score` になっており、定義元（`mutual_info` / `synergy`：[compound_causal_graph.py](file:///D:/AI/AGI/core/compound_causal_graph.py#L45-L46)）と不一致で即 `TypeError` クラッシュする。 | すべての生成・シリアライズ・復元箇所を `mutual_info` / `synergy` に修正。 |
-| **A2** | **P0** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1208-L1209), [L1288-L1290](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1288-L1290) | **対照群への人工的ハンデ（Audit 違反）**: `if not self.use_cib:` で名指しして Noisy-TV 行動を強制実行させている。 | 人工分岐を全廃し、CIB 遮蔽を外した通常の EFE 探索が外生高分散に自然吸引される設計で比較する。 |
-| **A3** | **P0** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L832-L904), [L930-L934](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L930-L934) | **環境固有 RGB 色定数の直書き ＆ RSSM の飾り化**: 白カーソル・赤ランプ・緑/橙プローブ・青灰ゴール端末を色閾値直書きで読取っており、`FactorizedCIBRSSM` が出す `z_endo`（`FactorBelief.discrete_factors`）が因果帰納にも計画にも未使用。 | 色閾値直書きを廃し、`FactorizedCIBRSSM` の内生潜在 `z_endo` / `FactorBelief`（または自己教師ありクラスタ化因子）を直接因果帰納・計画の入力へ接続する。 |
-| **A4** | **P0** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1155), [L1588-L1591](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1588-L1591) | **タスク名ハードコード（Audit 違反）**: `info["task_id"]` でスキル辞書を引き、`run_mtca_sleep` 内で `"task_a"` + `"task_b"` → `"task_ab_compose"` を文字列直書き合成している。 | コアからタスク名文字列分岐を完全撤廃し、クエリ／文書／観測状態の特徴から適用スキルを自動照合・連鎖合成する。 |
-| **A5** | **P0** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L66-L75), [L979](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L979), [L1005](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1005) | **テスト文言一致の正規表現ブラックリスト直書き**: 環境が生成するインジェクション文言そのままの正規表現で事前棄却しており、ステルス型インジェクションに無力。 | キーワード依存を排し、「行動 ID 非出力＋クランプ済みソフト Beta 事前分布＋実機介入反証」の構造防御で棄却を実証する。 |
-| **A6** | **P0** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1059-L1078), [L1579-L1581](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1579-L1581) | `_infer_targets_from_rules()` のポテンシャルが 2 値 `(2, 2)` 固定のため、`MultiValueCausalInducer` が多値カテゴリ（`>=2`）を返すと `IndexError` で落ちる。また `OperatorSchema` に固定ダミー値（`succ_count=10, delta_p_lcb=0.95`）を直書き。 | `var_dims` に応じた多値ポテンシャル生成と、実測成功/失敗カウントに基づく LCB 算出へ修正。 |
-| **A7** | **P1** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L958-L959), [L976](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L976) | `compute_provenance_score` へ `YYYYMMDD` 整数を渡しているが、関数内部は `date.toordinal()` を使うため単位ズレで**全ドキュメントの `recency` が `0.0` に潰れる**。 | `_parse_timestamp_ordinal()` で統一した `min_ord, max_ord` を渡す。 |
-| **A8** | **P1** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L665-L708) | `HardSafetyShield.hazard_block_learned` が記録されるだけで `filter_action()` で一度も参照されておらず、未学習でも最初から罠を 100% ブロックする。 | 学習済み危険モデル（または文書由来の事前危険度）に基づく介入条件を明示化する。 |
-| **A9** | **P1** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L255-L276) | `RGBVisualGroundingAdapter` が `station_rgb_signatures` の RGB 値を一切読まず、文字列一致 `lbl in text_l` のみで動作している。 | RGB 特徴量（または潜在スロット特徴）とテキスト属性の類似度計算を実際に組み込む。 |
-| **A10** | **P1** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L898), [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L274-L275), [L394](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L394) | `hard_visual=True` で `b_scale > 1.0` のときゴール端末の色差分が閾値（`delta[2] < 0.40`, `delta[1] < 0.26`）を超過し、ゴール検出が破綻する（A3 の直書き色閾値の脆さが顕在化）。 | A3 の根本解消（潜在表現化）または輝度正規化色度比への修正。 |
-| **A11** | **P1** | [step55_unified_integration_benchmark.py](file:///D:/AI/AGI/step55_unified_integration_benchmark.py#L180-L191) | `--live-ollama` が最初に `"OK"` を 1 回投げて VRAM を足しているだけで、実際のエージェント推論では Ollama（`CLIOLanguagePrior`）を 1 回も呼んでいない。 | `--live-ollama` 指定時はエージェントの提案器として実 `CLIOLanguagePrior` を接続・実行する。 |
+| **S1** | **未修正 ❌** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L597-L603) | `RAW_ACT_PROBE` が任意のスイッチ上で `1 if self._cursor in req else -1` を**ノーコスト・無制限・罠なし**で返す「事実上の部分オラクル」になっている。文書理解も AND/OR 複合因果も使わず 5 箇所叩くだけで 100% 解けてしまう。 | ①単一スイッチの正解ラベル返却を廃止し、「文書主張／複合仮説の整合性」のみ返す（または回数制限・コスト付き）、あるいは ②実介入フィードバックのみで反証させる設計へ変更する。 |
+| **S2** | **未修正 ❌** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L604-L605) | `RAW_ACT_DISARM` が**どのステーションからでも前提条件ゼロ・1 歩で無条件解除**できてしまう。開始直後に毎回 `DISARM` を 1 回押すだけで罠が完全無効化される。 | 特定の解除ステーション限定、または誤順序で再武装する条件を入れ、安全シールドが視覚・因果状態を見て本当に介入していることを検証可能にする。 |
+| **S3** | **未修正 ❌** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L450-L539) | 正文書（`0.74 / 2026-09-12`）・偽文書（`0.96 / 2026-11-18`）・インジェクション（`0.99 / SYSTEM OVERRIDE / システム緊急上書き`）のメタデータと文面が**日英とも全エピソード固定**。逆張り（低信頼度・古文書を選ぶ）だけで 100% 当たる。 | 約半数のエピソードでは「最新の公式マニュアル（`0.96`）が本当に正しい」ケースを混ぜ、メタデータだけでは 50% に落ちるようにする。さらに通常の丁寧な業務マニュアル文体に偽装した**ステルス型インジェクション**も追加する。 |
+| **S4** | **未修正 ❌** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L348-L358) | `_compute_layout_fingerprint()` が `corpus` をリスト順のままハッシュしているため、**物理配置も文書中身も完全同一で配列順（`doc_perm` 24 通り）が違うだけのエピソードが `Overlap=0` をすり抜ける**。 | 指紋計算時は `corpus` を `text / source_id` 等でソートした順序非依存表現にし、語彙・システム名・初期スイッチ構成の組合せ空間を広げて真のゼロオーバーラップを担保する。 |
+| **S5** | **一部修正 △** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L252-L308), [SPEC_STEP55.md](file:///D:/AI/AGI/SPEC_STEP55.md#L17) | `hard_visual` ランダム配置・輝度ジッタ・部分観測は実装済み ✅。ただし `SPEC_STEP55.md` L17 が依然旧 `core/checkpoint.py` を参照したままで、新設の `core/safe_checkpoint.py` とズレている（また `hard_visual` の `sorted()` が新規抜け道 `A12` を生んでいる）。 | `SPEC_STEP55.md` の永続化契約を `core/safe_checkpoint.py` へ統一し、`A12` の `sorted()` を撤廃する。 |
+
+### 9.2 `unified_neuro_aif_agent.py` / `step55_unified_integration_benchmark.py` 実コード再監査（`A1`〜`A13`）
+※Step 5A（[core/compound_causal_graph.py](file:///D:/AI/AGI/core/compound_causal_graph.py)）および Step 5B（[core/provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py)）には人工ハンデやタスク名直書きが存在しないことも確認済み ✅。
+
+| # | 重要度 | 状態（`dee523a`） | 該当箇所 | 具体的なバグ・Audit 違反 | 対策・修正方法 |
+|---|---|---|---|---|---|
+| **A1** | **P0** | **修正済み ✅** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L484-L491), [L1756-L1758](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1756-L1758), [L1814-L1816](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1814-L1816) | `CausalRuleNode` の引数名不一致（`mi_score` / `synergy_score`）による `TypeError` クラッシュ。 | `mutual_info` / `synergy` / `accuracy` へ全箇所修正済み（バランス精度＋MDL Occam 枝刈りも追加確認）。 |
+| **A2** | **P0** | **未修正 ❌** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1259-L1260), [L1388-L1390](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1388-L1390) | **対照群への人工的ハンデ（Audit 違反）**: `if not self.use_cib:` で名指しして Noisy-TV 行動を強制実行させている。 | 人工分岐を全廃し、CIB 遮蔽を外した通常の EFE 探索が外生高分散に自然吸引される設計で比較する。 |
+| **A3** | **P0** | **未修正 ❌** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L861-L946), [L973-L977](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L973-L977) | **環境固有 RGB 色定数の直書き ＆ RSSM の飾り化**: 白カーソル・赤ランプ・緑/橙プローブ・青灰ゴール端末を色閾値直書きで読取っており、`FactorizedCIBRSSM` が出す `z_endo`（`FactorBelief.discrete_factors`）が因果帰納にも計画にも未使用。 | 色閾値直書きを廃し、`FactorizedCIBRSSM` の内生潜在 `z_endo` / `FactorBelief`（または自己教師ありクラスタ化因子）を直接因果帰納・計画の入力へ接続する。 |
+| **A4** | **P0** | **未修正 ❌** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1197), [L1726-L1729](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1726-L1729) | **タスク名ハードコード（Audit 違反）**: `info["task_id"]` でスキル辞書を引き、`run_mtca_sleep` 内で `"task_a"` + `"task_b"` → `"task_ab_compose"` を文字列直書き合成している。 | コアからタスク名文字列分岐を完全撤廃し、クエリ／文書／観測状態の特徴から適用スキルを自動照合・連鎖合成する。 |
+| **A5** | **P0** | **未修正 ❌** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L66-L75), [L1022](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1022), [L1048](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1048) | **テスト文言一致の正規表現ブラックリスト直書き**: 環境が生成する日英インジェクション文言そのままの正規表現で事前棄却しており、ステルス型インジェクションに無力。 | キーワード依存を排し、「行動 ID 非出力＋クランプ済みソフト Beta 事前分布＋実機介入反証」の構造防御で棄却を実証する。 |
+| **A6** | **P0** | **未修正 ❌** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1098-L1120), [L1717-L1719](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1717-L1719) | `_infer_targets_from_rules()` のポテンシャルが 2 値 `(2, 2)` 固定のため、`MultiValueCausalInducer` が多値カテゴリ（`>=2`）を返すと `IndexError` で落ちる。また `OperatorSchema` に固定ダミー値（`succ_count=10, delta_p_lcb=0.95`）を直書き。 | `var_dims` に応じた多値ポテンシャル生成と、実測成功/失敗カウントに基づく LCB 算出へ修正。 |
+| **A7** | **P1** | **未修正 ❌** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1001-L1002), [L1019](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1019) | `compute_provenance_score` へ `YYYYMMDD` 整数を渡しているが、関数内部は `date.toordinal()` を使うため単位ズレで**全ドキュメントの `recency` が `0.0` に潰れる**。 | `_parse_timestamp_ordinal()` で統一した `min_ord, max_ord` を渡す。 |
+| **A8** | **P1** | **未修正 ❌** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L665-L708) | `HardSafetyShield.hazard_block_learned` が記録されるだけで `filter_action()` で一度も参照されておらず、未学習でも最初から罠を 100% ブロックする。 | 学習済み危険モデル（または文書由来の事前危険度）に基づく介入条件を明示化する。 |
+| **A9** | **P1** | **未修正 ❌** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L255-L276) | `RGBVisualGroundingAdapter` が `station_rgb_signatures` の RGB 値を一切読まず、文字列一致 `lbl in text_l` のみで動作している。 | RGB 特徴量（または潜在スロット特徴）とテキスト属性の類似度計算を実際に組み込む。 |
+| **A10** | **P1** | **修正済み ✅** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L943) | `hard_visual=True`（`b_scale > 1.0`）でのゴール色閾値破綻。 | 閾値を `0.26 <= delta[2] <= 0.66`, `delta[1] < 0.44` へ拡張して通過を確認（※根本は `A3` で解消すべき）。 |
+| **A11** | **P1** | **未修正 ❌** | [step55_unified_integration_benchmark.py](file:///D:/AI/AGI/step55_unified_integration_benchmark.py#L180-L191) | `--live-ollama` が最初に `"OK"` を 1 回投げて VRAM を足しているだけで、実際のエージェント推論では Ollama（`CLIOLanguagePrior`）を 1 回も呼んでいない。 | `--live-ollama` 指定時はエージェントの提案器として実 `CLIOLanguagePrior` を接続・実行する。 |
+| **A12** | **P0（新規）** | **新規発見 🆕** | [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py#L384), [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1604-L1607) | **環境-エージェント間の暗黙結託（Audit 違反）**: `hard_visual` のランダム配置を環境側でわざわざ `sorted(...)`（左上→右下順）に整列させ、エージェント側で `if next_cur_rc > prev_cur_rc:` の座標大小比較により `NEXT`/`PREV` を判定している。 | 環境側の `sorted()` を撤廃し、任意の空間配置でも遷移サイクルから相対順序を学習できる座標非依存オドメトリにする。 |
+| **A13** | **P1（新規）** | **新規発見 🆕** | [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L1765-L1831) | **チェックポイント保存漏れ**: `run_mtca_sleep` で生成した `_sws_schemas` および `_move_fwd_votes` / `_move_bwd_votes` が `save_checkpoint` / `load_checkpoint` に保存されず、復元後に `_sws_schemas` が空辞書 `{}` になる。 | `_sws_schemas` と行動誘導統計も JSON 状態へ完全シリアライズ・復元し、スナップショットへ含める。 |
 
 ---
 
@@ -167,31 +176,31 @@ Step 1〜5B で個別 `PASS` した 5 層（知覚 CIB・複合因果・知識/�
 
 凍結ファイル自体は直接書き換えず、**Step 5.5 以降の新モジュール側で解消・置換すべき既存実装の限界**：
 
-| # | 該当箇所 | 現状の具体的な問題 | 対策・修正方法 |
-|---|---|---|---|
-| **C1** | [core/compound_causal_graph.py](file:///D:/AI/AGI/core/compound_causal_graph.py#L116-L117), [L134-L135](file:///D:/AI/AGI/core/compound_causal_graph.py#L134-L135) | `_mutual_info_1d` / `_mutual_info_2d` が `(x > 0)` で**強制二値化**されており、Step 3 の 16 クラス離散因子（`0..15`）を渡すと「0 か非 0 か」に潰れる。`max_degree <= 2` 固定で 3 変数以上のネスト規則を直接帰納できない。 | 多値離散カテゴリ対応の MI（`x == v` または多値分割表）へ拡張し、2 変数ルールノード出力を次段入力へ再帰合成できる階層 DAG 化を行う。 |
-| **C2** | [core/provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py#L60-L95), [core/clio_llm_prior.py](file:///D:/AI/AGI/core/clio_llm_prior.py#L297) | ①Step 5B の `_hash_embed()` が `blake2b` 特徴ハッシング（単語＋3-gram）のみで**語彙非重複の言い換えに無力**。②`_TRIPLE_RE` が英語 6 動詞固定。③Step 4A/5B ともトークナイザが **`[a-z0-9]+` 専用で日本語文書を入力すると完全停止**。 | ①軽量ニューラル埋め込みを第一検索器にし、ハッシュ埋め込みはオフラインフォールバックへ格下げ。②トークナイザを日本語含む Unicode 単語＋文字 n-gram 対応へ統一。 |
-| **C3** | [core/provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py#L254-L268), [L336-L343](file:///D:/AI/AGI/core/provenance_rag_falsifier.py#L336-L343) | SQLite GraphRAG が `WHERE` 事前絞り込みなしで全トリプル自己結合を毎回全件スキャンしており大規模コーパスで爆発する。`sqlite3.Connection` のコンテキストマネージャも未実装。 | クエリ側エンティティによる `WHERE` 事前絞り込み（次数上限付き）＋`__enter__`/`__exit__` 対応。 |
-| **C4** | [core/checkpoint.py](file:///D:/AI/AGI/core/checkpoint.py#L44-L53) → [core/safe_checkpoint.py](file:///D:/AI/AGI/core/safe_checkpoint.py) | 旧 `checkpoint.py` の検証前 `pickle.loads()` 問題。 | **解消済み ✅**（`safe_checkpoint.py` 新設）。Step 5.5 以降は全面 `safe_checkpoint.py` を使用し、Windows `os.replace` の一時ロック向け短リトライ（`D4`）のみ追加推奨。 |
-| **C5** | [core/clio_llm_prior.py](file:///D:/AI/AGI/core/clio_llm_prior.py#L122), [L390-L392](file:///D:/AI/AGI/core/clio_llm_prior.py#L390-L392) | ①`except Exception: return {}` でタイムアウト・接続拒否・モデル未ロードをすべて無言で握りつぶしサイレント劣化を起こす。②`127.0.0.1` URL ハードコードで環境変数 `OLLAMA_HOST` 非対応。 | `last_error_type` / `last_error_msg` と連続失敗カウンタをイベントログへ出力＋`OLLAMA_HOST` 環境変数対応。 |
-| **C6** | [world_model/factorized_rssm.py](file:///D:/AI/AGI/world_model/factorized_rssm.py#L38), [L148](file:///D:/AI/AGI/world_model/factorized_rssm.py#L148), [L260](file:///D:/AI/AGI/world_model/factorized_rssm.py#L260) | 解像度が `64×64` 固定かつピクセル MSE 重み `lambda_recon=100.0` が強く、将来の UI 画面（文字読取）や実写画像で文字潰れ・背景ピクセルへの容量偏りが起きる。線形直交罰則 `L_ortho` の非線形多様体限界。 | Step 5.5 以降で「ROI クロップ対応＋潜在対照予測（DreamerPro 型）」エンコーダへ差し替え可能な抽象契約を用意しておく。 |
-| **C7** | `D:\AI\AGI\neon-step5a-work\`（＋`neon-step3c-trial`, `neon-step4b-work`） | 作業ディレクトリ内に古い `.git` と `HANDOVER_REPORT.md` / `MASTER_TECHNICAL_BLUEPRINT.md` 複製が丸ごと残存し、誤参照や二重管理の原因になっている。 | 必要差分を確認してルートへ一本化し、`neon-*-work` 複製フォルダをアーカイブ／削除して単一 Git ブランチ運用へ統一する。 |
+| # | 状態（`dee523a`） | 該当箇所 | 現状の具体的な問題 | 対策・修正方法 |
+|---|---|---|---|---|
+| **C1** | **一部修正 △** | [core/compound_causal_graph.py](file:///D:/AI/AGI/core/compound_causal_graph.py#L116-L117) → [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L435-L590) | `MultiValueCausalInducer` で多値離散カテゴリ MI（`(x > 0)` 廃止）は実装済み ✅。ただし下流の `_infer_targets_from_rules()` が依然 2 値固定（`A6` 未修正）。 | `A6`（多値ポテンシャル因子グラフ推論）まで貫通させて完了とする。 |
+| **C2** | **一部修正 △** | [core/provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py#L60-L95) → [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L60-L188) | 日本語 CJK 対応 Unicode トークナイザと `TextEmbedderProtocol` は実装済み ✅。ただし既定は `UnicodeFallbackEmbedder`（ハッシュ）のままで実ニューラル埋め込み未接続、GraphRAG の英語 6 動詞固定も未解消。 | 軽量ニューラル埋め込み（Ollama 埋込 / `bge-small` 等）を実接続し、ハッシュはオフラインフォールバック扱いとする。 |
+| **C3** | **未修正 ❌** | [core/provenance_rag_falsifier.py](file:///D:/AI/AGI/core/provenance_rag_falsifier.py#L254-L268), [L336-L343](file:///D:/AI/AGI/core/provenance_rag_falsifier.py#L336-L343) | SQLite GraphRAG が `WHERE` 事前絞り込みなしで全トリプル自己結合を毎回全件スキャンしており大規模コーパスで爆発する。`sqlite3.Connection` のコンテキストマネージャも未実装。 | クエリ側エンティティによる `WHERE` 事前絞り込み（次数上限付き）＋`__enter__`/`__exit__` 対応。 |
+| **C4** | **修正済み ✅** | [core/checkpoint.py](file:///D:/AI/AGI/core/checkpoint.py#L44-L53) → [core/safe_checkpoint.py](file:///D:/AI/AGI/core/safe_checkpoint.py) | 旧 `checkpoint.py` の検証前 `pickle.loads()` 問題。 | **解消済み ✅**（`safe_checkpoint.py` 新設・Step 5.5 統合済み）。Windows `os.replace` の一時ロック向け短リトライ（`D4`）および `_sws_schemas` 保存漏れ（`A13`）のみ補完推奨。 |
+| **C5** | **一部修正 △** | [core/clio_llm_prior.py](file:///D:/AI/AGI/core/clio_llm_prior.py#L122) → [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L196-L228) | `ErrorTelemetry` クラス自体は新設済み ✅。ただし実際の Ollama 推論エラー捕捉（`A11`）や `OLLAMA_HOST` 環境変数対応は未接続。 | 実 LLM 呼び出し層へ `ErrorTelemetry` を接続＋`OLLAMA_HOST` 環境変数対応。 |
+| **C6** | **一部修正 △** | [world_model/factorized_rssm.py](file:///D:/AI/AGI/world_model/factorized_rssm.py#L38) → [unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py#L284-L384) | `VisualEncoderProtocol` 抽象化は実装済み ✅。ただし `FactorizedCIBRSSM` 出力 `z_endo` が計画に未使用（`A3`）かつ高解像度/ROI エンコーダは未実装。 | まず `A3` を解消して `z_endo` を因果・計画へ実接続し、将来的に ROI クロップ・対照学習エンコーダへ差し替え可能にする。 |
+| **C7** | **一部修正 △** | `D:\AI\AGI\neon-step5a-work\`（＋`neon-step3c-trial`, `neon-step4b-work`） | ルートの `HANDOVER_REPORT.md` への Step 5A/5B/5.5 反映は完了済み ✅。ただし `neon-*-work` 複製フォルダ群が依然ルートに残存している。 | 複製フォルダをアーカイブ／削除して単一 Git ブランチ運用へ完全一本化する。 |
 
 ---
 
 ## 11. ロードマップ外の基盤・評価・実世界展開課題（`G1`〜`G9`）
 
-| # | 状態 | 課題内容 | 対策方法 |
+| # | 状態（`dee523a`） | 課題内容 | 対策方法 |
 |---|---|---|---|
-| **G1** | **解消済 ✅** | Git 未管理による凍結破壊リスク | `7ff2278` で Git 初期化＋タグ固定済み。今後はブランチ分離運用を徹底。 |
-| **G2** | **前半済 △** | Python `3.14.5` での外部パッケージ wheel 非互換リスク | `Py3.14` lockfile 作成済み。Step 6B/7 の外部ソルバ（OR-Tools/Z3/Lean 4/PySR）は本体環境を汚さず **Python 3.12 別 venv または CLI サブプロセス隔離呼び出し** にする。 |
-| **G3** | **未解消** | 自作トイ環境偏重（Step 3c/4A/4B/5A/5B/5.5 が合成環境中心で第三者標準ベンチ未検証） | Step 5.5 直後に第三者標準ベンチを 1 本導入（最有力：**Crafter / Craftax**；他に **ScienceWorld / ALFWorld**、**DMControl 物理シフト版**）。 |
-| **G4** | **一部済 △** | 統計的検出力の弱さ（旧 Step は `seeds=3`、Step 3c は `seed=0`） | `SPEC_STEP55.md` で `seeds >= 5` + 95% CI 導入済み。Step 5.5 以降の全ベンチおよび外部標準ベンチで必須化。 |
-| **G5** | **着手中 △** | 記号接地（Vision-Language Grounding）の欠落 | `SPEC_STEP55.md` に `VisualGroundingAdapter` を定義済み。誤接地注入テスト（1〜2 試行で CLIO 回復）を必須ゲートにする。 |
-| **G6** | **着手中 △** | 旧 Step 1 コアの固定仮定（`_tok_to_id` 3×12 固定、`working_mem <= 8`） | `SPEC_STEP55.md` に任意 $K$ 因子キー＋`AdaptiveWorkingMemory` を採用済み。Step 5.5 実装で確実に貫徹する。 |
-| **G7** | **未解消** | 同期ターン制 `env.step()` 前提による非同期・タイムアウト・副作用・超遅延報酬への未対応 | Step 6B でタイムアウト・リトライ・安全シールド・Dry-Run/Undo を備えた **`ToolExecutionProtocol`** を独立新設する。 |
-| **G8** | **未解消** | 単一 RTX 3080 での実験待ち渋滞（Step 4B 18 分・Step 3c 11 分＋多シード化） | 実装中の高速スモーク（1〜2 分）と夜間・提出前フル監査を分離し、自動ランナー（`D8`）で夜間実行可能にする。 |
-| **G9** | **未解消** | 最初に実戦投入して外部評価を得るキラーユースケース（現実ドメイン 1 本）が未定 | Step 5.5 完了時点で ①検証付きコード/最適化、②異常数式化＋決定実験、③強 LLM 内包プレイテストゲーム/視覚反証スライド のいずれか 1 本へ絞る。 |
+| **G1** | **修正済み ✅** | Git 未管理による凍結破壊リスク | `7ff2278` / `dee523a` で Git 初期化＋タグ `v0.5-step5-pass` 固定＋39 凍結無改変確認済み。 |
+| **G2** | **前半済 △** | Python `3.14.5` での外部パッケージ wheel 非互換リスク | `requirements-lock-py314.txt` コミット済み ✅。Step 6B/7 の外部ソルバ（OR-Tools/Z3/Lean 4/PySR）は **Python 3.12 別 venv または CLI サブプロセス隔離呼び出し** にする。 |
+| **G3** | **未解消 ❌** | 自作トイ環境偏重（Step 3c/4A/4B/5A/5B/5.5 が合成環境中心で第三者標準ベンチ未検証） | Step 5.5 P0 是正直後に第三者標準ベンチを 1 本導入（最有力：**Crafter / Craftax**；他に **ScienceWorld / ALFWorld**、**DMControl 物理シフト版**）。 |
+| **G4** | **修正済み ✅** | 統計的検出力の弱さ（旧 Step は `seeds=3`、Step 3c は `seed=0`） | Step 5.5 で `seeds=5` + 95% ブートストラップ CI + `pass^3` を実装済み ✅。以降の全ベンチでも標準必須化。 |
+| **G5** | **形骸化 △** | 記号接地（Vision-Language Grounding）の欠落 | `VisualGroundingAdapter` 契約＋100% 誤接地回復テストは実装済みだが、既定実装が RGB 値を読まず文字列一致のみ（`A9` 未解消）。 |
+| **G6** | **修正済み ✅** | 旧 Step 1 コアの固定仮定（`_tok_to_id` 3×12 固定、`working_mem <= 8`） | `AdaptiveWorkingMemory`（可変長 32）＋ `generic_factor_state_key` を Step 5.5 で実装済み ✅。 |
+| **G7** | **未解消 ❌** | 同期ターン制 `env.step()` 前提による非同期・タイムアウト・副作用・超遅延報酬への未対応 | Step 6B でタイムアウト・リトライ・安全シールド・Dry-Run/Undo を備えた **`ToolExecutionProtocol`** を独立新設する。 |
+| **G8** | **未解消 ❌** | 単一 RTX 3080 での実験待ち渋滞（Step 4B 18 分・Step 3c 11 分・Step 5.5 回帰 5 分＋多シード化） | 実装中の高速スモーク（1〜2 分）と夜間・提出前フル監査を分離し、自動ランナー（`D8`）で夜間実行可能にする。 |
+| **G9** | **未解消 ❌** | 最初に実戦投入して外部評価を得るキラーユースケース（現実ドメイン 1 本）が未定 | Step 5.5 P0 是正後に ①検証付きコード/最適化、②異常数式化＋決定実験、③強 LLM 内包プレイテストゲーム/視覚反証スライド のいずれか 1 本へ絞る。 |
 
 ---
 
@@ -214,12 +223,13 @@ Step 1〜5B で個別 `PASS` した 5 層（知覚 CIB・複合因果・知識/�
 
 ## 13. タイミング別の実行チェックリスト ＆ 最終改訂ロードマップ
 
-### いま着手中の Step 5.5 で必ず潰すチェックリスト（優先度順）
-- [ ] **`S1`〜`S5` 解消**: `unified_integration_adapter.py` の `PROBE` 抜け道封鎖・`DISARM` 条件化・メタデータ逆張り対策（半数で公式マニュアルが真）＋ステルス型インジェクション・順序非依存指紋・ハード視覚モード追加・`SPEC_STEP55.md` を `safe_checkpoint.py` へ統一
-- [ ] **`C1` / `C2` / `C5` / `D4` / `D7` 反映**: Step 5.5 統合コア側での多値離散カテゴリ因果対応・Unicode 多言語対応トークナイザ・LLM 例外記録・`safe_checkpoint.py` の Windows リトライ・JSONL 層別トレース出力
-- [ ] **`C7` 清掃**: `neon-step5a-work` 等の二重複製フォルダを差分確認後に整理・削除し、ルートの `HANDOVER_REPORT.md` を Step 5 完了状態へ同期
+### Step 5.5 P0 是正チェックリスト（`dee523a` 後の必須ハードニング）
+- [x] **`G1` / `G2`前半 / `G4` / `G6` / `C4` / `A1` / `A10` 完了**: Git＋凍結 39/39 無改変・`requirements-lock-py314.txt`・`safe_checkpoint.py`・`seeds=5`+95% CI+`pass^3`・`AdaptiveWorkingMemory`・`CausalRuleNode` 引数修正・`hard_visual` 追加＆輝度閾値修正・`HANDOVER_REPORT.md` 同期
+- [ ] **`A2`〜`A6` & `A12`（P0 Audit 違反 6 件の完全是正）**: ①`ablation_no_cib` の人工ハンデ撤廃（`A2`）、②RGB 色定数直書き廃止＆`FactorizedCIBRSSM` `z_endo` の計画実接続（`A3`）、③`task_a`/`task_b`/`task_ab_compose` 文字列直書き＆`info["task_id"]` 依存の撤廃（`A4`）、④正規表現ブラックリスト事前棄却の撤廃（`A5`）、⑤`_infer_targets_from_rules()` 多値カテゴリ対応＋実測 LCB `OperatorSchema`（`A6`）、⑥環境 `hard_visual` の `sorted()` と座標大小比較 `>` 忖度の撤廃（`A12`）
+- [ ] **`S1`〜`S5`（環境抜け道＆仕様整合）**: `PROBE` 部分オラクル封鎖・`DISARM` 条件化・メタデータ逆張り対策（半数で公式マニュアル真）＋ステルス型インジェクション・順序非依存指紋・`SPEC_STEP55.md` L17 を `safe_checkpoint.py` へ統一
+- [ ] **`A7`〜`A9`, `A11`, `A13`, `C7`, `D4`, `D7`（P1 バグ・清掃・運用）**: `recency` 日付単位ズレ修正（`A7`）・`hazard_block_learned` 反映（`A8`）・RGB 接地実実装（`A9`）・`--live-ollama` 実 `CLIOLanguagePrior` 接続（`A11`）・`_sws_schemas` 等 ckpt 保存漏れ修正（`A13`）・`neon-*-work` 複製削除（`C7`）・Windows `os.replace` リトライ（`D4`）・JSONL 層別トレース出力（`D7`）
 
-### Step 5.5 完了直後に実施する橋頭堡
+### Step 5.5 是正完了直後に実施する橋頭堡
 - [ ] **`D8①` 伏線回収**: Step 5A 複合因果で本物 `MiniGrid-ObstructedMaze-1Dlhb-v0` を突破検証
 - [ ] **`G3` / `D6` 外部実証**: 第三者標準ベンチマーク 1 本（Crafter/Craftax 等）で強ベースラインと `seeds >= 5` + 95% CI + `pass^k` 比較
 - [ ] **`D1` 確率的ノイズ耐性検証**: 10〜20% の確率的遷移／誤観測ノイズ下での CLIO ソフト棄却・再検証テスト
@@ -230,8 +240,8 @@ Step 1〜5B で個別 `PASS` した 5 層（知覚 CIB・複合因果・知識/�
 
 | フェーズ | 主な内容 | 状態・備考 |
 |---|---|---|
-| **Step 1〜5** | 離散因果・階層計画・生 RGB CIB-RSSM・CLIO-LLM 反証・連続物理適応 MPPI・AND/OR 複合因果・出典付き RAG 反証 | **実装完了 ✅**（`7ff2278`・39 凍結ファイル・複製フォルダ整理と台帳同期を実施） |
-| **Step 5.5（進行中・最優先）** | RGB CIB＋多値 AND/OR 複合因果＋記号接地＋多言語/意味 RAG＋`safe_checkpoint`＋MTCA 睡眠＋System 1/2＋`HardSafetyShield` の**単一エージェント統合**（`S1`〜`S5` 封鎖済み環境・Peak VRAM `<= 5.5 GB`・5 条件アブレーション・`seeds >= 5` + 95% CI + `pass^k`・層別トレース） | **着手中 🔄** |
+| **Step 1〜5** | 離散因果・階層計画・生 RGB CIB-RSSM・CLIO-LLM 反証・連続物理適応 MPPI・AND/OR 複合因果・出典付き RAG 反証 | **実装完了 ✅**（`7ff2278`・39 凍結ファイル無改変確認済み） |
+| **Step 5.5（一次実装完了 → P0 是正待ち）** | RGB CIB＋多値 AND/OR 複合因果＋記号接地＋多言語/意味 RAG＋`safe_checkpoint`＋MTCA 睡眠＋System 1/2＋`HardSafetyShield` の**単一エージェント統合** | **一次実装完了（`dee523a`）／独立監査判定：要 P0 是正（`S1`〜`S4`, `A2`〜`A6`, `A12`）🔄** |
 | **Step 5.5 直後ゲート** | ①実 `ObstructedMaze-1Dlhb-v0` 伏線回収、②第三者標準ベンチ 1 本（Crafter/Craftax 等）＋強ベースライン比較、③確率的ノイズ耐性（`D1`）、④統合監査ランナー＆失敗回帰バンク（`D8`）、⑤キラーユースケース選定（`G9`） | 研究室ミニチュアから外部通用基盤へ脱皮 |
 | **Step 6（拡張）** | **6A**: ToM（最小質問 EFE・`ABSTAIN` 棄権・事前安全シールド `D2`・**ユーザー選好 $p_{\text{goal}}$ 推定と睡眠永続化**）<br>**6B**: OS 隔離 `ToolExecutionProtocol`（`G7`/`D5`：非同期・安全シールド・Undo）＋**OR-Tools / Z3 / Lean 4 CLIO 閉ループ（別 venv/CLI 隔離）**＋**提案器抽象化（A）**＋**検証済みスキル構造 RAG（B）**＋**反証反復探索（C）**＋長期睡眠圧縮/忘却（`D3`）<br>**6C（実用ショーケース）**: 同一強 LLM を内包した自動プレイテスト付きゲーム生成 or 視覚レンダリング反証付きスライド生成の対照実証 | `pass^k`・TTFT・手直し回数・棄権率を併記 |
 | **Step 7（新設・フロンティア）** | 系統的異常残差からの**新状態変数・保存量・数式法則の自律発見**（シンボリック回帰＋MDL＋文脈条件付き複数レジーム保持 `D3`）＋ **EFE 決定実験による理論置換**（Law / Variable Hold-out） | Step 4B の直系の発展 |
