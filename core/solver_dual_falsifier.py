@@ -192,8 +192,26 @@ else:
 """
 
 
-def verify_solution_against_spec(assignment: dict[str, int], spec: ConstraintSpec) -> tuple[bool, list[dict[str, Any]]]:
-    """Independent executable specification checker (detects Silent Wrong Formulations 100% deterministically!)."""
+def _canonical_objective_terms(objective: dict[str, Any] | None) -> tuple[str, dict[str, int]] | None:
+    if objective is None:
+        return None
+    sense = str(objective.get("sense", "")).lower()
+    terms: dict[str, int] = {}
+    for var_name, coef in objective.get("terms", []):
+        terms[str(var_name)] = terms.get(str(var_name), 0) + int(coef)
+    # Drop explicit zero terms for canonical equivalence
+    terms = {k: v for k, v in terms.items() if v != 0}
+    return sense, terms
+
+
+def verify_solution_against_spec(
+    assignment: dict[str, int],
+    spec: ConstraintSpec,
+    *,
+    candidate_objective: dict[str, Any] | None = None,
+    check_objective: bool = False,
+) -> tuple[bool, list[dict[str, Any]]]:
+    """Independent executable specification checker (detects BOTH Silent Wrong Constraints AND Silent Wrong Objective!)."""
     violations: list[dict[str, Any]] = []
     for name, (lb, ub) in spec.variables.items():
         if name not in assignment:
@@ -231,6 +249,20 @@ def verify_solution_against_spec(assignment: dict[str, int], spec: ConstraintSpe
             ok = sum(int(co) * int(assignment[u]) for u, co in c["terms"]) >= int(c["rhs"])
         if not ok:
             violations.append(dict(c))
+
+    # P1 Fix: Detect Silent Wrong Objective (min/max sense inversion or omitted/corrupted objective terms!)
+    if check_objective and spec.objective is not None:
+        true_obj = _canonical_objective_terms(spec.objective)
+        cand_obj = _canonical_objective_terms(candidate_objective)
+        if cand_obj != true_obj:
+            violations.append(
+                {
+                    "id": "objective_mismatch",
+                    "kind": "objective_mismatch",
+                    "expected_objective": dict(spec.objective),
+                    "detail": f"candidate_objective={cand_obj} != expected={true_obj}",
+                }
+            )
 
     return len(violations) == 0, violations
 

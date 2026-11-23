@@ -129,6 +129,27 @@ def test_step7_efe_crucial_experiment_and_conservation_invariant() -> None:
     assert out.conservation is not None
     assert out.conservation.discovered is True
     assert out.conservation.relative_std < 0.05
+    # P0 Regression: verify genuine non-trivial Hamiltonian E = 0.5*v^2 + 0.5*kc*q*x^2 + 0.25*k3*x^4 (NOT 0 === 0!)
+    assert out.conservation.nontrivial_ratio > 0.50, f"Trivial identity detected: {out.conservation}"
+    ix, iv, iq = env._inv_perm[0], env._inv_perm[1], env._inv_perm[2]
+    expected_energy_terms = {f"s{iv}^2", f"s{ix}^4", f"s{ix}^2*s{iq}"}
+    assert set(out.conservation.terms) == expected_energy_terms, (
+        f"Expected Hamiltonian terms {expected_energy_terms}, got {out.conservation.terms} ({out.conservation.formula_str})"
+    )
+    # Verify exact physical coefficient ratios against env ground truth (within 5%!)
+    cmap = dict(zip(out.conservation.terms, out.conservation.coeffs))
+    norm_v = cmap[f"s{iv}^2"]
+    kc_est = cmap[f"s{ix}^2*s{iq}"] / norm_v  # true = k_couple
+    k3_est = 2.0 * cmap[f"s{ix}^4"] / norm_v  # true = k_cubic
+    assert abs(kc_est - env._params["k_couple"]) < 0.05, f"kc mismatch: {kc_est} vs {env._params['k_couple']}"
+    assert abs(k3_est - env._params["k_cubic"]) < 0.05, f"k3 mismatch: {k3_est} vs {env._params['k_cubic']}"
+
+    # Also verify a single constant-q trajectory NEVER produces a trivial zero identity!
+    single_q_traj = ds.unforced_traj_s[0]  # 2D (T, D) where q is constant
+    cons_single = ag.discoverer.discover_conservation_invariant(single_q_traj, [ix, iv, iq])
+    if cons_single.discovered:
+        assert cons_single.nontrivial_ratio > 0.50
+        assert f"s{ix}^4" in cons_single.terms and f"s{iv}^2" in cons_single.terms
 
 
 def test_step7_multi_regime_sleep_checkpoint_and_freeze() -> None:

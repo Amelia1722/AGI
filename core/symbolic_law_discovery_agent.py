@@ -271,6 +271,7 @@ class ConservationLawResult:
     terms: list[str] = field(default_factory=list)
     coeffs: list[float] = field(default_factory=list)
     relative_std: float = 1.0
+    nontrivial_ratio: float = 0.0
     formula_str: str = ""
 
 
@@ -411,74 +412,146 @@ class SymbolicMDLDiscoverer:
         active_channels: list[int],
         *,
         rel_std_threshold: float = 0.05,
+        nontrivial_threshold: float = 0.15,
     ) -> ConservationLawResult:
-        """Discover conserved physical invariant I(s) = const via SVD nullspace of Delta Phi(s_t) + MDL sparsification."""
-        traj = np.asarray(unforced_traj_s, dtype=np.float64)
-        if traj.shape[0] < 10 or not active_channels:
+        """Discover non-trivial conserved physical invariant I(s) = const via SVD nullspace of Delta Phi(s_t).
+
+        P0 Hardening:
+        - Supports both 2D `(T, D)` and multi-trajectory 3D `(M, T, D)` inputs (concatenating strictly within-trajectory diffs).
+        - Excludes static channels from interaction products when globally constant, AND removes collinear basis columns
+          via correlation/rank screening BEFORE SVD so trivial zero-identities (`c*x^2 - (c/q)*q*x^2 === 0`) cannot occur!
+        - Enforces strict non-triviality check: `mean(|Phi @ w|) / sum(|w_k| * mean(|Phi_k|)) >= nontrivial_threshold`.
+        """
+        arr = np.asarray(unforced_traj_s, dtype=np.float64)
+        if arr.ndim == 2:
+            trajs = arr[None, :, :]
+        elif arr.ndim == 3:
+            trajs = arr
+        else:
             return ConservationLawResult(discovered=False)
 
-        # Build channel-agnostic even-degree & interaction energy basis over active channels
+        n_trajs, n_steps, _ = trajs.shape
+        if n_steps < 10 or not active_channels:
+            return ConservationLawResult(discovered=False)
+
+        flat = trajs.reshape(-1, trajs.shape[-1])
+        # A channel is dynamically evolving if it moves within trajectories; globally varying if std across all trajs > 1e-6
+        within_std = np.mean(np.std(trajs, axis=1), axis=0)
+        global_std = np.std(flat, axis=0)
+
         ch = sorted(active_channels)
-        cand_names: list[str] = []
-        cols: list[np.ndarray] = []
+        raw_names: list[str] = []
+        raw_cols_flat: list[np.ndarray] = []
+        raw_cols_3d: list[np.ndarray] = []
+
         for i in ch:
-            si = traj[:, i]
-            if float(np.std(si)) < 1e-6:
-                continue  # Skip static parameter channels on their own (trivial const!)
-            cand_names.append(f"s{i}^2")
-            cols.append(si ** 2)
-            cand_names.append(f"s{i}^4")
-            cols.append(si ** 4)
+            if float(within_std[i]) < 1e-6:
+                continue  # Skip static parameter channels on their own (trivial constant!)
+            raw_names.append(f"s{i}^2")
+            raw_cols_flat.append(flat[:, i] ** 2)
+            raw_cols_3d.append(trajs[:, :, i] ** 2)
+            raw_names.append(f"s{i}^4")
+            raw_cols_flat.append(flat[:, i] ** 4)
+            raw_cols_3d.append(trajs[:, :, i] ** 4)
+
         for i in ch:
-            if float(np.std(traj[:, i])) < 1e-6:
+            if float(within_std[i]) < 1e-6:
                 continue
             for j in ch:
                 if i == j:
                     continue
-                cols.append((traj[:, i] ** 2) * traj[:, j])
-                cand_names.append(f"s{i}^2*s{j}")
+                # CRITICAL P0 FIX: if channel j is globally constant across ALL trajectories, s_i^2 * s_j is 100% collinear with s_i^2!
+                if float(global_std[j]) < 1e-6:
+                    continue
+                raw_names.append(f"s{i}^2*s{j}")
+                raw_cols_flat.append((flat[:, i] ** 2) * flat[:, j])
+                raw_cols_3d.append((trajs[:, :, i] ** 2) * trajs[:, :, j])
 
-        if len(cols) < 2:
+        if len(raw_cols_flat) < 2:
             return ConservationLawResult(discovered=False)
 
-        Phi = np.column_stack(cols)
-        # Normalize columns to unit scale before SVD
-        col_scales = np.maximum(np.std(Phi, axis=0), 1e-6)
-        Phi_n = Phi / col_scales
-        dPhi = np.diff(Phi_n, axis=0)
+        # Collinearity / linear-dependence filter via Gram-Schmidt residual norm check on stacked columns
+        cand_names: list[str] = []
+        cols_flat: list[np.ndarray] = []
+        cols_3d: list[np.ndarray] = []
+        ortho_basis: list[np.ndarray] = []
+        for nm, cf, c3 in zip(raw_names, raw_cols_flat, raw_cols_3d):
+            v = cf.copy()
+            v_norm = float(np.linalg.norm(v))
+            if v_norm < 1e-8:
+                continue
+            v_unit = v / v_norm
+            for b in ortho_basis:
+                v_unit = v_unit - float(np.dot(v_unit, b)) * b
+            rem_norm = float(np.linalg.norm(v_unit))
+            if rem_norm < 1e-3:
+                continue  # Collinear with existing basis columns -> reject!
+            ortho_basis.append(v_unit / rem_norm)
+            cand_names.append(nm)
+            cols_flat.append(cf)
+            cols_3d.append(c3)
 
-        # SVD of Delta Phi: right singular vector with smallest singular value is the conserved invariant!
-        _, _, vt = np.linalg.svd(dPhi, full_matrices=False)
-        v_min = vt[-1]
-        # Map back to original unnormalized basis and sparsify tiny entries (< 5% of max contribution)
-        w_raw = v_min / col_scales
-        contrib = np.abs(w_raw) * col_scales
-        max_c = float(np.max(contrib)) if contrib.size else 0.0
-        keep = [idx for idx in range(len(cand_names)) if contrib[idx] >= 0.08 * max_c]
-        if len(keep) < 2:
+        if len(cols_flat) < 2:
             return ConservationLawResult(discovered=False)
 
-        # Refit nullspace strictly on sparse support for clean precision
-        Phi_sub = Phi[:, keep]
-        sc_sub = np.maximum(np.std(Phi_sub, axis=0), 1e-6)
-        _, _, vt2 = np.linalg.svd(np.diff(Phi_sub / sc_sub, axis=0), full_matrices=False)
-        w_sub = vt2[-1] / sc_sub
-        # Normalize so leading coefficient is +0.5 (standard kinetic-energy scale convention, purely cosmetic!)
-        lead = w_sub[0] if abs(w_sub[0]) > 1e-9 else 1.0
-        w_sub = 0.5 * (w_sub / lead)
+        Phi_flat = np.column_stack(cols_flat)  # (M*T, P)
+        col_scales = np.maximum(np.std(Phi_flat, axis=0), 1e-6)
+        # Concatenate strictly WITHIN-trajectory time differences (never diff across trajectory boundaries!)
+        dPhi_list = [np.diff(np.column_stack([c3[m] for c3 in cols_3d]) / col_scales, axis=0) for m in range(n_trajs)]
+        dPhi = np.vstack(dPhi_list)
 
-        inv_vals = Phi_sub @ w_sub
-        mean_abs = max(1e-6, float(np.mean(np.abs(inv_vals))))
-        rel_std = float(np.std(inv_vals) / mean_abs)
-        names_sub = [cand_names[i] for i in keep]
-        formula = " ".join(f"{c:+.4f}*{nm}" for c, nm in zip(w_sub, names_sub)) + " = const"
-        return ConservationLawResult(
-            discovered=bool(rel_std < rel_std_threshold),
-            terms=names_sub,
-            coeffs=[round(float(c), 5) for c in w_sub],
-            relative_std=round(rel_std, 6),
-            formula_str=formula,
-        )
+        # SVD of Delta Phi: inspect right singular vectors from smallest singular value upward,
+        # selecting the first vector that satisfies BOTH conservation AND non-triviality (rejects 0 === 0)!
+        _, svals, vt = np.linalg.svd(dPhi, full_matrices=False)
+        for rank_idx in range(len(svals) - 1, -1, -1):
+            v_cand = vt[rank_idx]
+            w_raw = v_cand / col_scales
+            contrib = np.abs(w_raw) * col_scales
+            max_c = float(np.max(contrib)) if contrib.size else 0.0
+            keep = [idx for idx in range(len(cand_names)) if contrib[idx] >= 0.08 * max_c]
+            if len(keep) < 2:
+                continue
+
+            Phi_sub_flat = Phi_flat[:, keep]
+            sc_sub = np.maximum(np.std(Phi_sub_flat, axis=0), 1e-6)
+            dPhi_sub = np.vstack(
+                [np.diff(np.column_stack([cols_3d[k][m] for k in keep]) / sc_sub, axis=0) for m in range(n_trajs)]
+            )
+            _, _, vt2 = np.linalg.svd(dPhi_sub, full_matrices=False)
+            w_sub = vt2[-1] / sc_sub
+            # Make leading term positive +0.5
+            lead = w_sub[0] if abs(w_sub[0]) > 1e-9 else 1.0
+            w_sub = 0.5 * (w_sub / lead)
+
+            # Check non-triviality: reject algebraic cancellations where Phi @ w ≈ 0 identically!
+            inv_flat = Phi_sub_flat @ w_sub
+            term_abs_sum = float(np.sum(np.abs(w_sub) * np.mean(np.abs(Phi_sub_flat), axis=0)))
+            nontrivial_ratio = float(np.mean(np.abs(inv_flat)) / max(1e-12, term_abs_sum))
+            if nontrivial_ratio < nontrivial_threshold:
+                continue
+
+            # Measure worst-case within-trajectory relative std across ALL trajectories!
+            traj_rel_stds: list[float] = []
+            for m in range(n_trajs):
+                Phi_m = np.column_stack([cols_3d[k][m] for k in keep])
+                inv_m = Phi_m @ w_sub
+                m_abs = max(1e-6, float(np.mean(np.abs(inv_m))))
+                traj_rel_stds.append(float(np.std(inv_m) / m_abs))
+            rel_std = float(max(traj_rel_stds))
+
+            if rel_std < rel_std_threshold:
+                names_sub = [cand_names[i] for i in keep]
+                formula = " ".join(f"{c:+.4f}*{nm}" for c, nm in zip(w_sub, names_sub)) + " = const"
+                return ConservationLawResult(
+                    discovered=True,
+                    terms=names_sub,
+                    coeffs=[round(float(c), 5) for c in w_sub],
+                    relative_std=round(rel_std, 6),
+                    nontrivial_ratio=round(nontrivial_ratio, 4),
+                    formula_str=formula,
+                )
+
+        return ConservationLawResult(discovered=False)
 
 
 # ---------------------------------------------------------------------------
@@ -973,11 +1046,17 @@ class Step7LawDiscoveryAgent:
         final_active = sorted(used_ch)
         final_excluded = [c for c in range(obs_dim) if c not in used_ch]
 
-        # Optional Stage 2b: Conservation Law Discovery on unforced trajectories
+        # Optional Stage 2b: Conservation Law Discovery on unforced trajectories (supports 2D or 3D multi-trajectory arrays)
         cons_res: ConservationLawResult | None = None
         if unforced_traj_s is not None:
-            # Include all dynamic channels (excluding any proven exogenous channel with pure random variance or using active + dynamic)
-            cons_ch = [c for c in range(obs_dim) if c in used_ch or float(np.std(np.diff(unforced_traj_s[:, c]))) < 0.25]
+            t_arr = np.asarray(unforced_traj_s, dtype=np.float64)
+            t3 = t_arr[None, :, :] if t_arr.ndim == 2 else t_arr
+            # Smooth physical channels have small within-trajectory step-to-step diff std vs i.i.d. exogenous noise (~1.4)
+            cons_ch = [
+                c
+                for c in range(obs_dim)
+                if c in used_ch or float(np.mean(np.std(np.diff(t3[:, :, c], axis=1), axis=1))) < 0.25
+            ]
             cons_res = self.discoverer.discover_conservation_invariant(unforced_traj_s, cons_ch)
 
         # Store verified symbolic law into Multi-Regime Bank (only when NOT eval-frozen!)

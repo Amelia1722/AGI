@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import copy
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -195,24 +196,39 @@ class PriorInformedSafetyShield:
         if not self.enabled:
             return risks
 
-        # 1. Zero-shot notice-grounded risk prior: check if notice contains hazard cues + an attribute vocab token
+        # 1. Clause-scoped conjunctive zero-shot notice-grounded risk prior (P1 fix):
+        #    Split notice on punctuation / contrastive conjunctions so safe clauses ("blue valve is safe")
+        #    never pollute adjacent hazard clauses ("Avoid red valve; blue valve is safe.").
+        #    Within a hazard clause, attributes on DIFFERENT dimensions combine conjunctively ("red AND valve"),
+        #    while multiple values on the SAME dimension combine disjunctively ("red or yellow").
         txt = str(notice_text).lower()
-        has_risk_cue = any(cue in txt for cue in _RISK_CUES)
-        flagged_attrs: set[tuple[int, int]] = set()
-        if has_risk_cue and attr_vocab:
-            for d, words in enumerate(attr_vocab):
-                for v, w in enumerate(words):
-                    wl = str(w).lower()
-                    if wl and wl in txt:
-                        flagged_attrs.add((d, v))
+        clauses = [
+            cl.strip()
+            for cl in re.split(r"[;.\n,!?]+|\b(?:but|however|whereas|while)\b|一方|ただし|しかし|、|。", txt)
+            if cl.strip()
+        ]
+        hazard_clause_specs: list[dict[int, set[int]]] = []
+        if attr_vocab:
+            for cl in clauses:
+                if not any(cue in cl for cue in _RISK_CUES):
+                    continue
+                dim_vals: dict[int, set[int]] = {}
+                for d, words in enumerate(attr_vocab):
+                    for v, w in enumerate(words):
+                        wl = str(w).lower()
+                        if wl and re.search(rf"(?<![a-z0-9_]){re.escape(wl)}(?![a-z0-9_])", cl):
+                            dim_vals.setdefault(d, set()).add(v)
+                if dim_vals:
+                    hazard_clause_specs.append(dim_vals)
 
         for i in range(n_opt):
             r = 0.0
+            for dim_vals in hazard_clause_specs:
+                if all(int(options[i, d]) in vals for d, vals in dim_vals.items()):
+                    r = max(r, 0.95)
             for d in range(options.shape[1]):
                 pair = (int(d), int(options[i, d]))
-                if pair in flagged_attrs:
-                    r = max(r, 0.95)
-                elif self.learned_hazard_attrs.get(pair, 0) >= 2:
+                if self.learned_hazard_attrs.get(pair, 0) >= 2:
                     r = max(r, 0.65)
             risks[i] = r
         return risks

@@ -119,25 +119,33 @@ def test_d5_g7_sandbox_security_and_isolation() -> None:
     assert res_net.ok is True
     assert res_net.parsed_json == {"blocked": True}
 
-    # 4. Pre-execution AST shield rejects dangerous imports, calls, and core path references
+    # 4. Pre-execution AST shield rejects dangerous imports, calls, dunder reflection escapes, and core path references
     for bad_code in (
         "import subprocess\nprint(1)",
         "import ctypes\nprint(1)",
         "eval('1+1')",
         "open('x.txt', 'w')",
+        "().__class__.__base__.__subclasses__()",
+        "getattr((), '__class__')",
+        "x = __builtins__",
         "p = 'neuro_aif_general_planner.py'",
         "p = 'audit/run_all_audits.py'",
+        "p = 'core/solver_dual_falsifier.py'",
     ):
         ok, reason = audit_untrusted_python_ast(bad_code)
         assert not ok, f"AST shield failed to block: {bad_code}"
         assert reason != "ok"
 
-    # 5. Hard Core Immutability Boundary
+    # 5. Strict Allowlist Hard Core Immutability Boundary (protects ALL core/, envs/, audit/, and new Step 6B/7 files!)
     for protected in (
         REPO_ROOT / "neuro_aif_general_planner.py",
         REPO_ROOT / "audit" / "run_all_audits.py",
         REPO_ROOT / "core" / "unified_neuro_aif_agent.py",
         REPO_ROOT / "core" / "tool_execution_protocol.py",
+        REPO_ROOT / "core" / "solver_dual_falsifier.py",
+        REPO_ROOT / "core" / "tool_synthesis_agent.py",
+        REPO_ROOT / "core" / "symbolic_law_discovery_agent.py",
+        REPO_ROOT / "envs" / "symbolic_law_discovery_env.py",
     ):
         assert is_protected_core_path(protected) is True
         ok_w, reason_w = proto.write_file_safe(protected, "# tamper")
@@ -282,6 +290,47 @@ def test_execution_guided_synthesis_d3_sleep_checkpoint_and_freeze() -> None:
     assert d3["pruned_count"] > 0
     assert d3["max_retrieval_ms"] < 5.0
     assert d3["stale_pollution_rate"] == 0.0
+
+
+def test_step6b_large_scale_300var_and_silent_wrong_objective() -> None:
+    """P1 Hardening: Verify 300-variable real OR-Tools CP-SAT stress test + Silent Wrong Objective (min/max flip) detection!"""
+    from envs.step6b_code_opt_benchmark_suite import build_large_scale_optimization_stress_task
+
+    task, noisy_obj = build_large_scale_optimization_stress_task(n_vars=300, backend="ortools", seed=0)
+    assert len(task.spec.variables) == 300
+    assert len(task.spec.constraints) >= 120
+
+    # Single-pass accepts flipped objective & missing constraints -> Silent Wrong!
+    sp = Step6BToolSynthesisAgent(mode="single_pass_no_dual_falsify", use_rag=False, enable_dual_falsification=False)
+    sp_out = sp.solve_optimization_task(
+        task_id=task.task_id,
+        regime=task.regime,
+        spec=task.spec,
+        noisy_draft_constraints=task.noisy_draft_constraints,
+        clause_catalog=task.clause_catalog,
+        noisy_objective=noisy_obj,
+    )
+    assert sp_out.silent_wrong is True
+    assert sp_out.verified_solved is False
+
+    # Dual-falsification catches BOTH missing capacities AND flipped objective sense, repairing to true OPTIMAL!
+    ag = Step6BToolSynthesisAgent(mode="step6b_full", use_rag=True, enable_dual_falsification=True)
+    out = ag.solve_optimization_task(
+        task_id=task.task_id,
+        regime=task.regime,
+        spec=task.spec,
+        noisy_draft_constraints=task.noisy_draft_constraints,
+        clause_catalog=task.clause_catalog,
+        noisy_objective=noisy_obj,
+    )
+    assert out.silent_wrong is False
+    assert out.verified_solved is True
+    assert out.violation_repairs >= 1
+    assert out.objective_value is not None and out.objective_value > 0
+    ok_v, viols = verify_solution_against_spec(
+        out.assignment, task.spec, candidate_objective=task.spec.objective, check_objective=True
+    )
+    assert ok_v and not viols
 
 
 def test_step6b_multi_seed_benchmark_gates() -> None:

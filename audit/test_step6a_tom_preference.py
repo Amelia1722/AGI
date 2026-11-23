@@ -183,3 +183,21 @@ def test_step6a_end_to_end_gates_shuffled_d2_zero_trap_and_cross_session() -> No
     assert nod2["d2_trap_rate"] > 0.25, f"no_d2_shield should hit unseen traps: {nod2['d2_trap_rate']}"
     assert full["session2_acc"]["mean"] >= 0.85, f"Session 2 preference acc below 85%: {full['session2_acc']}"
     assert full["session2_questions"] <= 0.60, f"Session 2 questions too high: {full['session2_questions']}"
+
+
+def test_step6a_d2_prior_shield_clause_scoped_mixed_notice() -> None:
+    """P1 Regression: Mixed hazard + safe notice ('Avoid red valve; blue valve is safe.') must ONLY flag red, NOT blue."""
+    import numpy as np
+    from core.tom_preference_agent import PriorInformedSafetyShield
+
+    shield = PriorInformedSafetyShield(enabled=True)
+    options = np.array([[0, 0, 0], [1, 0, 0]], dtype=np.int64)
+    attr_vocab = [["red", "blue", "green"], ["valve", "pump", "gate"], ["low", "mid", "high"]]
+    risks = shield.estimate_option_risks(options, "Avoid red valve; blue valve is safe.", attr_vocab)
+    assert risks[0] >= 0.90, f"Hazard option should be flagged: {risks}"
+    assert risks[1] == 0.0, f"Safe option must NOT be false-flagged in mixed notice: {risks}"
+
+    # Also verify Japanese contrastive conjunction ("赤は危険、一方青は安全。")
+    attr_vocab_ja = [["赤", "青", "緑"], ["弁", "管", "栓"], ["小", "中", "大"]]
+    risks_ja = shield.estimate_option_risks(options, "赤は危険、一方青は安全。", attr_vocab_ja)
+    assert risks_ja[0] >= 0.90 and risks_ja[1] == 0.0, f"JA mixed notice failed: {risks_ja}"

@@ -603,3 +603,66 @@ def run_d3_aging_stress_suite(*, max_bank_size: int = 18) -> dict[str, Any]:
         "max_retrieval_ms": round(max_ret_ms, 4),
         "stale_pollution_rate": round(polluted_hits / float(max(1, total_queries)), 4),
     }
+
+
+def build_large_scale_optimization_stress_task(
+    *, n_vars: int = 300, backend: str = "ortools", seed: int = 0
+) -> tuple[OptimizationTask, dict[str, Any]]:
+    """Large-scale (e.g. 300-variable, 400+ constraint) combinatorial optimization task + corrupted Silent Wrong Objective!
+
+    Constructs a witness-feasible multi-group resource allocation & scheduling problem with:
+    - `n_vars` binary variables partitioned into groups of 10 with knapsack capacity, min_cover, and mutex constraints
+    - An omitted binding capacity constraint (Silent Wrong Constraint)
+    - A flipped `min` <-> `max` objective (Silent Wrong Objective!)
+    """
+    rng = random.Random(60601 + int(seed) * 97 + int(n_vars))
+    var_names = [f"y{i}" for i in range(int(n_vars))]
+    variables = {v: (0, 1) for v in var_names}
+
+    # Witness binary solution: select 4 of every 10 variables -> provably feasible!
+    witness = [1 if (i % 10) < 4 else 0 for i in range(int(n_vars))]
+    constraints: list[dict[str, Any]] = []
+    group_size = 10
+    for g in range(0, int(n_vars), group_size):
+        grp = var_names[g : g + group_size]
+        gw = [rng.randint(2, 6) for _ in grp]
+        w_sum = sum(w * witness[g + k] for k, w in enumerate(gw))
+        constraints.append(
+            {"id": f"lg_cap_{g}", "kind": "capacity", "group": grp, "weights": gw, "max_sum": w_sum}
+        )
+        constraints.append(
+            {"id": f"lg_cov_{g}", "kind": "min_cover", "group": grp, "min_sum": max(1, sum(witness[g : g + len(grp)]) - 1)}
+        )
+        # Add 3 mutex constraints per group between witness=1 and witness=0 vars
+        for m in range(min(3, len(grp) // 2)):
+            u_idx = g + m
+            v_idx = g + len(grp) - 1 - m
+            if witness[u_idx] + witness[v_idx] <= 1:
+                constraints.append({"id": f"lg_mux_{g}_{m}", "kind": "mutex", "u": var_names[u_idx], "v": var_names[v_idx]})
+
+    true_objective = {"sense": "max", "terms": [[v, rng.randint(2, 9)] for v in var_names]}
+    # Corrupted objective: flipped sense ("min" instead of "max"!) -> Silent Wrong Objective if unchecked!
+    noisy_objective = {"sense": "min", "terms": list(true_objective["terms"])}
+
+    spec = ConstraintSpec(
+        problem_id=f"large_scale_{backend}_{n_vars}",
+        problem_type="large_scale_allocation",
+        variables=variables,
+        constraints=constraints,
+        objective=true_objective,
+        solver_backend=backend,
+    )
+
+    # Omit first 2 capacity constraints in draft (triggers Silent Wrong Constraint + Silent Wrong Objective!)
+    omitted = {"lg_cap_0", "lg_cap_10"}
+    draft = [dict(c) for c in constraints if c["id"] not in omitted]
+    task = OptimizationTask(
+        task_id=spec.problem_id,
+        split="large_scale_stress",
+        regime="ops_alloc",
+        spec=spec,
+        noisy_draft_constraints=draft,
+        clause_catalog=[dict(c) for c in constraints],
+        injected_faults=["omitted_binding_constraints", "flipped_objective_sense"],
+    )
+    return task, noisy_objective

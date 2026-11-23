@@ -35,22 +35,22 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SOLVER_VENV_PYTHON = REPO_ROOT / ".venv_solvers" / "Scripts" / "python.exe"
 
-# Hard-protected paths: NEVER writable by any synthesized tool or Step 6B worker!
+# Strict allowlist for guarded file writes: ONLY temporary/generated output directories may be written!
+# ALL core/, envs/, world_model/, audit/, scripts/, .git/, and root source files are HARD-PROTECTED!
+_WRITABLE_ALLOWLIST_PREFIXES: tuple[str, ...] = (
+    ".sandbox_tmp/",
+    "sandbox_outputs/",
+)
+
+# Protected path prefixes also checked inside untrusted AST string literals:
 _HARD_PROTECTED_PREFIXES: tuple[str, ...] = (
     "audit/",
-    "audit\\",
+    "core/",
+    "envs/",
     "world_model/",
-    "world_model\\",
+    "scripts/",
+    ".git/",
     "neuro_aif_general_planner.py",
-    "core/unified_neuro_aif_agent.py",
-    "core/hierarchical_planner.py",
-    "core/compound_causal_graph.py",
-    "core/provenance_rag_falsifier.py",
-    "core/clio_llm_prior.py",
-    "core/checkpoint.py",
-    "core/safe_checkpoint.py",
-    "core/tool_execution_protocol.py",
-    "core/tom_preference_agent.py",
 )
 
 _FORBIDDEN_IMPORTS_UNTRUSTED: frozenset[str] = frozenset(
@@ -73,6 +73,9 @@ _FORBIDDEN_IMPORTS_UNTRUSTED: frozenset[str] = frozenset(
         "importlib",
         "pickle",
         "marshal",
+        "inspect",
+        "gc",
+        "builtins",
     }
 )
 
@@ -90,7 +93,32 @@ _FORBIDDEN_CALLS_UNTRUSTED: frozenset[str] = frozenset(
         "rmdir",
         "rmtree",
         "kill",
+        "getattr",
+        "setattr",
+        "delattr",
+        "globals",
+        "locals",
+        "vars",
+        "dir",
+        "type",
+        "object",
+        "breakpoint",
+        "input",
+        "memoryview",
     }
+)
+
+_FORBIDDEN_DUNDER_SUBSTRINGS: tuple[str, ...] = (
+    "__class__",
+    "__base__",
+    "__bases__",
+    "__mro__",
+    "__subclasses__",
+    "__globals__",
+    "__builtins__",
+    "__dict__",
+    "__code__",
+    "__import__",
 )
 
 
@@ -250,22 +278,31 @@ class _WindowsJobObject:
 
 
 def is_protected_core_path(target_path: str | Path) -> bool:
-    """Hard immutability boundary: True iff `target_path` touches any protected core or frozen Step 1-5B file."""
+    """Strict allowlist immutability boundary: ONLY `.sandbox_tmp/` and `sandbox_outputs/` inside REPO_ROOT are writable!
+
+    ALL `core/`, `envs/`, `world_model/`, `audit/`, `scripts/`, `.git/`, root source files, and paths outside
+    `REPO_ROOT` are strictly protected (prevents new core files from ever slipping past a manual blocklist).
+    """
     try:
         p = Path(target_path).resolve()
         rel = p.relative_to(REPO_ROOT.resolve()).as_posix()
     except Exception:
-        rel = str(target_path).replace("\\", "/")
+        # Anything outside REPO_ROOT is strictly protected!
+        return True
     rel_l = rel.lower()
-    for pref in _HARD_PROTECTED_PREFIXES:
-        pl = pref.replace("\\", "/").lower()
-        if rel_l == pl or rel_l.startswith(pl):
-            return True
-    return False
+    for allow in _WRITABLE_ALLOWLIST_PREFIXES:
+        if rel_l.startswith(allow.lower()):
+            return False
+    return True
 
 
 def audit_untrusted_python_ast(code: str) -> tuple[bool, str]:
-    """Pre-execution static AST safety shield for synthesized/untrusted Python code."""
+    """Pre-execution static AST safety shield blocking dangerous imports, calls, dunder reflection, and core paths.
+
+    Note on network threat model: in-process socket patching blocks Python-level sockets, while this AST shield
+    simultaneously blocks `ctypes`/`subprocess`/`socket`/dunder reflection for untrusted synthesized code.
+    For adversarial native C-extension threat models, pair with OS firewall / container `--network=none`.
+    """
     try:
         tree = ast.parse(code)
     except SyntaxError as exc:
@@ -281,6 +318,13 @@ def audit_untrusted_python_ast(code: str) -> tuple[bool, str]:
             root = (node.module or "").split(".")[0]
             if root in _FORBIDDEN_IMPORTS_UNTRUSTED:
                 return False, f"forbidden_import:{root}"
+        elif isinstance(node, ast.Attribute):
+            # Block ALL dunder reflection escapes: .__class__, .__base__, .__subclasses__, .__globals__, etc.!
+            if node.attr.startswith("__"):
+                return False, f"forbidden_dunder_attr:{node.attr}"
+        elif isinstance(node, ast.Name):
+            if node.id.startswith("__"):
+                return False, f"forbidden_dunder_name:{node.id}"
         elif isinstance(node, ast.Call):
             fn = node.func
             if isinstance(fn, ast.Name) and fn.id in _FORBIDDEN_CALLS_UNTRUSTED:
@@ -289,6 +333,9 @@ def audit_untrusted_python_ast(code: str) -> tuple[bool, str]:
                 return False, f"forbidden_attr_call:{fn.attr}"
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             val_norm = node.value.replace("\\", "/").lower()
+            for dunder in _FORBIDDEN_DUNDER_SUBSTRINGS:
+                if dunder in val_norm:
+                    return False, f"forbidden_dunder_literal:{dunder}"
             for pref in _HARD_PROTECTED_PREFIXES:
                 pl = pref.replace("\\", "/").lower()
                 if pl in val_norm:

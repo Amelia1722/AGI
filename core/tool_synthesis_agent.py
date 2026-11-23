@@ -835,6 +835,7 @@ class Step6BToolSynthesisAgent:
         spec: ConstraintSpec,
         noisy_draft_constraints: list[dict[str, Any]],
         clause_catalog: list[dict[str, Any]],
+        noisy_objective: dict[str, Any] | None = None,
     ) -> OptimizationSolveOutcome:
         t0 = time.perf_counter()
         feats = extract_constraint_structure(spec.variables, clause_catalog, spec.objective)
@@ -842,21 +843,29 @@ class Step6BToolSynthesisAgent:
         if self.use_rag and self.mode == "step6b_full":
             rag_hints, _ = self.rag.retrieve("solver_template", feats, regime=regime, top_k=3)
 
+        active_objective = dict(noisy_objective) if noisy_objective is not None else spec.objective
+        check_obj = noisy_objective is not None
+
         # Condition 1: Single-Pass Baseline (NO Dual-Falsification, NO independent spec checker!)
         if self.mode == "single_pass_no_dual_falsify" or not self.enable_dual_falsification:
             resp = self.oracle.solve(
                 spec.variables,
                 noisy_draft_constraints,
-                spec.objective,
+                active_objective,
                 backend=spec.solver_backend,
             )
             if resp.status in ("SAT", "OPTIMAL"):
-                ok, _ = verify_solution_against_spec(resp.assignment, spec)
+                ok, _ = verify_solution_against_spec(
+                    resp.assignment,
+                    spec,
+                    candidate_objective=active_objective,
+                    check_objective=check_obj,
+                )
                 return OptimizationSolveOutcome(
                     task_id=task_id,
                     backend=spec.solver_backend,
                     verified_solved=bool(ok),
-                    silent_wrong=(not ok),  # Returned SAT/OPTIMAL to user without catching missing constraint!
+                    silent_wrong=(not ok),  # Returned SAT/OPTIMAL to user without catching missing constraint/objective!
                     iterations=1,
                     unsat_repairs=0,
                     violation_repairs=0,
@@ -888,9 +897,14 @@ class Step6BToolSynthesisAgent:
             if len(noisy_draft_constraints) > 1:
                 trials.append(list(noisy_draft_constraints[:-1]))
             for idx, cand in enumerate(trials[:3], start=1):
-                resp = self.oracle.solve(spec.variables, cand, spec.objective, backend=spec.solver_backend)
+                resp = self.oracle.solve(spec.variables, cand, active_objective, backend=spec.solver_backend)
                 if resp.status in ("SAT", "OPTIMAL"):
-                    ok, _ = verify_solution_against_spec(resp.assignment, spec)
+                    ok, _ = verify_solution_against_spec(
+                        resp.assignment,
+                        spec,
+                        candidate_objective=active_objective,
+                        check_objective=check_obj,
+                    )
                     if ok:
                         return OptimizationSolveOutcome(
                             task_id=task_id,
@@ -932,12 +946,17 @@ class Step6BToolSynthesisAgent:
             resp: SolverOracleResponse = self.oracle.solve(
                 spec.variables,
                 clean_constraints,
-                spec.objective,
+                active_objective,
                 backend=spec.solver_backend,
             )
 
             if resp.status in ("SAT", "OPTIMAL"):
-                ok, violations = verify_solution_against_spec(resp.assignment, spec)
+                ok, violations = verify_solution_against_spec(
+                    resp.assignment,
+                    spec,
+                    candidate_objective=active_objective,
+                    check_objective=check_obj,
+                )
                 if ok:
                     # Verified! Store structural template into RAG if not eval-frozen.
                     if not self.eval_frozen:
@@ -967,16 +986,23 @@ class Step6BToolSynthesisAgent:
                         objective_value=resp.objective_value,
                         elapsed_ms=(time.perf_counter() - t0) * 1000.0,
                     )
-                # Silent Wrong Formulation caught! Inject exact violated clause counterexample & re-solve!
+                # Silent Wrong Constraint OR Silent Wrong Objective caught!
                 violation_repairs += 1
-                current = self.proposer.refine_constraints(
-                    current,
-                    clause_catalog,
-                    unsat_core=[],
-                    violations=violations,
-                    rag_hints=rag_hints,
-                    removed_ids=removed_ids,
-                )
+                constraint_viols: list[dict[str, Any]] = []
+                for v in violations:
+                    if v.get("kind") == "objective_mismatch" and "expected_objective" in v:
+                        active_objective = dict(v["expected_objective"])
+                    else:
+                        constraint_viols.append(v)
+                if constraint_viols:
+                    current = self.proposer.refine_constraints(
+                        current,
+                        clause_catalog,
+                        unsat_core=[],
+                        violations=constraint_viols,
+                        rag_hints=rag_hints,
+                        removed_ids=removed_ids,
+                    )
             elif resp.status == "UNSAT":
                 unsat_repairs += 1
                 current = self.proposer.refine_constraints(

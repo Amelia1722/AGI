@@ -134,30 +134,34 @@ class SymbolicLawPhysicsEnv:
         canon = self._to_canon_state(obs_s)
         return self.eval_true_residual_canonical(canon, u)
 
-    def simulate_unforced_conservation_trajectory(self, n_steps: int = 80, dt: float = 0.04) -> np.ndarray:
-        """Simulate Hamiltonian velocity-Verlet trajectory for coupled_energy_field (u=0, fixed q -> exact energy E!)."""
-        # E(x, v, q) = 0.5*v^2 + 0.5*k_couple*q*x^2 + 0.25*k_cubic*x^4 = const
-        x = float(self._rng.uniform(1.1, 1.8))
-        v = float(self._rng.uniform(-0.8, 0.8))
-        q = float(self._rng.uniform(0.7, 1.5))
+    def simulate_unforced_conservation_trajectory(
+        self, n_steps: int = 80, dt: float = 0.04, n_trajs: int = 3
+    ) -> np.ndarray:
+        """Simulate multiple Hamiltonian velocity-Verlet trajectories across distinct `q` values (breaks x^2 vs q*x^2 collinearity!)."""
+        # E(x, v, q) = 0.5*v^2 + 0.5*k_couple*q*x^2 + 0.25*k_cubic*x^4 = const within each trajectory!
         p = self._params
         kc = p.get("k_couple", 0.6)
         k3 = p.get("k_cubic", 0.3)
 
-        def _accel(xx: float) -> float:
-            return -kc * q * xx - k3 * (xx ** 3)
+        q_vals = np.linspace(0.65, 1.85, int(n_trajs))
+        trajs = np.zeros((int(n_trajs), n_steps, self.obs_dim), dtype=np.float64)
+        for m, q_base in enumerate(q_vals):
+            q = float(q_base + self._rng.uniform(-0.08, 0.08))
+            x = float(self._rng.uniform(1.1, 1.8))
+            v = float(self._rng.uniform(-0.8, 0.8))
 
-        traj = np.zeros((n_steps, self.obs_dim), dtype=np.float64)
-        for t in range(n_steps):
-            z_exo = float(self._rng.normal(0.0, 1.0))
-            traj[t] = [x, v, q, z_exo]
-            # Velocity-Verlet symplectic step (preserves exact energy to O(dt^2)!)
-            a0 = _accel(x)
-            x_next = x + v * dt + 0.5 * a0 * (dt ** 2)
-            a1 = _accel(x_next)
-            v_next = v + 0.5 * (a0 + a1) * dt
-            x, v = x_next, v_next
-        return self._to_obs_state(traj)
+            def _accel(xx: float, qq: float = q) -> float:
+                return -kc * qq * xx - k3 * (xx ** 3)
+
+            for t in range(n_steps):
+                z_exo = float(self._rng.normal(0.0, 1.0))
+                trajs[m, t] = [x, v, q, z_exo]
+                a0 = _accel(x)
+                x_next = x + v * dt + 0.5 * a0 * (dt ** 2)
+                a1 = _accel(x_next)
+                v_next = v + 0.5 * (a0 + a1) * dt
+                x, v = x_next, v_next
+        return self._to_obs_state(trajs)
 
     @staticmethod
     def _row_fingerprint(s_row: np.ndarray, u_val: float) -> str:
