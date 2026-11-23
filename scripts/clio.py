@@ -48,16 +48,20 @@ def _render_status(console: Console, orch: PersonalAGIOrchestrator) -> None:
 
     d_prof = orch.memory.get_blended_profile("design")
     u_prof = orch.memory.get_blended_profile("ux")
+    from app.game_studio_engine import find_godot_binary
+
+    gd_bin = find_godot_binary() or "not_found"
     console.print(
         Panel(
             f"[bold]Active Backend:[/bold] `{orch.router.preferred_backend}` | "
-            f"[bold]Trend Blend α:[/bold] `{orch.memory.trend_alpha:.2f}`\n"
+            f"[bold]Trend Blend α:[/bold] `{orch.memory.trend_alpha:.2f}` | "
+            f"[bold]Godot Engine:[/bold] `{gd_bin}`\n"
             f"[bold]Design Taste:[/bold] `{d_prof}` (H={orch.memory.design_filter.entropy():.2f} bits)\n"
             f"[bold]UX / Game-Feel:[/bold] `{u_prof}` (H={orch.memory.ux_filter.entropy():.2f} bits)\n"
+            f"[bold]Knowledge DB (FTS5):[/bold] `{orch.kb_corpus.count_records()}` records | "
             f"[bold]Skill Bank:[/bold] `{len(orch.memory.skill_rag.skills)}` verified skills | "
-            f"[bold]Sleep Cycles:[/bold] `{orch.memory.sleep_cycles}` | "
-            f"[bold]Checkpoint:[/bold] `{orch.ckpt_path}`",
-            title="Personal Memory & System State",
+            f"[bold]Sleep Cycles:[/bold] `{orch.memory.sleep_cycles}`",
+            title="Personal Memory, Knowledge DB & Game Engine State",
             border_style="blue",
         )
     )
@@ -77,23 +81,62 @@ def _handle_slash(console: Console, orch: PersonalAGIOrchestrator, line: str) ->
     if cmd == "/help":
         console.print(
             Panel(
-                "/status                     — バックエンド検出・記憶・選好状態を表示\n"
-                "/backend <auto|ollama|ollama9b|codex|gemini|agy|claude|offline>\n"
+                "/status                     — バックエンド・知識DB・Godot 検出・選好状態を表示\n"
+                "/backend <auto|ollama|ollama9b|codex|agy|claude|offline>\n"
                 "/backend enable|disable <name> — 各公式 CLI の有効/無効切替\n"
-                "/search <query>             — 高速 Web/ローカル検索＋矛盾反証＋トレンド更新\n"
+                "/harvest <topic>            — Steam/レビュー/Google News/YouTube/HN を大量収集し SQLite FTS5 へ蓄積\n"
+                "/kb <query>                 — 蓄積したローカル知識 DB を < 5ms で即時検索\n"
+                "/search <query>             — 最新ライブ検索（Google News + Steam + HN + 知識DB）＋矛盾反証\n"
                 "/run <python_code>          — OS 隔離サンドボックスで Python を安全実行\n"
+                "/game <concept>             — 知識DB接地＋Godot 4.6 プロジェクト＆60fps HTML5 生成＋3層反証\n"
+                "/open [godot|html|last]     — 生成したゲームを Godot 4.6 またはブラウザで即時起動\n"
                 "/slide <topic>              — 視覚/WCAG 反証済みスライド SVG 生成\n"
-                "/game <concept>             — 自動プレイテスト Flow 帯反証済みゲーム生成\n"
                 "/pref                       — 学習済みデザイン・操作性プロファイルを表示\n"
                 "/ab [a|b]                   — EFE 最小質問（A/B 2択）で好み・操作性を高速更新\n"
                 "/trend <0.0..1.0>           — 個人趣向(0.0) ↔ 世間トレンド(1.0) の配合比 α 設定\n"
                 "/sleep                      — D3 睡眠圧縮＋ゼロ pickle チェックポイント保存\n"
                 "/trace                      — 直前ターンの因果・反証監査トレースを表示\n"
                 "/exit                       — 睡眠保存して終了",
-                title="CLIO Personal AGI CLI Commands",
+                title="CLIO Personal AGI CLI Commands (Milestone 2)",
                 border_style="cyan",
             )
         )
+        return True
+
+    if cmd == "/harvest":
+        topic = arg or "roguelike indie game 2026"
+        reply = orch.run_knowledge_harvest(topic)
+        console.print(Markdown(reply.text))
+        return True
+
+    if cmd == "/kb":
+        if not arg:
+            console.print("[yellow]Usage: /kb <query>[/yellow]")
+            return True
+        reply = orch.query_knowledge_corpus(arg)
+        console.print(Markdown(reply.text))
+        return True
+
+    if cmd == "/open":
+        import os
+        import subprocess
+        from app.game_studio_engine import find_godot_binary
+
+        target = (arg or "godot").lower()
+        if target == "godot" and orch.last_godot_dir:
+            gbin = find_godot_binary()
+            if gbin:
+                subprocess.Popen([gbin, "--path", orch.last_godot_dir])
+                console.print(f"[green]Godot 4.6 でゲームを起動しました:[/green] `{orch.last_godot_dir}`")
+                return True
+            console.print("[yellow]Godot バイナリが見つかりません。`/open html` を試してください。[/yellow]")
+            return True
+        path_to_open = orch.last_html_path if target == "html" else (orch.last_artifact_path or orch.last_html_path)
+        if path_to_open and Path(path_to_open).exists():
+            os.startfile(path_to_open)  # type: ignore[attr-defined]
+            console.print(f"[green]既定アプリで開きました:[/green] `{path_to_open}`")
+        else:
+            console.print("[yellow]まだ開ける成果物がありません。先に `/game` または `/slide` を実行してください。[/yellow]")
         return True
 
     if cmd == "/status":
@@ -234,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
         from prompt_toolkit.completion import WordCompleter
 
         completer = WordCompleter(
-            ["/help", "/status", "/backend", "/search", "/run", "/slide", "/game", "/pref", "/ab", "/trend", "/sleep", "/trace", "/exit"],
+            ["/help", "/status", "/backend", "/harvest", "/kb", "/search", "/run", "/game", "/open", "/slide", "/pref", "/ab", "/trend", "/sleep", "/trace", "/exit"],
             ignore_case=True,
         )
         session: PromptSession[str] | None = PromptSession(completer=completer)

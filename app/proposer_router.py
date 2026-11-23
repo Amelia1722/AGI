@@ -66,11 +66,11 @@ class ProposerRouter:
         self.custom_cli_paths: dict[str, str] = dict(custom_cli_paths or {})
         self.preferred_backend: str = "auto"
 
-        # Default backend policy: local Ollama + codex + gemini + agy enabled when found; claude disabled by default!
+        # Default backend policy: local Ollama + codex + agy enabled when found; claude disabled by default!
+        # (Gemini CLI is deprecated; Gemini Desktop GUI app is detected purely for status visibility.)
         self.enabled_backends: dict[str, bool] = {
             "ollama": True,
             "codex": True,
-            "gemini": True,
             "agy": True,
             "claude": False,
             "api": bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("GEMINI_API_KEY")),
@@ -85,20 +85,17 @@ class ProposerRouter:
         found = shutil.which(name)
         if found:
             return found
-        # Check common Windows install locations if PATH wasn't refreshed
         user_home = Path.home()
         candidates = {
-            "gemini": [
-                user_home / "AppData" / "Roaming" / "npm" / "gemini.cmd",
-                user_home / "AppData" / "Roaming" / "npm" / "gemini.ps1",
-                user_home / ".local" / "bin" / "gemini.exe",
-            ],
             "codex": [
                 user_home / "AppData" / "Roaming" / "npm" / "codex.cmd",
                 user_home / "AppData" / "Roaming" / "npm" / "codex.ps1",
             ],
             "agy": [
                 user_home / "AppData" / "Local" / "agy" / "bin" / "agy.exe",
+            ],
+            "gemini_desktop": [
+                user_home / "AppData" / "Local" / "Google" / "Gemini" / "Gemini.exe",
             ],
             "claude": [
                 user_home / ".local" / "bin" / "claude.exe",
@@ -133,10 +130,9 @@ class ProposerRouter:
             note=f"fast={self.fast_model}, deep={self.deep_model}, vision={self.vision_model}",
         )
         for cli_name, note in (
-            ("gemini", "Official Gemini CLI (subscription/login)"),
+            ("agy", "Official Antigravity CLI (Gemini backend)"),
             ("codex", "Official OpenAI Codex CLI (subscription/login)"),
-            ("agy", "Official Antigravity CLI"),
-            ("claude", "Official Claude Code CLI (disabled by default; enable via /backend enable claude)"),
+            ("claude", "Official Claude Code CLI (disabled by default)"),
         ):
             p = self._find_cli(cli_name)
             out[cli_name] = BackendStatus(
@@ -146,6 +142,14 @@ class ProposerRouter:
                 binary_or_url=p or "not_found",
                 note=note,
             )
+        gem_gui = self._find_cli("gemini_desktop")
+        out["gemini_gui"] = BackendStatus(
+            name="gemini_gui",
+            available=(gem_gui is not None),
+            enabled=False,
+            binary_or_url=gem_gui or "not_found",
+            note="Gemini Desktop GUI app (non-CLI; use agy or API for CLI automation)",
+        )
         has_api = bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("GEMINI_API_KEY"))
         out["api"] = BackendStatus(
             name="api",
@@ -169,14 +173,18 @@ class ProposerRouter:
         model: str,
         system: str = "",
         image_paths: list[Path] | None = None,
-        timeout_sec: float = 45.0,
+        timeout_sec: float = 25.0,
+        num_predict: int = 256,
     ) -> ProposerResponse:
+        import httpx
+
         t0 = time.perf_counter()
         payload: dict[str, Any] = {
             "model": model,
             "prompt": prompt,
             "stream": False,
-            "options": {"temperature": 0.3},
+            "think": False,
+            "options": {"temperature": 0.3, "num_predict": int(num_predict)},
         }
         if system:
             payload["system"] = system
@@ -188,14 +196,10 @@ class ProposerRouter:
             if imgs_b64:
                 payload["images"] = imgs_b64
         try:
-            body = json.dumps(payload).encode("utf-8")
-            req = urllib.request.Request(
-                f"{self.ollama_host}/api/generate",
-                data=body,
-                headers={"Content-Type": "application/json"},
-            )
-            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            timeout = httpx.Timeout(connect=3.0, read=float(timeout_sec), write=5.0, pool=3.0)
+            r = httpx.post(f"{self.ollama_host}/api/generate", json=payload, timeout=timeout)
+            r.raise_for_status()
+            data = r.json()
             txt = str(data.get("response", "")).strip()
             return ProposerResponse(
                 ok=bool(txt),
@@ -214,7 +218,7 @@ class ProposerRouter:
                 error=str(exc),
             )
 
-    def _call_official_cli(self, name: str, prompt: str, *, timeout_sec: float = 90.0) -> ProposerResponse:
+    def _call_official_cli(self, name: str, prompt: str, *, timeout_sec: float = 30.0) -> ProposerResponse:
         t0 = time.perf_counter()
         bin_path = self._find_cli(name)
         if not bin_path:
@@ -222,17 +226,12 @@ class ProposerRouter:
         if not self.enabled_backends.get(name, False):
             return ProposerResponse(ok=False, text="", backend=name, model=name, elapsed_ms=0.0, error="cli_disabled")
 
-        # Invoke official non-interactive CLI subcommands cleanly
+        # Invoke official non-interactive CLI subcommands cleanly with stdin=DEVNULL (NEVER hang on TTY prompt!)
         if name == "codex":
             if bin_path.lower().endswith(".ps1"):
                 cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", bin_path, "exec", prompt]
             else:
                 cmd = [bin_path, "exec", prompt]
-        elif name == "gemini":
-            if bin_path.lower().endswith(".ps1"):
-                cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", bin_path, "-p", prompt]
-            else:
-                cmd = [bin_path, "-p", prompt]
         elif name == "claude":
             cmd = [bin_path, "-p", prompt]
         elif name == "agy":
@@ -243,11 +242,12 @@ class ProposerRouter:
         try:
             proc = subprocess.run(
                 cmd,
+                stdin=subprocess.DEVNULL,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                timeout=timeout_sec,
+                timeout=min(float(timeout_sec), 30.0),
                 check=False,
             )
             out = (proc.stdout or "").strip()
@@ -294,14 +294,28 @@ class ProposerRouter:
                 fallback_used=True,
             )
 
-        # Vision tier always prefers local VLM (`qwen3-vl:4b-instruct`) first!
+        # Vision tier strictly uses local VLM (`qwen3-vl:4b-instruct`, fast 12s timeout) and NEVER falls through to text CLIs!
         if tier == "vision" or image_paths:
             if self.enabled_backends.get("ollama", True):
                 res = self._call_ollama(
-                    prompt, model=self.vision_model, system=system, image_paths=image_paths, timeout_sec=60.0
+                    prompt,
+                    model=self.vision_model,
+                    system=system,
+                    image_paths=image_paths,
+                    timeout_sec=12.0,
+                    num_predict=120,
                 )
                 if res.ok:
                     return res
+            return ProposerResponse(
+                ok=False,
+                text="",
+                backend="ollama",
+                model=self.vision_model,
+                elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                error="vision_timeout_or_unavailable",
+                fallback_used=True,
+            )
 
         # Explicit backend selection
         if choice == "ollama":

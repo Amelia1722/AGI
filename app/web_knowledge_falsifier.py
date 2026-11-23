@@ -50,13 +50,17 @@ class WebSearchAuditReport:
 
 
 _DOMAIN_RELIABILITY: dict[str, float] = {
-    "ja.wikipedia.org": 0.84,
-    "en.wikipedia.org": 0.86,
+    "store.steampowered.com": 0.92,
+    "news.google.com": 0.86,
+    "www.youtube.com": 0.85,
+    "news.ycombinator.com": 0.82,
+    "ja.wikipedia.org": 0.78,
+    "en.wikipedia.org": 0.80,
     "arxiv.org": 0.92,
     "docs.python.org": 0.95,
     "developer.mozilla.org": 0.94,
-    "github.com": 0.82,
-    "api.duckduckgo.com": 0.78,
+    "github.com": 0.84,
+    "api.duckduckgo.com": 0.75,
     "local": 0.90,
 }
 
@@ -82,16 +86,16 @@ _TREND_LEXICON: dict[str, tuple[str, int]] = {
 
 
 def compute_provenance_rank(reliability: float, timestamp_iso: str, *, ref_date: dt.date | None = None) -> float:
-    """Recency-weighted provenance score aligned with Step 5B's timestamp-ordinal weighting."""
+    """Freshness-aware provenance score: strongly prioritizes recent 2026 live news/Steam/YouTube over stale pages."""
     today = ref_date or dt.date.today()
     try:
         d = dt.date.fromisoformat(timestamp_iso[:10])
         age_days = max(0, (today - d).days)
     except Exception:
-        age_days = 365
-    # Smooth exponential recency decay (half-life ~540 days) combined with domain reliability
-    recency = 0.5 ** (age_days / 540.0)
-    return round(float(0.65 * reliability + 0.35 * recency), 4)
+        age_days = 730
+    # Crisp 180-day recency half-life so fresh 2026 trends decisively outrank multi-year-old encyclopedia pages!
+    recency = 0.5 ** (age_days / 180.0)
+    return round(float(0.55 * reliability + 0.45 * recency), 4)
 
 
 def detect_contradictions(docs: list[ProvenanceWebDoc]) -> list[ContradictionAlert]:
@@ -308,31 +312,81 @@ class WebKnowledgeFalsifier:
                 d.provenance_score = compute_provenance_rank(d.reliability, d.timestamp_iso)
                 docs.append(d)
         else:
+            from app.knowledge_harvester import KnowledgeHarvester, LocalKnowledgeCorpus
+
             docs.extend(self._search_local_docs(query))
+            # Instant (< 5ms) search over harvested SQLite FTS5 corpus (Steam/News/YouTube/HN)!
+            corpus = LocalKnowledgeCorpus()
+            for rec in corpus.search(query, limit=4):
+                dom = urllib.parse.urlparse(rec.url).netloc or rec.source
+                docs.append(
+                    ProvenanceWebDoc(
+                        doc_id=f"kb_{rec.record_id[:8]}",
+                        title=rec.title,
+                        snippet=rec.body[:280],
+                        url=rec.url,
+                        source_domain=dom,
+                        timestamp_iso=rec.published_iso,
+                        reliability=rec.reliability,
+                        provenance_score=compute_provenance_rank(rec.reliability, rec.published_iso),
+                    )
+                )
+
             if not offline:
                 from concurrent.futures import ThreadPoolExecutor
 
+                harv = KnowledgeHarvester(corpus=corpus, timeout_sec=self.timeout_sec)
                 has_ja = bool(re.search(r"[\u3040-\u9fff]", query))
-                headers = {"User-Agent": "NEURO-AIF-PersonalAGI/1.0 (https://github.com/Amelia1722/AGI)"}
+                headers = {"User-Agent": "NEURO-AIF-PersonalAGI/2.0 (https://github.com/Amelia1722/AGI)"}
                 with httpx.Client(timeout=self.timeout_sec, headers=headers, follow_redirects=True) as client:
-                    tasks = []
-                    with ThreadPoolExecutor(max_workers=3) as pool:
-                        if has_ja:
-                            tasks.append(pool.submit(self._fetch_wikipedia, client, query, lang="ja"))
-                        tasks.append(pool.submit(self._fetch_wikipedia, client, query, lang="en"))
-                        tasks.append(pool.submit(self._fetch_ddg_instant, client, query))
-                        for fut in tasks:
+                    with ThreadPoolExecutor(max_workers=5) as pool:
+                        f_gnews = pool.submit(harv._fetch_google_news_rss, client, query, lang="ja" if has_ja else "en")
+                        f_steam = pool.submit(harv._fetch_steam_store_and_reviews, client, query, max_review_apps=2)
+                        f_hn = pool.submit(harv._fetch_hacker_news, client, query)
+                        f_wiki = pool.submit(self._fetch_wikipedia, client, query, lang="ja" if has_ja else "en")
+
+                        fresh_recs = []
+                        for fut in (f_gnews, f_steam, f_hn):
                             try:
-                                docs.extend(fut.result(timeout=self.timeout_sec + 0.5))
+                                fresh_recs.extend(fut.result(timeout=self.timeout_sec + 1.0))
+                            except Exception:
+                                pass
+                        # Persist freshly discovered items into SQLite FTS5 corpus automatically!
+                        if fresh_recs:
+                            corpus.upsert_records(fresh_recs)
+                        for rec in fresh_recs[:10]:
+                            dom = urllib.parse.urlparse(rec.url).netloc or rec.source
+                            docs.append(
+                                ProvenanceWebDoc(
+                                    doc_id=f"live_{rec.record_id[:8]}",
+                                    title=rec.title,
+                                    snippet=rec.body[:280],
+                                    url=rec.url,
+                                    source_domain=dom,
+                                    timestamp_iso=rec.published_iso,
+                                    reliability=rec.reliability,
+                                    provenance_score=compute_provenance_rank(rec.reliability, rec.published_iso),
+                                )
+                            )
+                        # Only add Wikipedia encyclopedia hits as background if live results are sparse
+                        if len(fresh_recs) < 4:
+                            try:
+                                docs.extend(f_wiki.result(timeout=self.timeout_sec))
                             except Exception:
                                 pass
 
-        docs.sort(key=lambda d: -d.provenance_score)
-        contradictions = detect_contradictions(docs)
-        trends = extract_trend_signals(docs)
+        # Deduplicate by URL preserving highest provenance score
+        by_url: dict[str, ProvenanceWebDoc] = {}
+        for d in docs:
+            prev = by_url.get(d.url)
+            if prev is None or d.provenance_score > prev.provenance_score:
+                by_url[d.url] = d
+        uniq_docs = sorted(by_url.values(), key=lambda d: (-d.provenance_score, d.timestamp_iso), reverse=False)
+        contradictions = detect_contradictions(uniq_docs)
+        trends = extract_trend_signals(uniq_docs)
         return WebSearchAuditReport(
             query=query,
-            docs=docs[:8],
+            docs=uniq_docs[:8],
             contradictions=contradictions,
             trend_signals=trends,
             elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),

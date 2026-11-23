@@ -57,11 +57,11 @@ def test_m1_spec_and_zero_pickle_ast() -> None:
 def test_m1_proposer_router_defaults_and_offline_fallback() -> None:
     router = ProposerRouter(offline_only=True)
     statuses = router.discover_backends()
-    assert "ollama" in statuses and "codex" in statuses and "gemini" in statuses and "claude" in statuses
+    assert "ollama" in statuses and "codex" in statuses and "agy" in statuses and "claude" in statuses
     # Per user preference: claude MUST be disabled by default!
     assert statuses["claude"].enabled is False
     assert statuses["ollama"].enabled is True
-    assert statuses["gemini"].enabled is True
+    assert statuses["agy"].enabled is True
     assert statuses["codex"].enabled is True
 
     assert router.set_backend_enabled("claude", True) is True
@@ -175,11 +175,12 @@ def test_m1_orchestrator_all_engines_and_cli_smoke() -> None:
         # Clean up generated test artifact
         Path(r_sl.trace.artifacts[0]).unlink(missing_ok=True)
 
-        # 4. Automated Playtest Game Flow-Band Studio
+        # 4. Automated Playtest Game Studio (Godot 4.6 + 60fps HTML5 + preview.png!)
         r_gm = orch.handle_message("ゲームレベルを自動プレイテストで作って")
-        assert r_gm.trace.route == "game_falsify" and r_gm.trace.verified is True
-        assert r_gm.trace.artifacts and Path(r_gm.trace.artifacts[0]).is_file()
-        Path(r_gm.trace.artifacts[0]).unlink(missing_ok=True)
+        assert r_gm.trace.route == "game_studio_m2" and r_gm.trace.verified is True
+        assert r_gm.trace.artifacts and Path(r_gm.trace.artifacts[1]).is_file()
+        import shutil
+        shutil.rmtree(Path(r_gm.trace.artifacts[1]).parent, ignore_errors=True)
 
         # 5. Sleep & checkpoint persistence
         sl_rep = orch.sleep_and_persist()
