@@ -23,6 +23,7 @@ from typing import Any
 import numpy as np
 
 from app.game_studio_engine import GameStudioEngine, find_godot_binary
+from app.knowledge_corpus_builder import GENRE_TAXONOMY, GenreLawDatabase, MultiGenreCorpusBuilder
 from app.knowledge_harvester import KnowledgeHarvester, KnowledgeRecord, LocalKnowledgeCorpus
 from app.preference_ux_memory import ABQuestion, DualPreferenceUXMemory
 from app.proposer_router import ProposerRouter
@@ -80,7 +81,9 @@ class PersonalAGIOrchestrator:
         self.memory = DualPreferenceUXMemory(trend_alpha=0.25, max_skills=32)
         self.executor = ToolExecutionProtocol()
         self.kb_corpus = LocalKnowledgeCorpus()
+        self.law_db = GenreLawDatabase(db_path=self.kb_corpus.db_path)
         self.harvester = KnowledgeHarvester(corpus=self.kb_corpus)
+        self.corpus_builder = MultiGenreCorpusBuilder(corpus=self.kb_corpus, law_db=self.law_db)
         self.web_rag = WebKnowledgeFalsifier(local_docs_dir=REPO_ROOT / "sandbox_outputs" / "knowledge")
         self.opt_agent = Step6BToolSynthesisAgent(mode="step6b_full", use_rag=True, enable_dual_falsification=True, executor=self.executor)
         self.creative_agent = Step6CShowcaseAgent(mode="neuro_aif_step6c_full", max_repair_iters=4)
@@ -376,6 +379,128 @@ class PersonalAGIOrchestrator:
             lines.append("- 最新取得ハイライト:\n" + "\n".join(f"  - {t}" for t in summary.top_titles[:5]))
         return OrchestratorReply(text="\n".join(lines), trace=tr)
 
+    def run_multi_genre_harvest(
+        self,
+        genres_arg: str = "",
+        *,
+        mock_by_genre: dict[str, list[KnowledgeRecord]] | None = None,
+    ) -> OrchestratorReply:
+        """Batch-harvest multiple genres (Steam + Reviews + News + YouTube + HN) and update Genre Law Cards DB."""
+        genres: list[str] | None = None
+        if genres_arg.strip() and genres_arg.strip().lower() != "all":
+            genres = [g.strip() for g in re.split(r"[,;\s]+", genres_arg.strip()) if g.strip()]
+        rep = self.corpus_builder.harvest_all_genres(
+            genres,
+            offline=(self.offline_only and mock_by_genre is None),
+            mock_by_genre=mock_by_genre,
+        )
+        # Ingest aggregated trend signals into DualPreferenceUXMemory!
+        all_cards = self.law_db.list_cards()
+        for c in all_cards[:4]:
+            if any(p["id"] == "snappy_dash_and_dodge" for p in c.fun_pillars[:2]):
+                self.memory.ingest_trend_signals({"control_feel=0": 0.4, "pacing=0": 0.3})
+            if any(a["id"] == "avoid_cluttered_low_visibility" for a in c.anti_patterns[:2]):
+                self.memory.ingest_trend_signals({"density=0": 0.4})
+
+        tr = TurnAuditTrace(
+            route="multi_genre_harvest",
+            system_tier="System2",
+            backend="multi_genre_corpus_builder",
+            model="steam_reviews_gnews_yt_hn",
+            verified=True,
+            falsification_iters=1,
+            elapsed_ms=round(rep.elapsed_sec * 1000.0, 2),
+            details={
+                "genres": rep.genres_crawled,
+                "fetched": rep.total_fetched,
+                "inserted_new": rep.total_inserted_new,
+                "corpus_total": rep.corpus_total_records,
+                "law_cards_updated": rep.law_cards_updated,
+                "per_genre": rep.per_genre_counts,
+            },
+        )
+        self.last_trace = tr
+        lines = [
+            f"🌍 **大規模マルチジャンル知識ハーベスト＆法則DB構築完了** (`{rep.elapsed_sec:.1f}s`)",
+            f"- 収集ジャンル (`{len(rep.genres_crawled)}` 種): `{', '.join(rep.genres_crawled)}`",
+            f"- 取得件数: `{rep.total_fetched}` 件 / 新規登録: **`+{rep.total_inserted_new}`** 件 / 累計知識DB: **`{rep.corpus_total_records}`** 件",
+            f"- 更新されたジャンル別「面白さ・UI/UX 法則カード」: **`{rep.law_cards_updated}`** ジャンル",
+            f"- ジャンル別内訳: `{rep.per_genre_counts}`",
+            "- 💡 `/laws` で全ジャンルの法則サマリ、`/laws roguelike` 等で詳細カードを確認できます。",
+        ]
+        return OrchestratorReply(text="\n".join(lines), trace=tr)
+
+    def query_genre_laws(self, genre: str = "") -> OrchestratorReply:
+        t0 = time.perf_counter()
+        g = genre.strip().lower()
+        if g:
+            card = self.law_db.get_card(g)
+            elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
+            tr = TurnAuditTrace(
+                route="genre_laws",
+                system_tier="System1",
+                backend="genre_law_db",
+                model="sqlite_law_cards",
+                verified=(card is not None),
+                falsification_iters=1,
+                elapsed_ms=elapsed,
+                details={"genre": g, "found": card is not None},
+            )
+            self.last_trace = tr
+            if card is None:
+                avail = ", ".join(sorted(GENRE_TAXONOMY.keys()))
+                return OrchestratorReply(
+                    text=f"⚠️ ジャンル `{g}` の法則カードはまだ未構築です。利用可能ジャンル: `{avail}`（`/harvest-all` で一括構築）",
+                    trace=tr,
+                )
+            lines = [
+                f"📘 **ジャンル法則カード: {card.label}** (`更新: {card.updated_iso}`, `{elapsed:.2f} ms`)",
+                f"- 分析サンプル: Steam `{card.sample_games_count}` タイトル / プレイヤーレビュー `{card.sample_reviews_count}` 件 / 平均好評率 **`{card.avg_approval_rate*100:.1f}%`**",
+            ]
+            if card.top_hits:
+                hits_s = ", ".join(f"{h['name']} ({h['approval_rate']*100:.0f}%)" for h in card.top_hits[:4])
+                lines.append(f"- 代表ヒット作: {hits_s}")
+            if card.fun_pillars:
+                lines.append("- **面白さの核心法則（Fun Pillars）**:")
+                for p in card.fun_pillars[:4]:
+                    lines.append(f"  - `{p['id']}` (根拠 `{p['evidence_score']}`): {p['rule_ja']}")
+            if card.ux_design_rules:
+                lines.append("- **UI / UX・操作性の成功則**:")
+                for u in card.ux_design_rules[:3]:
+                    lines.append(f"  - `{u['id']}` (根拠 `{u['evidence_score']}`): {u['rule_ja']}")
+            if card.anti_patterns:
+                lines.append("- **低評価レビューから抽出した絶対回避アンチパターン**:")
+                for a in card.anti_patterns[:4]:
+                    lines.append(f"  - `{a['id']}` (根拠 `{a['evidence_score']}`): {a['rule_ja']}")
+            if card.trend_keywords:
+                lines.append(f"- 頻出トレンド語: `{', '.join(card.trend_keywords[:8])}`")
+            return OrchestratorReply(text="\n".join(lines), trace=tr)
+
+        cards = self.law_db.list_cards()
+        elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
+        tr = TurnAuditTrace(
+            route="genre_laws",
+            system_tier="System1",
+            backend="genre_law_db",
+            model="sqlite_law_cards",
+            verified=True,
+            falsification_iters=1,
+            elapsed_ms=elapsed,
+            details={"cards_count": len(cards)},
+        )
+        self.last_trace = tr
+        if not cards:
+            return OrchestratorReply(text="まだジャンル法則カードがありません。`/harvest-all` を実行してください。", trace=tr)
+        lines = [f"📚 **構築済みジャンル別・面白さ＆UI/UX 法則データベース** (`{len(cards)}` ジャンル, `{elapsed:.2f} ms`)"]
+        for c in cards:
+            top_f = c.fun_pillars[0]["id"] if c.fun_pillars else "-"
+            top_a = c.anti_patterns[0]["id"] if c.anti_patterns else "-"
+            lines.append(
+                f"- **`{c.genre}`** ({c.label}): タイトル `{c.sample_games_count}` / レビュー `{c.sample_reviews_count}` / "
+                f"平均好評 `{c.avg_approval_rate*100:.0f}%` | 最重要面白さ: `{top_f}` | 最大回避点: `{top_a}`"
+            )
+        return OrchestratorReply(text="\n".join(lines), trace=tr)
+
     def query_knowledge_corpus(self, query: str) -> OrchestratorReply:
         t0 = time.perf_counter()
         hits = self.kb_corpus.search(query, limit=8)
@@ -402,9 +527,17 @@ class PersonalAGIOrchestrator:
         design_prof = self.memory.get_blended_profile("design")
         ux_prof = self.memory.get_blended_profile("ux")
 
-        # Ground game mechanics directly in harvested Steam/YouTube/News knowledge base!
+        # Ground game mechanics directly in BOTH harvested FTS5 docs AND structured Genre Law Cards!
         kb_hits = self.kb_corpus.search(concept + " roguelike dungeon game", limit=20)
         praised, complaints = self.harvester.distill_design_insights(kb_hits)
+        law_card = self.law_db.get_card("roguelike") or self.law_db.get_card("action_rpg")
+        if law_card is not None:
+            for item in law_card.fun_pillars[:3]:
+                if item["id"] not in praised:
+                    praised.append(item["id"])
+            for item in law_card.anti_patterns[:3]:
+                if item["id"] not in complaints:
+                    complaints.append(item["id"])
 
         rep = self.game_studio.build_and_verify_game(
             concept,

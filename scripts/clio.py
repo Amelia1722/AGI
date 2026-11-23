@@ -59,6 +59,7 @@ def _render_status(console: Console, orch: PersonalAGIOrchestrator) -> None:
             f"[bold]Design Taste:[/bold] `{d_prof}` (H={orch.memory.design_filter.entropy():.2f} bits)\n"
             f"[bold]UX / Game-Feel:[/bold] `{u_prof}` (H={orch.memory.ux_filter.entropy():.2f} bits)\n"
             f"[bold]Knowledge DB (FTS5):[/bold] `{orch.kb_corpus.count_records()}` records | "
+            f"[bold]Genre Law Cards:[/bold] `{len(orch.law_db.list_cards())}` genres | "
             f"[bold]Skill Bank:[/bold] `{len(orch.memory.skill_rag.skills)}` verified skills | "
             f"[bold]Sleep Cycles:[/bold] `{orch.memory.sleep_cycles}`",
             title="Personal Memory, Knowledge DB & Game Engine State",
@@ -84,7 +85,9 @@ def _handle_slash(console: Console, orch: PersonalAGIOrchestrator, line: str) ->
                 "/status                     — バックエンド・知識DB・Godot 検出・選好状態を表示\n"
                 "/backend <auto|ollama|ollama9b|codex|agy|claude|offline>\n"
                 "/backend enable|disable <name> — 各公式 CLI の有効/無効切替\n"
-                "/harvest <topic>            — Steam/レビュー/Google News/YouTube/HN を大量収集し SQLite FTS5 へ蓄積\n"
+                "/harvest <topic>            — 単一トピックを Steam/News/YouTube/HN から収集\n"
+                "/harvest-all [genres|all]   — 10ジャンル一括大量収集＋「面白さ・UI/UX 法則DB」自動構築\n"
+                "/laws [genre]               — ジャンル別「面白さ・UI/UX・回避アンチパターン」法則カードを表示\n"
                 "/kb <query>                 — 蓄積したローカル知識 DB を < 5ms で即時検索\n"
                 "/search <query>             — 最新ライブ検索（Google News + Steam + HN + 知識DB）＋矛盾反証\n"
                 "/run <python_code>          — OS 隔離サンドボックスで Python を安全実行\n"
@@ -106,6 +109,16 @@ def _handle_slash(console: Console, orch: PersonalAGIOrchestrator, line: str) ->
     if cmd == "/harvest":
         topic = arg or "roguelike indie game 2026"
         reply = orch.run_knowledge_harvest(topic)
+        console.print(Markdown(reply.text))
+        return True
+
+    if cmd == "/harvest-all":
+        reply = orch.run_multi_genre_harvest(arg or "all")
+        console.print(Markdown(reply.text))
+        return True
+
+    if cmd == "/laws":
+        reply = orch.query_genre_laws(arg)
         console.print(Markdown(reply.text))
         return True
 
@@ -277,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
         from prompt_toolkit.completion import WordCompleter
 
         completer = WordCompleter(
-            ["/help", "/status", "/backend", "/harvest", "/kb", "/search", "/run", "/game", "/open", "/slide", "/pref", "/ab", "/trend", "/sleep", "/trace", "/exit"],
+            ["/help", "/status", "/backend", "/harvest", "/harvest-all", "/laws", "/kb", "/search", "/run", "/game", "/open", "/slide", "/pref", "/ab", "/trend", "/sleep", "/trace", "/exit"],
             ignore_case=True,
         )
         session: PromptSession[str] | None = PromptSession(completer=completer)
