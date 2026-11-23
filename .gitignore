@@ -30,6 +30,7 @@ vertex-neon-cli/
 .venv*/
 venv*/
 
-# Isolated solver virtualenv & sandbox workspace (G2 / D5 / Step 6B)
+# Isolated solver virtualenv & sandbox workspace (G2 / D5 / Step 6B / Personal AGI CLI)
 .venv_solvers/
 .sandbox_tmp/
+sandbox_outputs/

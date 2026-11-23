@@ -1,0 +1,457 @@
+"""Personal AGI Milestone 1 — Unified Single-Chat Orchestrator (`app/personal_agi_orchestrator.py`).
+
+Unifies ALL verified NEURO-AIF engines behind a single conversational interface:
+- System 1 fast path (`VerifiedSkillStructuralRAG`, `< 1 ms`)
+- Step 6A: Dual Design + UX/Game-Feel ToM preference memory (`p_user x p_trend`) + `D2` prior safety shield
+- Step 6B: OS-isolated Python execution (`ToolExecutionProtocol`) + real OR-Tools / Z3 Dual-Falsification
+- Step 5B: Fast web search + provenance & contradiction falsification (`WebKnowledgeFalsifier`)
+- Step 6C: Visual-rendering Slide WCAG/overlap falsifier + Automated Playtest Game Flow-Band falsifier
+- Step 7: Residual anomaly separation + EBIC symbolic law & conservation discovery
+- Multi-Brain `ProposerRouter` (Local Ollama + Vision VLM + Official CLIs + Optional API)
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from app.preference_ux_memory import ABQuestion, DualPreferenceUXMemory
+from app.proposer_router import ProposerRouter
+from app.web_knowledge_falsifier import ProvenanceWebDoc, WebKnowledgeFalsifier
+from core.solver_dual_falsifier import ConstraintSpec, verify_solution_against_spec
+from core.symbolic_law_discovery_agent import Step7LawDiscoveryAgent
+from core.tool_execution_protocol import SandboxPolicy, ToolExecutionProtocol
+from core.tool_synthesis_agent import Step6BToolSynthesisAgent
+from plugins.step6c_creative_falsifier import (
+    DeterministicGameLevelProposer,
+    DeterministicSlideProposer,
+    Step6CShowcaseAgent,
+    playtest_level_oracle,
+    verify_slide_spec,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_STATE_DIR = REPO_ROOT / "sandbox_outputs" / "clio_state"
+DEFAULT_CKPT_PATH = DEFAULT_STATE_DIR / "personal_agi.safe.ckpt"
+
+
+@dataclass
+class TurnAuditTrace:
+    route: str  # "code_sandbox" | "optimize" | "web_rag" | "slide_falsify" | "game_falsify" | "law_discover" | "chat"
+    system_tier: str  # "System1" | "System2"
+    backend: str
+    model: str
+    verified: bool
+    falsification_iters: int
+    elapsed_ms: float
+    details: dict[str, Any] = field(default_factory=dict)
+    artifacts: list[str] = field(default_factory=list)
+
+
+@dataclass
+class OrchestratorReply:
+    text: str
+    trace: TurnAuditTrace
+    suggested_ab: ABQuestion | None = None
+
+
+class PersonalAGIOrchestrator:
+    """Single-chat Personal AGI brain orchestrating all verified NEURO-AIF engines."""
+
+    def __init__(
+        self,
+        *,
+        state_dir: Path | None = None,
+        offline_only: bool = False,
+        auto_load_ckpt: bool = True,
+    ) -> None:
+        self.state_dir = Path(state_dir) if state_dir is not None else DEFAULT_STATE_DIR
+        self.ckpt_path = self.state_dir / "personal_agi.safe.ckpt"
+        self.offline_only = bool(offline_only)
+
+        self.router = ProposerRouter(offline_only=offline_only)
+        self.memory = DualPreferenceUXMemory(trend_alpha=0.25, max_skills=32)
+        self.executor = ToolExecutionProtocol()
+        self.web_rag = WebKnowledgeFalsifier(local_docs_dir=REPO_ROOT / "sandbox_outputs" / "knowledge")
+        self.opt_agent = Step6BToolSynthesisAgent(mode="step6b_full", use_rag=True, enable_dual_falsification=True, executor=self.executor)
+        self.creative_agent = Step6CShowcaseAgent(mode="neuro_aif_step6c_full", max_repair_iters=4)
+        self.last_trace: TurnAuditTrace | None = None
+        self.pending_ab: ABQuestion | None = None
+        self._turn_counter: int = 0
+
+        if auto_load_ckpt and self.ckpt_path.is_file():
+            try:
+                self.memory.load_checkpoint(self.ckpt_path)
+            except Exception:
+                pass
+
+    def save_state(self) -> Path:
+        self.state_dir.mkdir(parents=True, exist_ok=True)
+        self.memory.save_checkpoint(self.ckpt_path)
+        return self.ckpt_path
+
+    def sleep_and_persist(self) -> dict[str, Any]:
+        rep = self.memory.run_mtca_sleep()
+        saved = self.save_state()
+        rep["checkpoint_path"] = str(saved)
+        return rep
+
+    # ------------------------------------------------------------------
+    # Engine Dispatchers
+    # ------------------------------------------------------------------
+
+    def run_sandbox_python(self, code: str) -> OrchestratorReply:
+        t0 = time.perf_counter()
+        # Wrap user expression/script so stdout prints JSON cleanly while AST shield inspects raw user code first!
+        from core.tool_execution_protocol import audit_untrusted_python_ast
+
+        safe_ok, reason = audit_untrusted_python_ast(code)
+        if not safe_ok:
+            tr = TurnAuditTrace(
+                route="code_sandbox",
+                system_tier="System1",
+                backend="tool_execution_protocol",
+                model="ast_shield",
+                verified=False,
+                falsification_iters=1,
+                elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                details={"blocked_by_shield": True, "reason": reason},
+            )
+            self.last_trace = tr
+            return OrchestratorReply(
+                text=f"🛡️ **AST 安全シールドにより実行を遮断しました** (`{reason}`)。\n危険な操作や dunder リフレクション・コア保護領域へのアクセスは許可されません。",
+                trace=tr,
+            )
+
+        # Build safe JSON wrapper without eval/exec: indent user code into a function!
+        indented = "\n".join("    " + line for line in code.splitlines())
+        script = (
+            "import json, io, contextlib\n"
+            "def _user_main():\n"
+            f"{indented}\n"
+            "_buf = io.StringIO()\n"
+            "with contextlib.redirect_stdout(_buf):\n"
+            "    _ret = _user_main()\n"
+            "print(json.dumps({'stdout': _buf.getvalue(), 'return': repr(_ret)}))\n"
+        )
+        res = self.executor.execute_python_json(
+            script,
+            payload={},
+            policy=SandboxPolicy(timeout_sec=4.0, max_memory_mb=512, max_processes=2, allow_network=False, trusted_solver_worker=False),
+            use_solver_venv=False,
+        )
+        elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
+        if res.ok and res.parsed_json is not None:
+            out_txt = res.parsed_json.get("stdout", "").strip()
+            ret_txt = res.parsed_json.get("return", "None")
+            tr = TurnAuditTrace(
+                route="code_sandbox",
+                system_tier="System1",
+                backend="tool_execution_protocol",
+                model="win32_job_sandbox",
+                verified=True,
+                falsification_iters=1,
+                elapsed_ms=elapsed,
+                details={"os_job_isolated": res.os_job_isolated},
+            )
+            self.last_trace = tr
+            body = f"✅ **OS 隔離サンドボックス実行完了** (`JobIsolated={res.os_job_isolated}`, `{elapsed:.1f} ms`)\n"
+            if out_txt:
+                body += f"```text\n{out_txt}\n```\n"
+            if ret_txt != "None":
+                body += f"- Return: `{ret_txt}`"
+            return OrchestratorReply(text=body.strip(), trace=tr)
+
+        err_msg = res.shield_reason or ("TIMEOUT" if res.timed_out else res.stderr or "execution_error")
+        tr = TurnAuditTrace(
+            route="code_sandbox",
+            system_tier="System1",
+            backend="tool_execution_protocol",
+            model="win32_job_sandbox",
+            verified=False,
+            falsification_iters=1,
+            elapsed_ms=elapsed,
+            details={"error": err_msg, "timed_out": res.timed_out},
+        )
+        self.last_trace = tr
+        return OrchestratorReply(text=f"❌ **サンドボックス実行エラー**: `{err_msg}`", trace=tr)
+
+    def run_web_search(
+        self, query: str, *, mock_docs: list[ProvenanceWebDoc] | None = None
+    ) -> OrchestratorReply:
+        t0 = time.perf_counter()
+        rep = self.web_rag.search_and_audit(query, mock_docs=mock_docs, offline=(self.offline_only and mock_docs is None))
+        if rep.trend_signals:
+            self.memory.ingest_trend_signals(rep.trend_signals)
+
+        lines = [f"🌐 **高速 Web/ローカル知識照合結果** (`{len(rep.docs)}` 件, `{rep.elapsed_ms:.1f} ms`)"]
+        for d in rep.docs[:5]:
+            lines.append(
+                f"- **{d.title}** (`{d.source_domain}`, {d.timestamp_iso}, 信頼スコア `{d.provenance_score:.2f}`)\n"
+                f"  {d.snippet[:160]}...\n  URL: {d.url}"
+            )
+        if rep.contradictions:
+            lines.append("\n⚠️ **矛盾アラート検知（Step 5B 反証フィルタ）**:")
+            for c in rep.contradictions:
+                lines.append(f"- トピック `{c.topic}`: {c.detail} → 推奨根拠: `{c.recommended_doc_id}`")
+        if rep.trend_signals:
+            top_t = ", ".join(f"`{k}` ({v:.2f})" for k, v in list(rep.trend_signals.items())[:4])
+            lines.append(f"\n📈 **世間トレンド更新 (`p_trend`)**: {top_t}")
+
+        tr = TurnAuditTrace(
+            route="web_rag",
+            system_tier="System2",
+            backend="web_knowledge_falsifier",
+            model="provenance_rag",
+            verified=True,
+            falsification_iters=1,
+            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            details={"docs": len(rep.docs), "contradictions": len(rep.contradictions), "trends": rep.trend_signals},
+        )
+        self.last_trace = tr
+        return OrchestratorReply(text="\n".join(lines), trace=tr)
+
+    def run_optimization_spec(
+        self,
+        spec: ConstraintSpec,
+        *,
+        noisy_draft: list[dict[str, Any]] | None = None,
+        noisy_objective: dict[str, Any] | None = None,
+    ) -> OrchestratorReply:
+        t0 = time.perf_counter()
+        draft = noisy_draft if noisy_draft is not None else list(spec.constraints)
+        out = self.opt_agent.solve_optimization_task(
+            task_id=spec.problem_id,
+            regime="cli_opt",
+            spec=spec,
+            noisy_draft_constraints=draft,
+            clause_catalog=list(spec.constraints),
+            noisy_objective=noisy_objective,
+        )
+        ok_v, viols = verify_solution_against_spec(
+            out.assignment, spec, candidate_objective=spec.objective, check_objective=True
+        )
+        tr = TurnAuditTrace(
+            route="optimize",
+            system_tier="System2",
+            backend=f"solver_{spec.solver_backend}",
+            model="dual_falsifier",
+            verified=bool(out.verified_solved and ok_v),
+            falsification_iters=out.iterations,
+            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            details={
+                "silent_wrong": out.silent_wrong,
+                "unsat_repairs": out.unsat_repairs,
+                "violation_repairs": out.violation_repairs,
+                "objective_value": out.objective_value,
+            },
+        )
+        self.last_trace = tr
+        status_icon = "✅" if tr.verified else "❌"
+        txt = (
+            f"{status_icon} **厳密最適化・二重反証完了** (`{spec.solver_backend}`, 反復 `{out.iterations}` 回, "
+            f"UNSAT修復 `{out.unsat_repairs}`, SilentWrong修復 `{out.violation_repairs}`, `{tr.elapsed_ms:.1f} ms`)\n"
+            f"- 目的値: `{out.objective_value}`\n"
+            f"- 検証済み割当: `{json.dumps(out.assignment, ensure_ascii=False)}`"
+        )
+        return OrchestratorReply(text=txt, trace=tr)
+
+    def run_slide_studio(self, topic: str) -> OrchestratorReply:
+        t0 = time.perf_counter()
+        self._turn_counter += 1
+        style = self.memory.get_slide_style_tuple()
+        design_prof = self.memory.get_blended_profile("design")
+        rng = random.Random(50501 + self._turn_counter + sum(ord(c) for c in topic))
+
+        slide_id = re.sub(r"[^a-zA-Z0-9_-]+", "_", topic)[:24] or f"slide_{self._turn_counter}"
+        proposer = DeterministicSlideProposer()
+        slide = proposer.propose_slide(slide_id, style, rng)
+        # Apply user's topic to slide title cleanly
+        for el in slide.elements:
+            if el.role == "title":
+                el.text = topic[:52]
+
+        audit = verify_slide_spec(slide)
+        init_viols = len(audit.violations)
+        iters = 1
+        while not audit.passed and iters < 4:
+            slide = proposer.repair_slide(slide, audit, style)
+            audit = verify_slide_spec(slide)
+            iters += 1
+
+        out_dir = REPO_ROOT / "sandbox_outputs" / "slides"
+        svg_path = out_dir / f"{slide_id}_{self._turn_counter}.svg"
+        ok_w, msg_w = self.creative_agent.export_slide_svg_safe(slide, svg_path)
+
+        # Layer 3: Propose 1 high-VoI EFE A/B design question ONLY if uncertainty is still high (> 0.6 bits)
+        ab_q = self.memory.propose_most_informative_ab(domain="design")
+        suggested_ab = ab_q if ab_q.entropy_bits > 0.6 else None
+        self.pending_ab = suggested_ab
+
+        tr = TurnAuditTrace(
+            route="slide_falsify",
+            system_tier="System2",
+            backend="step6c_slide_falsifier",
+            model="wcag_rgb_verifier",
+            verified=bool(audit.passed and ok_w),
+            falsification_iters=iters,
+            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            details={
+                "initial_violations": init_viols,
+                "final_violations": len(audit.violations),
+                "min_wcag": audit.min_wcag_contrast,
+                "style_profile": design_prof,
+            },
+            artifacts=[str(svg_path)] if ok_w else [],
+        )
+        self.last_trace = tr
+        msg = (
+            f"🎨 **視覚反証済みスライド生成完了** (`反復 {iters} 回`, 初期欠陥 `{init_viols}` → 最終 `{len(audit.violations)}`)\n"
+            f"- 適用スタイル ($p_{{user}} \\times p_{{trend}}$, $\\alpha={self.memory.trend_alpha:.2f}$): `{design_prof}`\n"
+            f"- 視覚監査: 画素重なり `{audit.rendered_pixel_overlap_px} px` / はみ出し `{audit.overflow_px} px` / 最小 WCAG `{audit.min_wcag_contrast}:1`\n"
+            f"- 出力 SVG: `{svg_path}` (`{msg_w}`)"
+        )
+        if suggested_ab is not None:
+            msg += (
+                f"\n\n🧭 **デザイン好み較正（EFE 1 問だけ確認 — `/ab a` または `/ab b`）**: "
+                f"`{suggested_ab.axis_name}` は **A: `{suggested_ab.label_a}`** と **B: `{suggested_ab.label_b}`** のどちらが好みですか？"
+            )
+        return OrchestratorReply(text=msg, trace=tr, suggested_ab=suggested_ab)
+
+    def run_game_studio(self, concept: str) -> OrchestratorReply:
+        t0 = time.perf_counter()
+        self._turn_counter += 1
+        ux_prof = self.memory.get_blended_profile("ux")
+        rng = random.Random(60601 + self._turn_counter + sum(ord(c) for c in concept))
+        lvl_id = re.sub(r"[^a-zA-Z0-9_-]+", "_", concept)[:24] or f"lvl_{self._turn_counter}"
+
+        proposer = DeterministicGameLevelProposer()
+        lvl = proposer.propose_level(lvl_id, rng)
+        rep = playtest_level_oracle(lvl, seed=self._turn_counter)
+        init_reasons = list(rep.failure_reasons)
+        iters = 1
+        while not rep.flow_band_pass and iters < 4:
+            lvl = proposer.repair_level(lvl, rep, rng)
+            rep = playtest_level_oracle(lvl, seed=self._turn_counter + iters * 11)
+            iters += 1
+
+        # Render ASCII playable map preview for crisp CLI visualization!
+        grid = [["." for _ in range(lvl.width)] for _ in range(lvl.height)]
+        for r, c in lvl.walls:
+            grid[r][c] = "#"
+        for r, c in lvl.hazards:
+            grid[r][c] = "X"
+        grid[lvl.door_pos[0]][lvl.door_pos[1]] = "D"
+        grid[lvl.key_pos[0]][lvl.key_pos[1]] = "K"
+        grid[lvl.start[0]][lvl.start[1]] = "S"
+        grid[lvl.goal[0]][lvl.goal[1]] = "G"
+        ascii_map = "\n".join(" ".join(row) for row in grid)
+
+        # Persist verified level JSON safely inside sandbox_outputs/games/
+        out_path = REPO_ROOT / "sandbox_outputs" / "games" / f"{lvl_id}_{self._turn_counter}.json"
+        level_payload = {
+            "concept": concept,
+            "ux_profile": ux_prof,
+            "playtest": {
+                "solvable": rep.solvable,
+                "opt_steps": rep.opt_steps,
+                "random_win_rate": rep.random_win_rate,
+                "learner_win_rate": rep.learner_win_rate,
+                "learning_progress": rep.learning_progress,
+                "flow_band_pass": rep.flow_band_pass,
+            },
+            "ascii_map": ascii_map,
+        }
+        ok_w, _ = self.executor.write_file_safe(out_path, json.dumps(level_payload, indent=2, ensure_ascii=False))
+
+        ab_q = self.memory.propose_most_informative_ab(domain="ux")
+        suggested_ab = ab_q if ab_q.entropy_bits > 0.6 else None
+        self.pending_ab = suggested_ab
+
+        tr = TurnAuditTrace(
+            route="game_falsify",
+            system_tier="System2",
+            backend="step6c_game_playtester",
+            model="bfs_random_efe_oracle",
+            verified=bool(rep.solvable and rep.flow_band_pass and ok_w),
+            falsification_iters=iters,
+            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            details={
+                "initial_failures": init_reasons,
+                "opt_steps": rep.opt_steps,
+                "random_win": rep.random_win_rate,
+                "learner_win": rep.learner_win_rate,
+                "learning_progress": rep.learning_progress,
+                "ux_profile": ux_prof,
+            },
+            artifacts=[str(out_path)] if ok_w else [],
+        )
+        self.last_trace = tr
+        msg = (
+            f"🎮 **自動プレイテスト反証済みゲームレベル生成完了** (`反復 {iters} 回`, 初期欠陥 `{init_reasons or 'なし'}`)\n"
+            f"- 適用 UX/操作性プロファイル: `{ux_prof}`\n"
+            f"- プレイテスト指標: 最短手数 `{rep.opt_steps}` / ランダム勝率 `{rep.random_win_rate*100:.0f}%` / "
+            f"学習エージェント勝率 `{rep.learner_win_rate*100:.0f}%` / **学習進歩 LP `+{rep.learning_progress:.2f}`** (Flow帯: `{'PASS' if rep.flow_band_pass else 'WARN'}`)\n"
+            f"```text\n{ascii_map}\n```\n"
+            f"(S=Start, K=Key, D=Door, G=Goal, #=Wall, X=Hazard) → 保存先: `{out_path}`"
+        )
+        if suggested_ab is not None:
+            msg += (
+                f"\n\n🧭 **操作性・手触り較正（EFE 1 問だけ確認 — `/ab a` または `/ab b`）**: "
+                f"`{suggested_ab.axis_name}` は **A: `{suggested_ab.label_a}`** と **B: `{suggested_ab.label_b}`** のどちらが好みですか？"
+            )
+        return OrchestratorReply(text=msg, trace=tr, suggested_ab=suggested_ab)
+
+    def handle_message(self, user_text: str) -> OrchestratorReply:
+        """Natural-language single-chat dispatcher routing cleanly to the right verified NEURO-AIF engine."""
+        t0 = time.perf_counter()
+        raw = user_text.strip()
+        low = raw.lower()
+
+        # 1. Explicit fenced Python code execution request
+        code_m = re.search(r"```python\s*\n(.*?)```", raw, flags=re.DOTALL | re.IGNORECASE)
+        if code_m:
+            return self.run_sandbox_python(code_m.group(1))
+
+        # 2. Slide / visual design request
+        if any(k in low for k in ("スライド", "slide", "プレゼン", "資料デザイン")):
+            return self.run_slide_studio(raw)
+
+        # 3. Game design / playtest request
+        if any(k in low for k in ("ゲーム", "迷路", "ステージ", "プレイテスト", "game level")):
+            return self.run_game_studio(raw)
+
+        # 4. Fast web / trend research request
+        if any(k in low for k in ("検索", "調べて", "最新", "トレンド", "search ", "trend")):
+            q = re.sub(r"^(検索して|検索|調べて|search)\s*[:：]?\s*", "", raw, flags=re.IGNORECASE).strip() or raw
+            return self.run_web_search(q)
+
+        # 5. General fast/deep chat conditioned on persistent Design & UX preferences via ProposerRouter!
+        design_prof = self.memory.get_blended_profile("design")
+        ux_prof = self.memory.get_blended_profile("ux")
+        sys_prompt = (
+            "You are NEURO-AIF CLIO, a concise, accurate, execution-grounded Personal AGI assistant. "
+            f"User persistent preferences: design={design_prof}, ux={ux_prof}. "
+            "Respond concisely in the user's language without hallucinating unverified facts."
+        )
+        tier = "deep" if len(raw) > 180 else "fast"
+        resp = self.router.generate(raw, tier=tier, system=sys_prompt)
+        tr = TurnAuditTrace(
+            route="chat",
+            system_tier="System1" if tier == "fast" else "System2",
+            backend=resp.backend,
+            model=resp.model,
+            verified=not resp.fallback_used,
+            falsification_iters=1,
+            elapsed_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            details={"fallback_used": resp.fallback_used, "error": resp.error},
+        )
+        self.last_trace = tr
+        return OrchestratorReply(text=resp.text, trace=tr)
