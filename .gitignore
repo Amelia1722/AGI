@@ -29,3 +29,7 @@ neon-*/
 vertex-neon-cli/
 .venv*/
 venv*/
+
+# Isolated solver virtualenv & sandbox workspace (G2 / D5 / Step 6B)
+.venv_solvers/
+.sandbox_tmp/
