@@ -62,6 +62,7 @@ FROZEN_STEP1_5B_FILES: tuple[str, ...] = (
 )
 
 FAST_SUITES: tuple[str, ...] = (
+    "audit/test_step6a_tom_preference.py",
     "audit/test_failure_regression_bank.py",
     "audit/test_step55_unified_integration.py",
     "audit/test_step5b_knowledge_falsification.py",
@@ -76,6 +77,7 @@ EXTERNAL_SUITES: tuple[str, ...] = (
 )
 
 FULL_SUITES: tuple[str, ...] = (
+    "audit/test_step6a_tom_preference.py",
     "audit/test_failure_regression_bank.py",
     "audit/test_step55_unified_integration.py",
     "audit/test_obstructed_maze_compound.py",
