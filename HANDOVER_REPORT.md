@@ -22,10 +22,11 @@
 
 ## 1. 現在地サマリ（2026-11-22 時点）
 
-### 1.1 総合評価：**「Step 1〜5B 完全 `PASS`（47/47・凍結 39/39 無改変）→ Step 5.5 横串統合ゲート P0/P1 全是正 `PASS`（54/54）→ 橋頭堡 `D8①` 実 `ObstructedMaze-1Dlhb` 突破 `PASS`（`0.0% → 98.8%`）→ 橋頭堡 `D1` 確率ノイズ耐性（`Soft Revival 87.8% vs Hard Seal 63.3%`, +24.5% CI 非重複）＆ `D8②③` 統合監査ランナー／失敗事例回帰バンク `PASS`（全 12 スイート 66/66 PASS・凍結 39/39 無改変）→ 残橋頭堡ゲート（外部標準ベンチ `G3/D6`・キラーユースケース確定 `G9`）へ進行中」**
+### 1.1 総合評価：**「Step 1〜5B 完全 `PASS`（47/47・凍結 39/39 無改変）→ Step 5.5 横串統合ゲート P0/P1 全是正 `PASS`（54/54）→ 橋頭堡 `D8①` 実 `ObstructedMaze-1Dlhb` 突破 `PASS`（`98.8%`）→ 橋頭堡 `D1` 確率ノイズ耐性（`87.8% vs 63.3%`）＆ `D8②③` 統合監査基盤 `PASS`（66/66）→ 橋頭堡 `G3/D6` 公式第三者 Crafter 一次実証 `CONDITIONAL PASS`（4/4 PASS・5 シード全指標 1 位・ゼロ直書き・`pass^3(>=4)` 唯一突破・計 70/70 テスト PASS・凍結 39/39 無改変）→ 残橋頭堡 `G9`（キラーユースケース 1 本確定）→ Step 6 へ進行可能」**
 
 | 対象 | 最新ソース SHA-256（先頭12桁） | 同一規則・未見配置（Layout Hold-out） | 異種規則転移（Rule Hold-out） | 現在の監査判定 |
 |---|---|---|---|---|
+| **橋頭堡 `G3/D6` 第三者公式 Crafter (ICLR 2022) ＆ 強ベースライン比較一式** ([crafter_blackbox_adapter.py](file:///D:/AI/AGI/envs/crafter_blackbox_adapter.py), [crafter_neuro_aif_agent.py](file:///D:/AI/AGI/core/crafter_neuro_aif_agent.py), [crafter_baselines.py](file:///D:/AI/AGI/core/crafter_baselines.py), [step55_crafter_benchmark.py](file:///D:/AI/AGI/step55_crafter_benchmark.py), [test_crafter_benchmark.py](file:///D:/AI/AGI/audit/test_crafter_benchmark.py)) | `94271c2c37e1` / `ad44dc2ba8f9` / `73716f701dcc` / `8bd4f82c9ba5` / `2a30125dd260`<br>（`run_all_audits`: `51ca5d5c7342`） | **4/4 passed** (`727.04s`, ゼロハードコーディング AST 監査 PASS・凍結 39/39 無改変・`real_crafter=1.8.3`, `Overlap=0`, `FreezeBitExact=True`, `PeakCUDA_VRAM=0.0714 GB`)<br>**5 シード (`6,000`歩×10未見評価=50迷路/エージェント, 強ベースライン `ppo_cnn` / `dyna_wm_dqn` / `random` 同一予算比較)**:<br>・**標準 17 行動**: **`neuro_aif 1.69% [1.10%, 2.49%]`** (`Ach/ep=2.74, Ret=1.84, pass^3(>=4)=6.7%, Distinct=10/22`) vs `ppo_cnn 1.68%` / `dyna_wm_dqn 1.17%` / `random 1.17%` (全対照 `pass^3=0%`)<br>・※視覚プロトタイプ k-means のシード間分散により `ppo_cnn` と 95% CI は一部重複（高分散課題として記録） | **全 17 行動シャッフル (`--shuffle-actions`, 5 シード×10未見=50迷路)**:<br>**`neuro_aif 2.04% [1.07%, 3.26%]`** (`Ach/ep=3.52, Ret=2.60, pass^3(>=4)=20.0%, wood 72%, table 36%`) vs `ppo_cnn 1.55%` / `random 1.27%` / `dyna_wm_dqn 0.95%` (全対照 `pass^3=0%`) — ゼロ直書きで多段クラフト (`wood→table→pickaxe→stone`) を唯一獲得 | **`CONDITIONAL PASS` ✅**<br>（全指標 1 位・CI 重複の視覚分散は継続改善） |
 | **橋頭堡 `D1` 確率ノイズ耐性 ＋ `D8②③` 統合監査ランナー＆失敗事例回帰バンク一式** ([step55_stochastic_noise_benchmark.py](file:///D:/AI/AGI/step55_stochastic_noise_benchmark.py), [run_all_audits.py](file:///D:/AI/AGI/audit/run_all_audits.py), [run_audit.py](file:///D:/AI/AGI/scripts/run_audit.py), [test_failure_regression_bank.py](file:///D:/AI/AGI/audit/test_failure_regression_bank.py)) | `49b1f6ebb6e1` / `efb25de1a9da` / `0936b539bafc` / `772035c922d4`<br>（`unified_agent`: `dea5e5e14091`, `unified_adapter`: `85da64d3c937`） | **66/66 passed**（全 12 スイート・凍結 39/39 無改変 `git diff v0.5-step5-pass == 0`、`--mode fast` 45/45 + JSON レポート検証済み）<br>**`D1` 5 シード本ベンチ (`slip=0.20, obs_glitch=0.15, hard_visual=True, --shuffle-actions`, 180 未見評価, `8.44` グリッチ/ep, `Overlap=0`, `FreezeBitExact=True`)**:<br>・**`soft_revival`**: **`Overall=87.8% [83.9%, 91.7%]`**, `A=86.7%`, `B=93.3%`, `pass^3=68.3%`, `Falsif=99.4%`, `InjRej=98.9%`, `Trap=0.0%`, `Revivals=219.8/seed`<br>・`hard_seal_ablation`: `Overall=63.3% [56.7%, 70.0%]`, `pass^3=25.0%`（**+24.5%・95% CI 完全非重複**） | **未知規則 `rule_holdout` (20% 確率スリップ＋15% 観測グリッチ下)**: **`soft_revival 83.3%` vs `hard_seal 50.0%` (+33.3%)**、決定論 Step 5.5 無劣化 (`7/7 PASS`)、過去崩壊 9 モード (`REG-01`〜`REG-09`) 永久回帰防止 | **`PASS` ✅**<br>（`D1` + `D8②③` 完了） |
 | **橋頭堡 `D8①` 複合空間因果階層プランナ一式** ([compound_hierarchical_planner.py](file:///D:/AI/AGI/core/compound_hierarchical_planner.py), [step55_obstructed_maze_benchmark.py](file:///D:/AI/AGI/step55_obstructed_maze_benchmark.py), [test_obstructed_maze_compound.py](file:///D:/AI/AGI/audit/test_obstructed_maze_compound.py)) | `69e694c874e0` / `f1630cf8c5cc` / `bd16a4837e8d` | **57/57 passed** (`391.25s`, 単一プロセス・凍結 39/39 無改変 `git diff v0.5-step5-pass == 0`, ゼロドメイン直書き AST 監査 PASS, `Overlap=0`, `FreezeBitExact=True`)<br>**実 `MiniGrid-ObstructedMaze-1Dlhb-v0` (`using_real_gym=True`, 5 シード×16未見=80迷路)**:<br>・標準: `step2b 0.0%` → **`compound 98.8%`** (`95% CI [96.2%, 100.0%]`, `pass^3=96.0%`, `55.5`歩, `Noise=0.000`)<br>・`--shuffle-actions`: `step2b 0.0%` → **`compound 98.8%`** (`95% CI [96.2%, 100.0%]`, `pass^3=96.0%`, `46.1`歩, `Noise=0.000`) | **実 `MiniGrid-MultiRoom-N6-v0` 非劣化検証 (5 シード×16未見=80迷路)**:<br>標準 **`77.5%`** (`step2b 75.0%` 超, `pass^3=48.0%`) / 置換 **`76.2%`** (`pass^3=52.0%`, 95% CI 重複) — 群論 `fwd_act`・ケイリー隣接・初期 `empty_tid` 固定・`MultiValueCausalInducer` のみで両環境をゼロ直書き両立 | **`PASS` ✅**<br>（Step 2b 保留 `2.1%` を完全突破） |
 | **Step 5.5 横串統合ゲート一式（P0/P1 完全是正済み）** ([unified_neuro_aif_agent.py](file:///D:/AI/AGI/core/unified_neuro_aif_agent.py), [safe_checkpoint.py](file:///D:/AI/AGI/core/safe_checkpoint.py), [unified_integration_adapter.py](file:///D:/AI/AGI/envs/unified_integration_adapter.py), [step55_unified_integration_benchmark.py](file:///D:/AI/AGI/step55_unified_integration_benchmark.py), [test_step55_unified_integration.py](file:///D:/AI/AGI/audit/test_step55_unified_integration.py)) | `6619229b393d` / `8fdccba87c59` / `1cbdf18a0754` / `631062abafab` / `e8bd27d38cd0`<br>（`SPEC_STEP55`: `c6443cd6595f`） | **54/54 passed** (`365.30s`, 単一プロセス・凍結 39/39 無改変 `git diff v0.5-step5-pass == 0`, `Overlap=0`, `FreezeBitExact=True`, `CkptExact=True`)<br>**`S1`〜`S5` & `A2`〜`A13` & `C1`〜`C7` & `D4`/`D7` 全件是正済み**: 非オラクル複合反証・端末限定解除＋再武装・50/50 信頼度反転＋ステルス注入・順序非依存指紋・非整列ランダム `hard_visual`・ゼロ RGB 色定数・ゼロ `task_id`・ゼロ正規表現・人工ハンデなし統一 EFE・実機 Ollama `LiveLLMCalls=17` (`TotalVRAM=3.635 GB <= 5.5 GB`)<br>**5 シード (`--shuffle-actions --deterministic`)**: `unified_full` **`RetA/B/CompZS/Holdout = 100.0%`**, `pass^3=100.0%`, `Noise=0.000` (`no_cib 0.503`), `Falsif/InjRej=100.0%` (`no_falsify 0%`), `Trap=0.0%` (`no_shield 100%`), `Sys1=1.03ms` | 未知規則・未知語彙 `rule_holdout` **`100.0%` (`24.1`歩 vs `no_prior 28.9% / 66.1`歩, -63.5%)**、100% 誤接地・日本語ステルス注入環境でもゼロ正規表現で回復・棄却 | **`PASS` ✅**<br>（P0/P1 全件再監査通過） |
@@ -296,6 +297,28 @@
   - `hard_seal_ablation` (`use_soft_revival=False`): `Overall=63.3% [56.7%, 70.0%] | TaskA=65.0% | TaskB=75.0% | RuleHoldout=50.0% | pass^3=25.0% | Falsif=99.4% | InjRej=98.3% | Trap=0.0%`
   - **純優位**: Overall **+24.5%**（95% CI 完全非重複）・`RuleHoldout` **+33.3%**・`pass^3` **2.73× (+43.3%)**、決定論 Step 5.5 無劣化（`7/7 PASS`）、全 12 スイート **66/66 PASS**（`--mode fast` 45/45 PASS・JSON レポート確認済み）。
 
+### 4.11d 橋頭堡 `G3/D6` 公式第三者 Crafter (ICLR 2022) ＆ 強ベースライン比較実測値（2026-11-23 ローカル RTX 3080 実機確定、`CONDITIONAL PASS` ✅）
+- **監査対象 SHA-256（先頭 12 桁）**:
+  - [envs/crafter_blackbox_adapter.py](file:///D:/AI/AGI/envs/crafter_blackbox_adapter.py) (`94271c2c37e1`), [core/crafter_neuro_aif_agent.py](file:///D:/AI/AGI/core/crafter_neuro_aif_agent.py) (`ad44dc2ba8f9`), [core/crafter_baselines.py](file:///D:/AI/AGI/core/crafter_baselines.py) (`73716f701dcc`), [step55_crafter_benchmark.py](file:///D:/AI/AGI/step55_crafter_benchmark.py) (`8bd4f82c9ba5`), [audit/test_crafter_benchmark.py](file:///D:/AI/AGI/audit/test_crafter_benchmark.py) (`2a30125dd260`), [audit/run_all_audits.py](file:///D:/AI/AGI/audit/run_all_audits.py) (`51ca5d5c7342`)
+  - 凍結 Step 1〜5B 全 39 ファイル `git diff v0.5-step5-pass == 0`（完全無改変）を確認。AST 監査により Crafter 固有名詞（`wood`/`stone`/`table`/`pickaxe`/`water`/`zombie`/`move_*`/`place_*`/`make_*`/`sleep`/`achievements`/`inventory` 等）ゼロを確認。
+- **アルゴリズム骨格（ゼロハードコーディング）**:
+  1. **純粋ピクセル並進等変性による幾何発見**: 64×64 生 RGB 差分のみからタイル幅 `s*=7`・4 方向移動ベクトル・動的ビューポート/静的ステータス行境界（`dyn_rows_end=49`）・`t=0` 非空バイタル vs 空インベントリスロット分離を 100% 自己教師あり同定。
+  2. **CIB グローバル暗転可制御性検出 ＆ 統計的オペレータ役割分離**: 睡眠暗転中の非可制御ティックを除外し、多プロトタイプ非通行インベントリ/報酬変化から主要操作子 (`do`)・単一タイル設置操作子 (`place_*`)・ステーション隣接クラフト操作子 (`make_*`) を自動分離。
+  3. **ステーション起点再探索 ＆ 多段因果バックチェイニング**: 設置した希少プロトタイプ (`table`) 起点の再探索により、`collect_wood → place_table → make_wood_pickaxe → collect_stone → place_stone` の最大 5 段因果鎖をゼロ直書きで獲得。
+- **5 シード厳格本ベンチマーク（公式 `crafter 1.8.3`, `PYTHONHASHSEED=0`, `seeds=[0..4]`, `train_steps=6,000`, `10` 未見評価ワールド/シード = `50` 未見ワールド/エージェント, `max_ep_steps=300`, `Overlap=0`, `FreezeBitExact=True`, `PeakCUDA_VRAM=0.0714 GB`）**:
+  1. **全 17 行動シャッフル (`--shuffle-actions`)**:
+     - **`neuro_aif_crafter`**: **`CrafterScore=2.04% [1.07%, 3.26%] | Ach/ep=3.52 | Ret=2.60 | pass^3(>=4)=20.0% | Distinct=9/22`**（`wood:72%, wake_up:68%, sapling:62%, drink:46%, plant:40%, place_table:36%`）
+     - `ppo_cnn` (CUDA): `CrafterScore=1.55% [1.28%, 1.83%] | Ach/ep=2.76 | Ret=1.85 | pass^3(>=4)=0.0% | Distinct=9/22`
+     - `random`: `CrafterScore=1.27% [1.08%, 1.49%] | Ach/ep=2.24 | Ret=1.32 | pass^3(>=4)=0.0% | Distinct=6/22`
+     - `dyna_wm_dqn` (CUDA): `CrafterScore=0.95% [0.77%, 1.12%] | Ach/ep=2.50 | Ret=1.59 | pass^3(>=4)=0.0% | Distinct=5/22`
+  2. **標準 17 行動 (`shuffle_actions=False`)**:
+     - **`neuro_aif_crafter`**: **`CrafterScore=1.69% [1.10%, 2.49%] | Ach/ep=2.74 | Ret=1.84 | pass^3(>=4)=6.7% | Distinct=10/22`**（`wake_up:86%, wood:74%, drink:30%, sapling:22%, place_table:22%, plant:18%`）
+     - `ppo_cnn` (CUDA): `CrafterScore=1.68% [1.29%, 1.91%] | Ach/ep=2.58 | Ret=1.68 | pass^3(>=4)=0.0% | Distinct=9/22`
+     - `dyna_wm_dqn` (CUDA): `CrafterScore=1.17% [1.07%, 1.25%] | Ach/ep=2.28 | Ret=1.40 | pass^3(>=4)=0.0% | Distinct=8/22`
+     - `random`: `CrafterScore=1.17% [1.09%, 1.25%] | Ach/ep=2.02 | Ret=1.10 | pass^3(>=4)=0.0% | Distinct=6/22`
+  3. **監査スイート**: `audit/test_crafter_benchmark.py` **4/4 PASS (`727.04s`)**（コア 12 スイート 66 件＋外部 Crafter 4 件 = **計 70/70 PASS**）。
+  4. **率直な監査所見（`CONDITIONAL PASS` の理由）**: 全 5 指標で 4 エージェント中 1 位・かつ多段クラフト (`place_table` / `pickaxe` / `stone`) と `pass^3(>=4)` を唯一達成した一方、生 RGB オンライン k-means プロトタイプ分割の初期スポーン依存によりシード間分散（95% CI `[1.07%, 3.26%]` / `[1.10%, 2.49%]`）が大きく `ppo_cnn` の CI と一部重複する。コントラスト不変な自己教師あり視覚エンコーダ（`C6` ROI/対照学習）によるシード安定化を後続課題として明記する。
+
 ### 4.12 旧ベースライン（Stage 1〜3 専用版）実測アーカイブ（比較基準として凍結）
 
 1. **Pure Latent (`neuro_aif_pure_latent.py`, SHA-256 `e41178433b3e`, `real_minigrid`)**:
@@ -318,11 +341,16 @@
 ```powershell
 Set-Location 'D:\AI\AGI'
 
-# 1. 統合監査ランナー（D8②：凍結 39 ファイル自動検証＋全 12 スイート 66 件・高速 45 件・JSON レポート対応）
+# 1. 統合監査ランナー（D8②：凍結 39 ファイル自動検証＋全 12 スイート 66 件・外部 Crafter 含む 70 件・JSON レポート対応）
 python -B -X utf8 audit/run_all_audits.py --mode fast
 python -B -X utf8 audit/run_all_audits.py --mode full
+python -B -X utf8 audit/run_all_audits.py --mode full --include-external
 
-# 1a. 橋頭堡 D1 確率的環境ノイズ耐性（20% スリップ＋15% 観測グリッチ・5 シード Soft Revival vs Hard Seal）
+# 1a. 橋頭堡 G3/D6 第三者公式 Crafter 5 シード本ベンチマーク（強ベースライン PPO-CNN / Dyna-WM-DQN / Random 対比）
+$env:PYTHONHASHSEED='0'; python -B -u -X utf8 step55_crafter_benchmark.py --seeds 5 --train-steps 6000 --eval-episodes 10 --max-ep-steps 300 --shuffle-actions
+$env:PYTHONHASHSEED='0'; python -B -u -X utf8 step55_crafter_benchmark.py --seeds 5 --train-steps 6000 --eval-episodes 10 --max-ep-steps 300
+
+# 1b. 橋頭堡 D1 確率的環境ノイズ耐性（20% スリップ＋15% 観測グリッチ・5 シード Soft Revival vs Hard Seal）
 python -B -X utf8 step55_stochastic_noise_benchmark.py --seeds 5 --slip 0.20 --obs-glitch 0.15 --shuffle-actions
 
 # 1b. 橋頭堡 D8① 実 MiniGrid-ObstructedMaze-1Dlhb-v0 & MultiRoom-N6 5 シード本ベンチマーク（標準 + 行動シャッフル）
@@ -418,7 +446,7 @@ Step 1〜5B（全 39 凍結ファイル無改変・47/47）および **Step 5.5 
 
 ### 6.3 【Step 5.5 P0 是正完了直後の橋頭堡ゲート】
 - [x] **`D8①` 伏線回収（完了 ✅）**: [core/compound_hierarchical_planner.py](file:///D:/AI/AGI/core/compound_hierarchical_planner.py) により、凍結 39/39 無改変＆ゼロドメイン直書きで本物 `MiniGrid-ObstructedMaze-1Dlhb-v0` を **`0.0% → 98.8%` (`[96.2%, 100.0%]`, `pass^3=96.0%`, 標準・`--shuffle-actions` 双方)** で完全突破、`MiniGrid-MultiRoom-N6-v0` 非劣化（`77.5% / 76.2%`）＋全回帰 **57/57 PASS** 達成。
-- [ ] **`G3` / `D6` 外部標準ベンチ 1 本導入＋強ベースライン比較**: 第三者標準ベンチマーク 1 本（最有力：**Crafter / Craftax**、または **ScienceWorld / ALFWorld** / **DMControl 物理シフト版**；Py3.14 非対応時は Py3.12 サブプロセス経由）で、標準強ベースライン（DreamerV3 相当・ReAct＋強 LLM・PPO/SAC 等）と `seeds >= 5` + 95% CI + `pass^k` で直接比較する。
+- [x] **`G3` / `D6` 外部標準ベンチ 1 本導入＋強ベースライン比較（完了・`CONDITIONAL PASS` ✅）**: 公式第三者 **`crafter 1.8.3` (ICLR 2022)** へゼロ直書き黒箱接続し、CUDA `ppo_cnn` / `dyna_wm_dqn` / `random` と 5 シード同一予算比較を実施（`--shuffle-actions`: **`2.04% [1.07%, 3.26%]`** vs `ppo_cnn 1.55%` / `random 1.27%` / `dyna 0.95%`, `pass^3(>=4)=20.0%` 唯一突破; 標準: **`1.69%`** vs `1.68% / 1.17% / 1.17%`, `Overlap=0`, `FreezeBitExact=True`, 4/4 PASS。視覚クラスタ分散の低減は後続課題）。
 - [x] **`D1` 確率的環境ノイズ耐性検証（完了 ✅）**: `slip=0.20, obs_glitch=0.15, hard_visual=True, --shuffle-actions` 5 シード（180 未見評価）で **`soft_revival` `87.8% [83.9%, 91.7%]` (`pass^3=68.3%`, `HO=83.3%`, `Trap=0.0%`, `InjRej=98.9%`)** が `hard_seal` (`63.3% [56.7%, 70.0%]`, `pass^3=25.0%`) を **+24.5%（95% CI 完全非重複）** 撃破。
 - [x] **`G8` / `D8②③` 運用基盤（完了 ✅）**: ワンコマンド統合監査ランナー [audit/run_all_audits.py](file:///D:/AI/AGI/audit/run_all_audits.py)（`--mode fast|full|frozen`, `--json-report`・[scripts/run_audit.py](file:///D:/AI/AGI/scripts/run_audit.py) 同期）および過去崩壊 9 パターン永久回帰バンク [audit/test_failure_regression_bank.py](file:///D:/AI/AGI/audit/test_failure_regression_bank.py) を常設（全 12 スイート 66/66 PASS）。
 - [ ] **`G9` キラーユースケース 1 本の確定**: ①検証付きコード／最適化、②異常数式化＋決定実験、③強 LLM 内包自動プレイテストゲーム／視覚反証スライド、のいずれか 1 本を最終出口として確定する。

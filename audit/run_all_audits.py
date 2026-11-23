@@ -71,6 +71,10 @@ FAST_SUITES: tuple[str, ...] = (
     "audit/test_step2a_adapter.py",
 )
 
+EXTERNAL_SUITES: tuple[str, ...] = (
+    "audit/test_crafter_benchmark.py",
+)
+
 FULL_SUITES: tuple[str, ...] = (
     "audit/test_failure_regression_bank.py",
     "audit/test_step55_unified_integration.py",
@@ -144,6 +148,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Git baseline tag for frozen-file immutability verification.",
     )
     parser.add_argument(
+        "--include-external",
+        action="store_true",
+        help="Include third-party external benchmark suites (e.g. audit/test_crafter_benchmark.py).",
+    )
+    parser.add_argument(
         "--json-report",
         default=None,
         help="Optional output path for structured JSON audit report.",
@@ -167,6 +176,8 @@ def main(argv: list[str] | None = None) -> int:
         return rc_frozen
 
     base = list(FAST_SUITES if args.mode in ("fast", "smoke") else FULL_SUITES)
+    if args.include_external:
+        base = list(EXTERNAL_SUITES) + base
     suites = list(args.extra) + base
     rc_test, elapsed = run_pytest(suites)
     report["suites"] = suites
