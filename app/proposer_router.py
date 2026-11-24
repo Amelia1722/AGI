@@ -176,31 +176,64 @@ class ProposerRouter:
         timeout_sec: float = 25.0,
         num_predict: int = 256,
     ) -> ProposerResponse:
+        import io
         import httpx
 
         t0 = time.perf_counter()
-        payload: dict[str, Any] = {
-            "model": model,
-            "prompt": prompt,
-            "stream": False,
-            "think": False,
-            "options": {"temperature": 0.3, "num_predict": int(num_predict)},
-        }
-        if system:
-            payload["system"] = system
+        imgs_b64: list[str] = []
         if image_paths:
-            imgs_b64: list[str] = []
+            from PIL import Image
+
             for p in image_paths:
-                if Path(p).is_file():
-                    imgs_b64.append(base64.b64encode(Path(p).read_bytes()).decode("ascii"))
-            if imgs_b64:
-                payload["images"] = imgs_b64
+                pp = Path(p)
+                if not pp.is_file():
+                    continue
+                try:
+                    # Downscale large screenshots cleanly to <=480px JPEG (4x-8x faster ViT inference on local GPU!)
+                    with Image.open(pp) as im:
+                        rgb = im.convert("RGB")
+                        if rgb.width > 480:
+                            nh = max(64, int(round(rgb.height * (480.0 / rgb.width))))
+                            rgb = rgb.resize((480, nh))
+                        buf = io.BytesIO()
+                        rgb.save(buf, format="JPEG", quality=84)
+                        imgs_b64.append(base64.b64encode(buf.getvalue()).decode("ascii"))
+                except Exception:
+                    imgs_b64.append(base64.b64encode(pp.read_bytes()).decode("ascii"))
+
         try:
             timeout = httpx.Timeout(connect=3.0, read=float(timeout_sec), write=5.0, pool=3.0)
-            r = httpx.post(f"{self.ollama_host}/api/generate", json=payload, timeout=timeout)
-            r.raise_for_status()
-            data = r.json()
-            txt = str(data.get("response", "")).strip()
+            if imgs_b64:
+                # Use `/api/chat` for multimodal vision models (`qwen3-vl`) for fast, structured responses!
+                msgs: list[dict[str, Any]] = []
+                if system:
+                    msgs.append({"role": "system", "content": system})
+                msgs.append({"role": "user", "content": prompt, "images": imgs_b64})
+                payload: dict[str, Any] = {
+                    "model": model,
+                    "messages": msgs,
+                    "stream": False,
+                    "think": False,
+                    "options": {"temperature": 0.2, "num_predict": int(num_predict)},
+                }
+                r = httpx.post(f"{self.ollama_host}/api/chat", json=payload, timeout=timeout)
+                r.raise_for_status()
+                data = r.json()
+                txt = str((data.get("message") or {}).get("content", "")).strip()
+            else:
+                payload = {
+                    "model": model,
+                    "prompt": prompt,
+                    "stream": False,
+                    "think": False,
+                    "options": {"temperature": 0.3, "num_predict": int(num_predict)},
+                }
+                if system:
+                    payload["system"] = system
+                r = httpx.post(f"{self.ollama_host}/api/generate", json=payload, timeout=timeout)
+                r.raise_for_status()
+                data = r.json()
+                txt = str(data.get("response", "")).strip()
             return ProposerResponse(
                 ok=bool(txt),
                 text=txt,
@@ -294,7 +327,7 @@ class ProposerRouter:
                 fallback_used=True,
             )
 
-        # Vision tier strictly uses local VLM (`qwen3-vl:4b-instruct`, fast 12s timeout) and NEVER falls through to text CLIs!
+        # Vision tier strictly uses local VLM (`qwen3-vl:4b-instruct`, downscaled <=480px JPEG) and NEVER falls through to text CLIs!
         if tier == "vision" or image_paths:
             if self.enabled_backends.get("ollama", True):
                 res = self._call_ollama(
@@ -302,8 +335,8 @@ class ProposerRouter:
                     model=self.vision_model,
                     system=system,
                     image_paths=image_paths,
-                    timeout_sec=12.0,
-                    num_predict=120,
+                    timeout_sec=35.0,
+                    num_predict=420,
                 )
                 if res.ok:
                     return res

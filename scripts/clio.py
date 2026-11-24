@@ -95,7 +95,8 @@ def _handle_slash(console: Console, orch: PersonalAGIOrchestrator, line: str) ->
                 "/search <query>             — 最新ライブ検索（Google News + Steam + HN + 知識DB）＋矛盾反証\n"
                 "/run <python_code>          — OS 隔離サンドボックスで Python を安全実行\n"
                 "/game <concept>             — 知識DB接地＋Godot 4.6 プロジェクト＆60fps HTML5 生成＋3層反証\n"
-                "/open [godot|html|last]     — 生成したゲームを Godot 4.6 またはブラウザで即時起動\n"
+                "/polish [要望]              — VLM視覚批評(`qwen3-vl`)＋ワンクリック自動改善（色・視認性・HUD・手触り）\n"
+                "/open [godot|html|compare]  — 生成ゲームを Godot 4.6 / ブラウザ / Before-After比較画像で即時起動\n"
                 "/slide <topic>              — 視覚/WCAG 反証済みスライド SVG 生成\n"
                 "/pref                       — 学習済みデザイン・操作性プロファイルを表示\n"
                 "/ab [a|b]                   — EFE 最小質問（A/B 2択）で好み・操作性を高速更新\n"
@@ -161,12 +162,20 @@ def _handle_slash(console: Console, orch: PersonalAGIOrchestrator, line: str) ->
                 return True
             console.print("[yellow]Godot バイナリが見つかりません。`/open html` を試してください。[/yellow]")
             return True
-        path_to_open = orch.last_html_path if target == "html" else (orch.last_artifact_path or orch.last_html_path)
+        if target == "compare":
+            path_to_open = orch.last_compare_png
+        else:
+            path_to_open = orch.last_html_path if target == "html" else (orch.last_artifact_path or orch.last_html_path)
         if path_to_open and Path(path_to_open).exists():
             os.startfile(path_to_open)  # type: ignore[attr-defined]
             console.print(f"[green]既定アプリで開きました:[/green] `{path_to_open}`")
         else:
-            console.print("[yellow]まだ開ける成果物がありません。先に `/game` または `/slide` を実行してください。[/yellow]")
+            console.print("[yellow]まだ開ける成果物がありません。先に `/game` または `/polish` を実行してください。[/yellow]")
+        return True
+
+    if cmd == "/polish":
+        reply = orch.run_visual_polish(arg)
+        console.print(Markdown(reply.text))
         return True
 
     if cmd == "/status":

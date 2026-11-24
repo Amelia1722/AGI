@@ -26,6 +26,7 @@ from app.game_studio_engine import GameStudioEngine, find_godot_binary
 from app.knowledge_corpus_builder import GENRE_TAXONOMY, GenreLawDatabase, MultiGenreCorpusBuilder
 from app.knowledge_harvester import KnowledgeHarvester, KnowledgeRecord, LocalKnowledgeCorpus
 from app.steam_10k_catalog import Steam10KCatalogDB, Steam10KHarvester, SteamGameEntry
+from app.visual_polish_loop import VisualPolishEngine
 from app.preference_ux_memory import ABQuestion, DualPreferenceUXMemory
 from app.proposer_router import ProposerRouter
 from app.web_knowledge_falsifier import ProvenanceWebDoc, WebKnowledgeFalsifier
@@ -91,10 +92,12 @@ class PersonalAGIOrchestrator:
         self.opt_agent = Step6BToolSynthesisAgent(mode="step6b_full", use_rag=True, enable_dual_falsification=True, executor=self.executor)
         self.creative_agent = Step6CShowcaseAgent(mode="neuro_aif_step6c_full", max_repair_iters=4)
         self.game_studio = GameStudioEngine(executor=self.executor, router=self.router, enable_vlm_critique=False)
+        self.visual_polisher = VisualPolishEngine(executor=self.executor, router=self.router)
         self.last_trace: TurnAuditTrace | None = None
         self.pending_ab: ABQuestion | None = None
         self.last_godot_dir: str | None = None
         self.last_html_path: str | None = None
+        self.last_compare_png: str | None = None
         self.last_artifact_path: str | None = None
         self._turn_counter: int = 0
 
@@ -679,7 +682,8 @@ class PersonalAGIOrchestrator:
             f"  - Flow 帯: ランダム勝率 `{rep.random_win_rate*100:.0f}%` → 戦術プレイヤー `{rep.tactical_win_rate*100:.0f}%` (**LP `+{rep.learning_progress:.2f}`**)\n"
             f"  - 図地コントラスト: `{rep.figure_ground_contrast}:1` / 視覚批評: {rep.visual_critique}\n"
             f"  - 適用メカニクス（知識DB `{len(kb_hits)}` 件参照）: `{rep.applied_mechanics}`\n"
-            f"- 🚀 **今すぐ実機プレイ**: `/open godot`（Godot 4.6 で起動） または `/open html`（ブラウザで 60fps 起動）"
+            f"- 🚀 **今すぐ実機プレイ**: `/open godot`（Godot 4.6 で起動） または `/open html`（ブラウザで 60fps 起動）\n"
+            f"- ✨ **VLM 視覚批評＆ワンクリック改善**: `/polish`（または `/polish サイバーパンクで派手に` 等）"
         )
         if suggested_ab is not None:
             msg += (
@@ -687,6 +691,124 @@ class PersonalAGIOrchestrator:
                 f"`{suggested_ab.axis_name}` は **A: `{suggested_ab.label_a}`** と **B: `{suggested_ab.label_b}`** のどちらが好みですか？"
             )
         return OrchestratorReply(text=msg, trace=tr, suggested_ab=suggested_ab)
+
+    def _resolve_latest_game_dir(self) -> Path | None:
+        if self.last_godot_dir:
+            cand = Path(self.last_godot_dir).parent
+            if (cand / "blueprint.json").is_file():
+                return cand
+        games_root = REPO_ROOT / "sandbox_outputs" / "games"
+        if not games_root.is_dir():
+            return None
+        cands = sorted(
+            [p.parent for p in games_root.glob("*/blueprint.json")],
+            key=lambda d: d.stat().st_mtime,
+            reverse=True,
+        )
+        return cands[0] if cands else None
+
+    def run_visual_polish(
+        self,
+        focus: str = "",
+        *,
+        game_dir: Path | None = None,
+        max_iters: int = 2,
+        run_godot_headless: bool = True,
+    ) -> OrchestratorReply:
+        """Milestone 3C: 1-Click VLM Visual Critique (`qwen3-vl`) + Autonomous Godot 4.6 & HTML5 Polish Loop."""
+        target_dir = Path(game_dir) if game_dir is not None else self._resolve_latest_game_dir()
+        if target_dir is None or not (target_dir / "blueprint.json").is_file():
+            # Automatically build a starter game first if none has been created yet!
+            self.run_game_studio("Key-Door Flow Dungeon", run_godot_headless=run_godot_headless)
+            target_dir = self._resolve_latest_game_dir()
+        assert target_dir is not None
+
+        law_card = self.law_db.get_card("roguelike") or self.law_db.get_card("action_rpg")
+        rep = self.visual_polisher.polish_game(
+            target_dir,
+            user_focus=focus,
+            law_card=law_card,
+            max_iters=max_iters,
+            run_godot_headless=run_godot_headless,
+        )
+        self.last_godot_dir = rep.godot_dir
+        self.last_html_path = rep.html_path
+        self.last_compare_png = rep.compare_png
+        self.last_artifact_path = rep.compare_png
+
+        # Persist winning aesthetic & snappy feel back into DualPreferenceUXMemory (`p_user` + `p_trend`)!
+        if rep.accepted_improvement:
+            theme_idx = 0 if rep.final_config.theme_key in ("dark", "cyberpunk_neon", "emerald_crypt", "crimson_citadel") else (1 if rep.final_config.theme_key == "light" else 2)
+            opts_d = np.array([[theme_idx, 0, 0], [(theme_idx + 1) % 3, 0, 0]], dtype=np.int32)
+            self.memory.design_filter.update_from_choice(opts_d, chosen_idx=0)
+            if rep.final_config.input_buffer_sec >= 0.12:
+                opts_u = np.array([[0, 0, 0], [1, 0, 0]], dtype=np.int32)
+                self.memory.ux_filter.update_from_choice(opts_u, chosen_idx=0)
+            self.memory.skill_rag.add_verified_skill(
+                category="visual_polish_recipe",
+                regime=rep.final_config.theme_key,
+                structural_features={
+                    "pixel_qa": rep.after_pixel.pixel_qa_score / 10.0,
+                    "vlm_score": rep.after_vlm.mean_score / 10.0,
+                    "composite": rep.after_composite / 10.0,
+                },
+                payload={
+                    "slug": rep.slug,
+                    "theme": rep.final_config.theme_key,
+                    "hud": rep.final_config.hud_style,
+                    "minimap": rep.final_config.show_minimap,
+                    "input_buffer_ms": int(rep.final_config.input_buffer_sec * 1000),
+                },
+                utility=min(1.0, rep.after_composite / 10.0),
+            )
+
+        tr = TurnAuditTrace(
+            route="visual_polish_vlm",
+            system_tier="System2",
+            backend="qwen3_vl_and_pixel_qa" if rep.after_vlm.used_vlm else "pixel_qa_and_godot4",
+            model=rep.after_vlm.model,
+            verified=bool(rep.js_syntax_ok and rep.bfs_solvable and (rep.godot_headless_ok or not run_godot_headless)),
+            falsification_iters=len(rep.iterations),
+            elapsed_ms=rep.elapsed_ms,
+            details={
+                "slug": rep.slug,
+                "used_vlm": rep.after_vlm.used_vlm,
+                "before_composite": rep.before_composite,
+                "after_composite": rep.after_composite,
+                "delta": rep.delta_composite,
+                "before_pixel": rep.before_pixel.pixel_qa_score,
+                "after_pixel": rep.after_pixel.pixel_qa_score,
+                "before_vlm": rep.before_vlm.mean_score,
+                "after_vlm": rep.after_vlm.mean_score,
+                "godot_headless_ok": rep.godot_headless_ok,
+                "js_syntax_ok": rep.js_syntax_ok,
+                "theme": rep.final_config.theme_key,
+            },
+            artifacts=[rep.compare_png, rep.preview_after, rep.godot_dir, rep.html_path],
+        )
+        self.last_trace = tr
+
+        vlm_badge = f"実機 VLM (`{rep.after_vlm.model}`)" if rep.after_vlm.used_vlm else "オフライン決定論 Pixel-QA"
+        applied_all = [c for it in rep.iterations if it.accepted for c in it.applied_changes]
+        lines = [
+            f"✨ **VLM 視覚批評＆ワンクリック自動改善完了** (`{rep.slug}` | `{vlm_badge}` | 反復 `{len(rep.iterations)}` 回 | `{rep.elapsed_ms:.0f} ms`)",
+            f"- **総合スコア推移**: **`{rep.before_composite:.2f} → {rep.after_composite:.2f} / 10.0`** (`{'+' if rep.delta_composite >= 0 else ''}{rep.delta_composite:.2f}`)",
+            f"  - 実画素 QA（コントラスト・彩度・輪郭鋭さ・HUD干渉0）: `{rep.before_pixel.pixel_qa_score:.2f} → {rep.after_pixel.pixel_qa_score:.2f}`（図地コントラスト `{rep.after_pixel.figure_ground_contrast}:1`）",
+            f"  - VLM 5軸採点: `{rep.before_vlm.mean_score:.2f} → {rep.after_vlm.mean_score:.2f}` (`{rep.after_vlm.scores}`)",
+            f"- **自動適用された改善パッチ（Godot 4.6 & HTML5 双方へ反映）**:",
+        ]
+        for ch in applied_all[:7]:
+            lines.append(f"  - {ch}")
+        if rep.before_vlm.issues:
+            lines.append(f"- **改善前に VLM が指摘した課題**: `{rep.before_vlm.issues[:3]}`")
+        lines.extend(
+            [
+                f"- **実エンジン反証チェック**: Godot 4.6 Headless=`{'PASS' if rep.godot_headless_ok else 'SKIP'}` / HTML5 `node --check`=`{'PASS' if rep.js_syntax_ok else 'FAIL'}` / BFS 0%ソフトロック=`{'PASS' if rep.bfs_solvable else 'FAIL'}`",
+                f"- **Before / After 比較画像**: `{rep.compare_png}`",
+                f"- 🚀 **今すぐ確認**: `/open compare`（比較画像） / `/open godot`（Godot 4.6 起動） / `/open html`（ブラウザ 60fps 起動）",
+            ]
+        )
+        return OrchestratorReply(text="\n".join(lines), trace=tr)
 
     def handle_message(self, user_text: str) -> OrchestratorReply:
         """Natural-language single-chat dispatcher routing cleanly to the right verified NEURO-AIF engine."""
@@ -702,6 +824,10 @@ class PersonalAGIOrchestrator:
         # 2. Slide / visual design request
         if any(k in low for k in ("スライド", "slide", "プレゼン", "資料デザイン")):
             return self.run_slide_studio(raw)
+
+        # 2.5 Visual VLM critique & game polish request
+        if any(k in low for k in ("ブラッシュアップ", "見た目改善", "視覚批評", "polish", "見やすくして")):
+            return self.run_visual_polish(raw)
 
         # 3. Game design / playtest request
         if any(k in low for k in ("ゲーム", "迷路", "ステージ", "プレイテスト", "game level")):

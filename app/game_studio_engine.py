@@ -1216,6 +1216,10 @@ class GameStudioEngine:
         ok_gd, _ = _export_godot4_project(bp, godot_dir, self.executor)
         ok_ht, _, js_code = _export_html5_60fps_game(bp, html_path, self.executor)
         render_dungeon_preview_png(bp, preview_png)
+        # Persist blueprint & initial visual polish state so 1-click `/polish` can iterate immediately!
+        from app.visual_polish_loop import save_blueprint_and_polish_state
+
+        save_blueprint_and_polish_state(out_root, bp)
 
         js_ok = _verify_js_with_node(js_code, REPO_ROOT / ".sandbox_tmp")
         godot_ok = _verify_godot_headless(godot_bin, godot_dir) if (run_godot_headless and godot_bin and ok_gd) else False
