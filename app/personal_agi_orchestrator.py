@@ -25,6 +25,7 @@ import numpy as np
 from app.game_studio_engine import GameStudioEngine, find_godot_binary
 from app.knowledge_corpus_builder import GENRE_TAXONOMY, GenreLawDatabase, MultiGenreCorpusBuilder
 from app.knowledge_harvester import KnowledgeHarvester, KnowledgeRecord, LocalKnowledgeCorpus
+from app.steam_10k_catalog import Steam10KCatalogDB, Steam10KHarvester, SteamGameEntry
 from app.preference_ux_memory import ABQuestion, DualPreferenceUXMemory
 from app.proposer_router import ProposerRouter
 from app.web_knowledge_falsifier import ProvenanceWebDoc, WebKnowledgeFalsifier
@@ -82,6 +83,8 @@ class PersonalAGIOrchestrator:
         self.executor = ToolExecutionProtocol()
         self.kb_corpus = LocalKnowledgeCorpus()
         self.law_db = GenreLawDatabase(db_path=self.kb_corpus.db_path)
+        self.catalog_10k = Steam10KCatalogDB(db_path=self.kb_corpus.db_path)
+        self.steam_10k_harvester = Steam10KHarvester(catalog_db=self.catalog_10k, corpus=self.kb_corpus, law_db=self.law_db)
         self.harvester = KnowledgeHarvester(corpus=self.kb_corpus)
         self.corpus_builder = MultiGenreCorpusBuilder(corpus=self.kb_corpus, law_db=self.law_db)
         self.web_rag = WebKnowledgeFalsifier(local_docs_dir=REPO_ROOT / "sandbox_outputs" / "knowledge")
@@ -377,6 +380,81 @@ class PersonalAGIOrchestrator:
         ]
         if summary.top_titles:
             lines.append("- 最新取得ハイライト:\n" + "\n".join(f"  - {t}" for t in summary.top_titles[:5]))
+        return OrchestratorReply(text="\n".join(lines), trace=tr)
+
+    def run_steam_10k_harvest(
+        self,
+        *,
+        target_total: int = 10000,
+        enrich_reviews: bool = True,
+        mock_entries: list[SteamGameEntry] | None = None,
+    ) -> OrchestratorReply:
+        """Harvest 10,000+ Steam games across BOTH All-Time (Legacy) and Recent/Rising cohorts with anti-bias scoring."""
+        rep = self.steam_10k_harvester.harvest_10k(
+            target_total=target_total,
+            enrich_reviews=enrich_reviews,
+            offline=(self.offline_only and mock_entries is None),
+            mock_entries=mock_entries,
+        )
+        tr = TurnAuditTrace(
+            route="steam_10k_harvest",
+            system_tier="System2",
+            backend="valve_store_query_v1",
+            model="dual_cohort_antibias_10k",
+            verified=(rep.total_unique_games > 0),
+            falsification_iters=1,
+            elapsed_ms=round(rep.elapsed_sec * 1000.0, 2),
+            details={
+                "total_unique_games": rep.total_unique_games,
+                "cohorts": rep.cohort_counts,
+                "reviews_enriched": rep.reviews_enriched,
+                "law_cards_rebuilt": rep.law_cards_rebuilt,
+                "tags_loaded": rep.tags_loaded,
+            },
+        )
+        self.last_trace = tr
+        lines = [
+            f"🚀 **Steam 10,000件・バイアス補正デュアルコホート収集完了** (`{rep.elapsed_sec:.1f}s`)",
+            f"- 蓄積ユニークゲーム数: **`{rep.total_unique_games:,}`** 件（公式日英タグ `{rep.tags_loaded}` 種マッピング済み）",
+            f"- コホート内訳（累計偏重・新規偏重を同時解消）: `{rep.cohort_counts}`",
+            f"- 層化抽出した実プレイヤー肯定/否定レビュー: **`{rep.reviews_enriched}`** 件 / 再構築ジャンル法則カード: **`{rep.law_cards_rebuilt}`** ジャンル",
+            "- 💡 `/catalog roguelike` 等で「総合バランス(50/50)・累計名作・新規急上昇」の3視点を `< 10ms` で比較できます。",
+        ]
+        return OrchestratorReply(text="\n".join(lines), trace=tr)
+
+    def query_steam_catalog(self, query: str) -> OrchestratorReply:
+        t0 = time.perf_counter()
+        views = self.catalog_10k.query_dual_cohort(query, limit_per_cohort=4)
+        elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
+        total_games, cohorts = self.catalog_10k.count_by_cohort()
+        tr = TurnAuditTrace(
+            route="steam_catalog_query",
+            system_tier="System1",
+            backend="sqlite_fts5_10k",
+            model="dual_cohort_antibias",
+            verified=True,
+            falsification_iters=1,
+            elapsed_ms=elapsed,
+            details={"query": query, "total_catalog": total_games, "cohorts": cohorts},
+        )
+        self.last_trace = tr
+        lines = [
+            f"⚖️ **Steam 10K バイアス補正カタログ検索: `{query}`** (母集団 `{total_games:,}` 件, `{elapsed:.2f} ms`)"
+        ]
+        for label, key in (
+            ("⚖️ 総合バランス上位 (累計50% × 新規勢い50%・Wilson補正)", "balanced"),
+            ("🏛️ 累計名作コホート (All-Time Proven)", "all_time"),
+            ("🔥 新規・急上昇コホート (Recent / Rising Momentum)", "recent_rising"),
+        ):
+            items = views.get(key, [])
+            lines.append(f"\n**{label}**:")
+            if not items:
+                lines.append("  - (該当なし)")
+            for g in items:
+                lines.append(
+                    f"  - **{g.name}** (`{g.release_iso}`, 好評 `{g.percent_positive}%` / `{g.review_count:,}`件, "
+                    f"日次速度 `{g.reviews_per_day:.1f}/日`, Bal=`{g.balanced_score:.3f}`, `{g.cohort}`)"
+                )
         return OrchestratorReply(text="\n".join(lines), trace=tr)
 
     def run_multi_genre_harvest(

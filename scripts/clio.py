@@ -51,6 +51,7 @@ def _render_status(console: Console, orch: PersonalAGIOrchestrator) -> None:
     from app.game_studio_engine import find_godot_binary
 
     gd_bin = find_godot_binary() or "not_found"
+    cat_total, cat_cohorts = orch.catalog_10k.count_by_cohort()
     console.print(
         Panel(
             f"[bold]Active Backend:[/bold] `{orch.router.preferred_backend}` | "
@@ -58,11 +59,11 @@ def _render_status(console: Console, orch: PersonalAGIOrchestrator) -> None:
             f"[bold]Godot Engine:[/bold] `{gd_bin}`\n"
             f"[bold]Design Taste:[/bold] `{d_prof}` (H={orch.memory.design_filter.entropy():.2f} bits)\n"
             f"[bold]UX / Game-Feel:[/bold] `{u_prof}` (H={orch.memory.ux_filter.entropy():.2f} bits)\n"
+            f"[bold]Steam 10K Catalog:[/bold] `{cat_total:,}` games `{cat_cohorts}`\n"
             f"[bold]Knowledge DB (FTS5):[/bold] `{orch.kb_corpus.count_records()}` records | "
             f"[bold]Genre Law Cards:[/bold] `{len(orch.law_db.list_cards())}` genres | "
-            f"[bold]Skill Bank:[/bold] `{len(orch.memory.skill_rag.skills)}` verified skills | "
-            f"[bold]Sleep Cycles:[/bold] `{orch.memory.sleep_cycles}`",
-            title="Personal Memory, Knowledge DB & Game Engine State",
+            f"[bold]Skill Bank:[/bold] `{len(orch.memory.skill_rag.skills)}` verified skills",
+            title="Personal Memory, Steam 10K Catalog, Knowledge DB & Game Engine State",
             border_style="blue",
         )
     )
@@ -85,6 +86,8 @@ def _handle_slash(console: Console, orch: PersonalAGIOrchestrator, line: str) ->
                 "/status                     — バックエンド・知識DB・Godot 検出・選好状態を表示\n"
                 "/backend <auto|ollama|ollama9b|codex|agy|claude|offline>\n"
                 "/backend enable|disable <name> — 各公式 CLI の有効/無効切替\n"
+                "/harvest-10k [N=10000]      — Steam 10,000件（累計×新規デュアルコホート）収集＋バイアス補正法則DB構築\n"
+                "/catalog <genre|query>      — Steam 10K DB から「バランス・累計・新規急上昇」3視点を < 10ms 比較\n"
                 "/harvest <topic>            — 単一トピックを Steam/News/YouTube/HN から収集\n"
                 "/harvest-all [genres|all]   — 10ジャンル一括大量収集＋「面白さ・UI/UX 法則DB」自動構築\n"
                 "/laws [genre]               — ジャンル別「面白さ・UI/UX・回避アンチパターン」法則カードを表示\n"
@@ -104,6 +107,20 @@ def _handle_slash(console: Console, orch: PersonalAGIOrchestrator, line: str) ->
                 border_style="cyan",
             )
         )
+        return True
+
+    if cmd == "/harvest-10k":
+        try:
+            target_n = int(arg) if arg else 10000
+        except ValueError:
+            target_n = 10000
+        reply = orch.run_steam_10k_harvest(target_total=target_n, enrich_reviews=True)
+        console.print(Markdown(reply.text))
+        return True
+
+    if cmd == "/catalog":
+        reply = orch.query_steam_catalog(arg or "roguelike")
+        console.print(Markdown(reply.text))
         return True
 
     if cmd == "/harvest":
@@ -290,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
         from prompt_toolkit.completion import WordCompleter
 
         completer = WordCompleter(
-            ["/help", "/status", "/backend", "/harvest", "/harvest-all", "/laws", "/kb", "/search", "/run", "/game", "/open", "/slide", "/pref", "/ab", "/trend", "/sleep", "/trace", "/exit"],
+            ["/help", "/status", "/backend", "/harvest-10k", "/catalog", "/harvest", "/harvest-all", "/laws", "/kb", "/search", "/run", "/game", "/open", "/slide", "/pref", "/ab", "/trend", "/sleep", "/trace", "/exit"],
             ignore_case=True,
         )
         session: PromptSession[str] | None = PromptSession(completer=completer)
