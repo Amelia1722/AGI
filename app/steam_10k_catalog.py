@@ -393,13 +393,15 @@ class Steam10KHarvester:
         *,
         sort_code: int,
         target_count: int,
+        start_offset: int = 0,
         page_size: int = 100,
     ) -> list[tuple[int, dict[str, Any]]]:
         """Paginate Valve's official `IStoreQueryService/Query/v1/` politely at 100 games/call."""
         results: list[tuple[int, dict[str, Any]]] = []
-        rank = 0
-        for start in range(0, int(target_count), int(page_size)):
-            cnt = min(int(page_size), int(target_count) - start)
+        rank = int(start_offset)
+        end_offset = int(start_offset) + int(target_count)
+        for start in range(int(start_offset), end_offset, int(page_size)):
+            cnt = min(int(page_size), end_offset - start)
             payload = {
                 "query": {
                     "start": start,
@@ -442,10 +444,11 @@ class Steam10KHarvester:
         games_per_cohort_per_genre: int = 2,
         reviews_per_side: int = 5,
     ) -> tuple[int, int]:
-        """Politely fetch positive & negative player reviews from BOTH All-Time AND Recent/Rising games per genre."""
+        """Politely enrich all 10 Genre Law Cards from BOTH All-Time & Recent/Rising games + existing community corpus."""
         today = dt.date.today().isoformat()
         total_reviews = 0
         cards_rebuilt = 0
+        appreviews_available: bool | None = None
 
         for genre in GENRE_TAXONOMY:
             slice_games = self.catalog_db.fetch_genre_slice(genre, max_games=300)
@@ -467,8 +470,16 @@ class Steam10KHarvester:
                         chosen.append(g)
 
             genre_records: list[KnowledgeRecord] = []
-            # Add catalog summaries of top balanced games in this genre
-            for g in slice_games[:40]:
+            # Stratified catalog summaries: top 30 All-Time + top 30 Recent/Rising so Law Cards see BOTH worlds!
+            stratified_summary_games: list[SteamGameEntry] = []
+            seen_sum: set[int] = set()
+            for pool in (slice_games[:20], at_sorted[:25], rec_sorted[:25]):
+                for g in pool:
+                    if g.appid not in seen_sum:
+                        seen_sum.add(g.appid)
+                        stratified_summary_games.append(g)
+
+            for g in stratified_summary_games:
                 url = f"https://store.steampowered.com/app/{g.appid}/"
                 genre_records.append(
                     KnowledgeRecord(
@@ -484,22 +495,30 @@ class Steam10KHarvester:
                     )
                 )
 
-            # Politely pull real positive & negative reviews (0.12s pause -> zero 429s!)
-            for g in chosen:
-                for f_type, sent in (("positive", "positive"), ("negative", "negative")):
-                    try:
-                        rr = client.get(
-                            f"https://store.steampowered.com/appreviews/{g.appid}",
-                            params={
-                                "json": 1,
-                                "language": "all",
-                                "filter": "all",
-                                "purchase_type": "all",
-                                "review_type": f_type,
-                                "num_per_page": reviews_per_side,
-                            },
-                        )
-                        if rr.status_code == 200:
+            # Politely probe Steam appreviews once (follow_redirects=False so 302 doesn't waste time)
+            if appreviews_available is not False:
+                for g in chosen:
+                    if appreviews_available is False:
+                        break
+                    for f_type, sent in (("positive", "positive"), ("negative", "negative")):
+                        try:
+                            rr = client.get(
+                                f"https://store.steampowered.com/appreviews/{g.appid}",
+                                params={
+                                    "json": 1,
+                                    "language": "all",
+                                    "filter": "all",
+                                    "purchase_type": "all",
+                                    "review_type": f_type,
+                                    "num_per_page": reviews_per_side,
+                                },
+                                follow_redirects=False,
+                            )
+                            if rr.status_code != 200:
+                                if appreviews_available is None:
+                                    appreviews_available = False
+                                break
+                            appreviews_available = True
                             for idx, rev in enumerate(rr.json().get("reviews", [])[:reviews_per_side]):
                                 txt = re.sub(r"\s+", " ", str(rev.get("review", ""))).strip()[:360]
                                 if len(txt) < 15:
@@ -521,11 +540,23 @@ class Steam10KHarvester:
                                     )
                                 )
                                 total_reviews += 1
-                    except Exception:
-                        pass
-                    time.sleep(0.10)
+                        except Exception:
+                            if appreviews_available is None:
+                                appreviews_available = False
+                            break
+                        time.sleep(0.08)
 
             self.corpus.upsert_records(genre_records)
+
+            # Merge any already-harvested multi-source records (YouTube/News/HN/Reviews) for richer Law Cards!
+            existing_recs = self.corpus.search(" ".join(GENRE_TAG_MATCHERS.get(genre, (genre,))[:3]), limit=40)
+            seen_rids = {r.record_id for r in genre_records}
+            combined_recs = list(genre_records)
+            for er in existing_recs:
+                if er.record_id not in seen_rids:
+                    seen_rids.add(er.record_id)
+                    combined_recs.append(er)
+
             approvals = [g.percent_positive / 100.0 for g in slice_games if g.review_count >= 50]
             top_hits = [
                 {
@@ -540,11 +571,11 @@ class Steam10KHarvester:
             ]
             card = synthesize_genre_law_card(
                 genre,
-                genre_records,
+                combined_recs,
                 top_hits=top_hits,
                 approval_rates=approvals,
             )
-            # Record true catalog match count (hundreds/thousands of games per genre!)
+            # Record true catalog match count (hundreds of games per genre!)
             card.sample_games_count = len(slice_games)
             self.law_db.upsert_card(card)
             cards_rebuilt += 1
@@ -583,19 +614,16 @@ class Steam10KHarvester:
             )
 
         now_ts = int(time.time())
-        # Split target cleanly across Cohort A (All-Time Proven) + Cohort B (New & Trending) + Cohort C (Top Sellers)
-        # Oversample slightly (~15%) so after overlap deduplication we cleanly exceed `target_total` (e.g., >= 10,000 unique games)!
-        at_target = int(target_total * 0.58)
-        tr_target = int(target_total * 0.55)
+        # Split symmetrically across Cohort A (All-Time Proven) + Cohort B (New & Trending) + Cohort C (Top Sellers),
+        # then dynamically extend BOTH cohorts symmetrically if overlap leaves unique count below `target_total`!
+        at_init = int(target_total * 0.65)
+        tr_init = int(target_total * 0.65)
         ts_target = min(1200, max(200, int(target_total * 0.12)))
 
         merged: dict[int, dict[str, Any]] = {}
-        with httpx.Client(timeout=self.timeout_sec, follow_redirects=True) as client:
+        headers = {"User-Agent": "NEURO-AIF-PersonalAGI/2.0 (https://github.com/Amelia1722/AGI)"}
+        with httpx.Client(timeout=self.timeout_sec, follow_redirects=True, headers=headers) as client:
             ja_tags, en_tags = self._fetch_tag_maps(client)
-
-            at_items = self._fetch_query_cohort(client, sort_code=30, target_count=at_target)
-            tr_items = self._fetch_query_cohort(client, sort_code=20, target_count=tr_target)
-            ts_items = self._fetch_query_cohort(client, sort_code=10, target_count=ts_target)
 
             def _absorb(items: list[tuple[int, dict[str, Any]]], rank_field: str) -> None:
                 for rk, it in items:
@@ -609,9 +637,26 @@ class Steam10KHarvester:
                     if slot[rank_field] == 0:
                         slot[rank_field] = rk
 
-            _absorb(at_items, "all_time_rank")
-            _absorb(tr_items, "trending_rank")
-            _absorb(ts_items, "topseller_rank")
+            _absorb(self._fetch_query_cohort(client, sort_code=30, target_count=at_init, start_offset=0), "all_time_rank")
+            _absorb(self._fetch_query_cohort(client, sort_code=20, target_count=tr_init, start_offset=0), "trending_rank")
+            _absorb(self._fetch_query_cohort(client, sort_code=10, target_count=ts_target, start_offset=0), "topseller_rank")
+
+            # Dynamic balanced top-up until unique games >= target_total (cancels All-Time/Recent overlap cleanly!)
+            at_cursor = at_init
+            tr_cursor = tr_init
+            chunk = max(500, int(target_total * 0.10))
+            for _ in range(8):
+                if len(merged) >= int(target_total):
+                    break
+                at_more = self._fetch_query_cohort(client, sort_code=30, target_count=chunk, start_offset=at_cursor)
+                tr_more = self._fetch_query_cohort(client, sort_code=20, target_count=chunk, start_offset=tr_cursor)
+                at_cursor += chunk
+                tr_cursor += chunk
+                before = len(merged)
+                _absorb(at_more, "all_time_rank")
+                _absorb(tr_more, "trending_rank")
+                if len(merged) == before:
+                    break
 
             entries: list[SteamGameEntry] = []
             for aid, slot in merged.items():
