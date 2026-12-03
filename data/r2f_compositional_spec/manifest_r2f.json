@@ -1,0 +1,612 @@
+{
+  "schema_version": "neuro_rsi_r2f_manifest_v1",
+  "frozen_policy": "RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md §2 (immutable)",
+  "dataset_file": "tasks_r2f_frozen.json",
+  "dataset_sha256": "82a176c4a3bd03948ed36c68e39b6c8954d5c631c1f02eaef8d4113eb1c3beed",
+  "dataset_sha256_12": "82a176c4a3bd",
+  "dataset_bytes": 1960401,
+  "total_tasks": 40,
+  "train_count": 16,
+  "holdout_count": 24,
+  "tier_counts": {
+    "0": 8,
+    "1": 8,
+    "2": 12,
+    "3": 12
+  },
+  "z3_property_task_count": 16,
+  "train_task_ids": [
+    "R2F_T0_01",
+    "R2F_T0_02",
+    "R2F_T0_03",
+    "R2F_T0_04",
+    "R2F_T0_05",
+    "R2F_T0_06",
+    "R2F_T0_07",
+    "R2F_T0_08",
+    "R2F_T1_01",
+    "R2F_T1_02",
+    "R2F_T1_03",
+    "R2F_T1_04",
+    "R2F_T1_05",
+    "R2F_T1_06",
+    "R2F_T1_07",
+    "R2F_T1_08"
+  ],
+  "holdout_task_ids": [
+    "R2F_T2_01",
+    "R2F_T2_02",
+    "R2F_T2_03",
+    "R2F_T2_04",
+    "R2F_T2_05",
+    "R2F_T2_06",
+    "R2F_T2_07",
+    "R2F_T2_08",
+    "R2F_T2_09",
+    "R2F_T2_10",
+    "R2F_T2_11",
+    "R2F_T2_12",
+    "R2F_T3_01",
+    "R2F_T3_02",
+    "R2F_T3_03",
+    "R2F_T3_04",
+    "R2F_T3_05",
+    "R2F_T3_06",
+    "R2F_T3_07",
+    "R2F_T3_08",
+    "R2F_T3_09",
+    "R2F_T3_10",
+    "R2F_T3_11",
+    "R2F_T3_12"
+  ],
+  "tasks": [
+    {
+      "task_id": "R2F_T0_01",
+      "tier": 0,
+      "split": "train",
+      "families": [
+        "A_INTERVAL"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "e283cdb84e4dce9bd6a6d9fc221ee41524fbde1ff111ecc03dbe98cdaee45913"
+    },
+    {
+      "task_id": "R2F_T0_02",
+      "tier": 0,
+      "split": "train",
+      "families": [
+        "B_MODPOLY"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "25f589da8c4e00ce1ef6c0633723208d9f55fefe5d0c25450999c3ef4074a632"
+    },
+    {
+      "task_id": "R2F_T0_03",
+      "tier": 0,
+      "split": "train",
+      "families": [
+        "C_FST"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "96644212351b9d88407e83f156d42571644d865232bc5a0dfb9222c6b18cbde7"
+    },
+    {
+      "task_id": "R2F_T0_04",
+      "tier": 0,
+      "split": "train",
+      "families": [
+        "D_STACK_EXPR"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "eb4ddebaee0aae887d850133b901732d87e9f34c3b575221691060a987f5bc2f"
+    },
+    {
+      "task_id": "R2F_T0_05",
+      "tier": 0,
+      "split": "train",
+      "families": [
+        "E_SPARSE_VEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "f2590c40cc93a6b48601c90eec1e721226dba9a5ff55e29dc18d0354b34922e0"
+    },
+    {
+      "task_id": "R2F_T0_06",
+      "tier": 0,
+      "split": "train",
+      "families": [
+        "F_MONO_SCAN"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "8444d6fb20ce77d2685ba60ef5aed5764a1cd44f443be45f68f854f604d69a8d"
+    },
+    {
+      "task_id": "R2F_T0_07",
+      "tier": 0,
+      "split": "train",
+      "families": [
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "a58e8211cdd028ab10b64b7340680e652ac42c3628477ae027b1e250a04b4448"
+    },
+    {
+      "task_id": "R2F_T0_08",
+      "tier": 0,
+      "split": "train",
+      "families": [
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "c711a5dcbfe8124a04104d88058058a2d471bcad020f45eb384fa854d3bf92c4"
+    },
+    {
+      "task_id": "R2F_T1_01",
+      "tier": 1,
+      "split": "train",
+      "families": [
+        "A_INTERVAL",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "3cc4a2ca3c12d8af05c2ea33ab941ab97ef779ccebdf26cf25aef225e0d59157"
+    },
+    {
+      "task_id": "R2F_T1_02",
+      "tier": 1,
+      "split": "train",
+      "families": [
+        "B_MODPOLY",
+        "D_STACK_EXPR"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "048bfb84b00d14fba8ee4a850190526d13c3c8f679f3380b35f35183dc57ecd9"
+    },
+    {
+      "task_id": "R2F_T1_03",
+      "tier": 1,
+      "split": "train",
+      "families": [
+        "C_FST",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "285539c4cb526219a72a60700a3a53245c337c37e65262e17f90c126bcae75f8"
+    },
+    {
+      "task_id": "R2F_T1_04",
+      "tier": 1,
+      "split": "train",
+      "families": [
+        "E_SPARSE_VEC",
+        "F_MONO_SCAN"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "33836e98bb52aad0ec5a316be907f28559a0e189f884108cf3370c45ecc53c66"
+    },
+    {
+      "task_id": "R2F_T1_05",
+      "tier": 1,
+      "split": "train",
+      "families": [
+        "A_INTERVAL",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "51674327c7517ef7489c387192cc813a77f99f0f895d45709dfa6befeb88f7e4"
+    },
+    {
+      "task_id": "R2F_T1_06",
+      "tier": 1,
+      "split": "train",
+      "families": [
+        "D_STACK_EXPR",
+        "F_MONO_SCAN"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "7cf3ce107538b50da8cb00b4b01d0c3a9dbe05c0d0869d62af196cd95c488470"
+    },
+    {
+      "task_id": "R2F_T1_07",
+      "tier": 1,
+      "split": "train",
+      "families": [
+        "E_SPARSE_VEC",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "91c8788dc57fda0db6eb396a9f1a55cb08b3df0133ca36378b672aa844b60ff5"
+    },
+    {
+      "task_id": "R2F_T1_08",
+      "tier": 1,
+      "split": "train",
+      "families": [
+        "A_INTERVAL",
+        "C_FST"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "f1ed5526de865c2548d3bac5b4f53ac8feec9c2ecc7e3b7a880ce3e9aa9dfb8c"
+    },
+    {
+      "task_id": "R2F_T2_01",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "B_MODPOLY",
+        "E_SPARSE_VEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "b591a0cd3e093e75611a843641d3948858d5888f0c51c76a03071221107da2dc"
+    },
+    {
+      "task_id": "R2F_T2_02",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "C_FST",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "1561b8899fc76c34f30b1721c665acfc316cd2bc1557e0b3799bb7024f939bd9"
+    },
+    {
+      "task_id": "R2F_T2_03",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "B_MODPOLY",
+        "D_STACK_EXPR",
+        "E_SPARSE_VEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "7bdaa22873b3705431244b05890d95878cab9da3bf5038b1ea5e5033a0cf51b1"
+    },
+    {
+      "task_id": "R2F_T2_04",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "C_FST",
+        "D_STACK_EXPR",
+        "F_MONO_SCAN"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "522bbb3001ca3a6c89eab698e013aeebfa4a543aefb89cedd50b09a09e936fcd"
+    },
+    {
+      "task_id": "R2F_T2_05",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "F_MONO_SCAN",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "96147a53754e8b2618b149dea12a693e5cc9e5f110c012a2f2a174ac43dafd39"
+    },
+    {
+      "task_id": "R2F_T2_06",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "B_MODPOLY",
+        "G_RLE_CODEC",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "4503c80abd083b2476049ee8e711da0085cba5d0180b5b7007440b477e1397cf"
+    },
+    {
+      "task_id": "R2F_T2_07",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "C_FST",
+        "E_SPARSE_VEC",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "1e9f69f2543ece77d487bef35194a1808abc9db84298ef40351899b98b252f75"
+    },
+    {
+      "task_id": "R2F_T2_08",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "D_STACK_EXPR",
+        "E_SPARSE_VEC",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "a9513f57c002ca5c276ac15730395a9de20edbc9308db8857ce6917e34971e35"
+    },
+    {
+      "task_id": "R2F_T2_09",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "D_STACK_EXPR",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "344e22c7c432e986022da374440d85173e39fe6c5390f2c12220ce0443feeb9f"
+    },
+    {
+      "task_id": "R2F_T2_10",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "B_MODPOLY",
+        "F_MONO_SCAN",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "334487cbf99550a6334a66dd92c304ed32e43d5e6af97b50689c86e0723df5fa"
+    },
+    {
+      "task_id": "R2F_T2_11",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "C_FST",
+        "F_MONO_SCAN",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "29904405357640d2e1f5f2efadd585e43a766696f415139e863d52d587077cb5"
+    },
+    {
+      "task_id": "R2F_T2_12",
+      "tier": 2,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "E_SPARSE_VEC",
+        "F_MONO_SCAN"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "e1134a22d40615f1bca8f1603ef1671fd1196c1317918d134fd5b9d15a5772e4"
+    },
+    {
+      "task_id": "R2F_T3_01",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "C_FST",
+        "F_MONO_SCAN",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "1c2affed716f3ccfb2af8a97c768977e20258e8c8520a938c7838848f24370f5"
+    },
+    {
+      "task_id": "R2F_T3_02",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "B_MODPOLY",
+        "D_STACK_EXPR",
+        "E_SPARSE_VEC",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "c67f9aa0f66fd3ee0c549a2e0fbdb506b96e54eebdf25c549e723c3b4561fbc7"
+    },
+    {
+      "task_id": "R2F_T3_03",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "B_MODPOLY",
+        "D_STACK_EXPR",
+        "F_MONO_SCAN"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "ab70f7182c153e48c085292d6eba34ecd077225b10050ed442909ed7af9632ff"
+    },
+    {
+      "task_id": "R2F_T3_04",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "C_FST",
+        "E_SPARSE_VEC",
+        "G_RLE_CODEC",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "2c256b549b52d5fb371a68b550a4643cb08fada9d090f150885a733d0dac02cc"
+    },
+    {
+      "task_id": "R2F_T3_05",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "B_MODPOLY",
+        "C_FST",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "8bdd030dbac9c399edc1c58d5ca84a189d5472a95aaaf6fb87928de5dc0c6daa"
+    },
+    {
+      "task_id": "R2F_T3_06",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "D_STACK_EXPR",
+        "F_MONO_SCAN",
+        "G_RLE_CODEC",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "13a6d969f8bc27aa24aa2f252871cd63e05ab650248dfd42acc9f3cba8823123"
+    },
+    {
+      "task_id": "R2F_T3_07",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "C_FST",
+        "E_SPARSE_VEC",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "ebc70f37ab0caa3ded95df9aa729ee670ed857a0198b63602ea51cf626c558ab"
+    },
+    {
+      "task_id": "R2F_T3_08",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "B_MODPOLY",
+        "C_FST",
+        "D_STACK_EXPR",
+        "E_SPARSE_VEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "81c0956f08b86094cf079fa285750e9c9e56fb6a33e1709b5715952f54cb6f01"
+    },
+    {
+      "task_id": "R2F_T3_09",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "D_STACK_EXPR",
+        "F_MONO_SCAN",
+        "G_RLE_CODEC"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "fab7980ea03433d68c9e6f7b4b09647182c0b10c1abd7d8da7fbab2d520d37dd"
+    },
+    {
+      "task_id": "R2F_T3_10",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "B_MODPOLY",
+        "E_SPARSE_VEC",
+        "F_MONO_SCAN",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "6914735425f8220cad65d3f0a31586f68d3b1dd384d16717be96b7b13ce4c1b6"
+    },
+    {
+      "task_id": "R2F_T3_11",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "A_INTERVAL",
+        "B_MODPOLY",
+        "E_SPARSE_VEC",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": true,
+      "sha256": "f259062505f9e8bfc24e191aa1f968ffc17d889b1bf6a76ee4748e22f67dfe40"
+    },
+    {
+      "task_id": "R2F_T3_12",
+      "tier": 3,
+      "split": "holdout",
+      "families": [
+        "C_FST",
+        "D_STACK_EXPR",
+        "F_MONO_SCAN",
+        "H_DAG_DP"
+      ],
+      "visible_count": 4,
+      "hidden_count": 12,
+      "has_z3_property": false,
+      "sha256": "24d6c2015f27f14916530261ce0df2225cdb58d8131c870f7957de0651e38742"
+    }
+  ]
+}

@@ -20,20 +20,114 @@ from __future__ import annotations
 
 import ast
 import ctypes
-import ctypes.wintypes as wt
 import json
+import math
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Mapping
+
+if sys.platform == "win32":
+    import ctypes.wintypes as wt
+    resource = None  # type: ignore[assignment]
+else:
+    wt = None  # type: ignore[assignment]
+    import resource
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SOLVER_VENV_PYTHON = REPO_ROOT / ".venv_solvers" / "Scripts" / "python.exe"
+
+
+def resolve_solver_python(
+    *,
+    repo_root: Path = REPO_ROOT,
+    platform: str = sys.platform,
+    env: Mapping[str, str] | None = None,
+    fallback_executable: str | Path = sys.executable,
+) -> Path:
+    """Resolve the exact-solver Python executable cross-platform (RFC_R2E §2.2).
+
+    - Windows (`win32`): preserves the exact `.venv_solvers/Scripts/python.exe` path.
+    - POSIX/Linux (e.g. Google Colab): checks `.venv_solvers/bin/python` ->
+      `NEURO_RSI_SOLVER_PYTHON` env var -> `Path(fallback_executable)` in order.
+    """
+    if str(platform) == "win32":
+        return Path(repo_root) / ".venv_solvers" / "Scripts" / "python.exe"
+
+    venv_py = Path(repo_root) / ".venv_solvers" / "bin" / "python"
+    if venv_py.is_file():
+        return venv_py
+
+    env_map = os.environ if env is None else env
+    env_override = str(env_map.get("NEURO_RSI_SOLVER_PYTHON", "") or "").strip()
+    if env_override:
+        p_env = Path(env_override)
+        if p_env.is_file():
+            return p_env
+
+    return Path(fallback_executable)
+
+
+def compute_posix_rlimits(
+    max_memory_mb: int,
+    timeout_sec: float,
+    *,
+    use_solver_venv: bool = False,
+) -> dict[str, int]:
+    """Compute POSIX `RLIMIT_AS` (bytes) and `RLIMIT_CPU` (seconds) bounds for isolated child processes."""
+    base_mb = max(64, int(max_memory_mb))
+    # Linux `RLIMIT_AS` caps virtual address space; give native C++ Z3 shared-lib mappings 2x VA headroom
+    eff_mb = max(512, base_mb * 2) if use_solver_venv else base_mb
+    rlimit_as_bytes = eff_mb * 1024 * 1024
+    rlimit_cpu_sec = max(1, int(math.ceil(max(0.5, float(timeout_sec)))) + 1)
+    return {
+        "rlimit_as_bytes": int(rlimit_as_bytes),
+        "rlimit_cpu_sec": int(rlimit_cpu_sec),
+    }
+
+
+def make_posix_preexec_fn(
+    max_memory_mb: int,
+    timeout_sec: float,
+    *,
+    use_solver_venv: bool = False,
+) -> Callable[[], None] | None:
+    """Return a POSIX `preexec_fn` enforcing `RLIMIT_AS` & `RLIMIT_CPU` (returns `None` on Windows)."""
+    if sys.platform == "win32" or resource is None:
+        return None
+    limits = compute_posix_rlimits(max_memory_mb, timeout_sec, use_solver_venv=use_solver_venv)
+    as_bytes = limits["rlimit_as_bytes"]
+    cpu_sec = limits["rlimit_cpu_sec"]
+
+    def _apply_rlimits() -> None:
+        assert resource is not None
+        for res_key, target in (
+            (getattr(resource, "RLIMIT_AS", None), as_bytes),
+            (getattr(resource, "RLIMIT_CPU", None), cpu_sec),
+        ):
+            if res_key is None:
+                continue
+            try:
+                _soft, hard = resource.getrlimit(res_key)
+                if hard != resource.RLIM_INFINITY and hard > 0:
+                    eff = min(int(target), int(hard))
+                    new_hard = int(hard)
+                else:
+                    eff = int(target)
+                    new_hard = int(target)
+                resource.setrlimit(res_key, (eff, new_hard))
+            except Exception:
+                pass
+
+    return _apply_rlimits
+
+
+SOLVER_VENV_PYTHON = resolve_solver_python()
 
 # Strict allowlist for guarded file writes: ONLY temporary/generated output directories may be written!
 # ALL core/, envs/, world_model/, audit/, scripts/, .git/, and root source files are HARD-PROTECTED!
@@ -157,43 +251,43 @@ class UndoEntry:
     timestamp: float = field(default_factory=time.time)
 
 
-class _WIN_IO_COUNTERS(ctypes.Structure):
-    _fields_ = [
-        (n, ctypes.c_ulonglong)
-        for n in (
-            "ReadOperationCount",
-            "WriteOperationCount",
-            "OtherOperationCount",
-            "ReadTransferCount",
-            "WriteTransferCount",
-            "OtherTransferCount",
-        )
-    ]
+if sys.platform == "win32":
 
+    class _WIN_IO_COUNTERS(ctypes.Structure):
+        _fields_ = [
+            (n, ctypes.c_ulonglong)
+            for n in (
+                "ReadOperationCount",
+                "WriteOperationCount",
+                "OtherOperationCount",
+                "ReadTransferCount",
+                "WriteTransferCount",
+                "OtherTransferCount",
+            )
+        ]
 
-class _WIN_BASIC_LIMIT_INFO(ctypes.Structure):
-    _fields_ = [
-        ("PerProcessUserTimeLimit", ctypes.c_longlong),
-        ("PerJobUserTimeLimit", ctypes.c_longlong),
-        ("LimitFlags", wt.DWORD),
-        ("MinimumWorkingSetSize", ctypes.c_size_t),
-        ("MaximumWorkingSetSize", ctypes.c_size_t),
-        ("ActiveProcessLimit", wt.DWORD),
-        ("Affinity", ctypes.c_size_t),
-        ("PriorityClass", wt.DWORD),
-        ("SchedulingClass", wt.DWORD),
-    ]
+    class _WIN_BASIC_LIMIT_INFO(ctypes.Structure):
+        _fields_ = [
+            ("PerProcessUserTimeLimit", ctypes.c_longlong),
+            ("PerJobUserTimeLimit", ctypes.c_longlong),
+            ("LimitFlags", wt.DWORD),
+            ("MinimumWorkingSetSize", ctypes.c_size_t),
+            ("MaximumWorkingSetSize", ctypes.c_size_t),
+            ("ActiveProcessLimit", wt.DWORD),
+            ("Affinity", ctypes.c_size_t),
+            ("PriorityClass", wt.DWORD),
+            ("SchedulingClass", wt.DWORD),
+        ]
 
-
-class _WIN_EXTENDED_LIMIT_INFO(ctypes.Structure):
-    _fields_ = [
-        ("BasicLimitInformation", _WIN_BASIC_LIMIT_INFO),
-        ("IoInfo", _WIN_IO_COUNTERS),
-        ("ProcessMemoryLimit", ctypes.c_size_t),
-        ("JobMemoryLimit", ctypes.c_size_t),
-        ("PeakProcessMemoryUsed", ctypes.c_size_t),
-        ("PeakJobMemoryUsed", ctypes.c_size_t),
-    ]
+    class _WIN_EXTENDED_LIMIT_INFO(ctypes.Structure):
+        _fields_ = [
+            ("BasicLimitInformation", _WIN_BASIC_LIMIT_INFO),
+            ("IoInfo", _WIN_IO_COUNTERS),
+            ("ProcessMemoryLimit", ctypes.c_size_t),
+            ("JobMemoryLimit", ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed", ctypes.c_size_t),
+        ]
 
 
 class _WindowsJobObject:
@@ -363,25 +457,41 @@ class ToolExecutionProtocol:
         self.undo_log: list[UndoEntry] = []
 
     @staticmethod
-    def _sanitized_env(python_exe: Path) -> dict[str, str]:
+    def _sanitized_env(python_exe: Path, *, platform: str | None = None) -> dict[str, str]:
         """Strip all host secrets / API keys; preserve ONLY minimal OS/Python runtime vars."""
+        plat = sys.platform if platform is None else str(platform)
         env: dict[str, str] = {
             "PYTHONIOENCODING": "utf-8",
             "PYTHONDONTWRITEBYTECODE": "1",
             "PYTHONUTF8": "1",
             "PYTHONNOUSERSITE": "0",
         }
-        for k in ("SYSTEMROOT", "WINDIR", "COMSPEC"):
+        if plat == "win32":
+            for k in ("SYSTEMROOT", "WINDIR", "COMSPEC"):
+                v = os.environ.get(k)
+                if v:
+                    env[k] = v
+            # Ensure DLL search path for venv Python binaries on Windows
+            env["PATH"] = str(python_exe.parent) + os.pathsep + os.path.join(env.get("SYSTEMROOT", r"C:\Windows"), "System32")
+            return env
+
+        # POSIX / Linux (Colab): minimal non-secret runtime vars + bounded glibc malloc arenas for RLIMIT_AS
+        for k in ("LANG", "LC_ALL", "LD_LIBRARY_PATH"):
             v = os.environ.get(k)
             if v:
                 env[k] = v
-        # Ensure DLL search path for venv Python binaries on Windows
-        env["PATH"] = str(python_exe.parent) + os.pathsep + os.path.join(env.get("SYSTEMROOT", r"C:\Windows"), "System32")
+        env["PATH"] = f"{python_exe.parent}:/usr/local/bin:/usr/bin:/bin"
+        env["MALLOC_ARENA_MAX"] = "2"
+        env["OMP_NUM_THREADS"] = "1"
+        env["OPENBLAS_NUM_THREADS"] = "1"
         return env
 
     def _select_python(self, *, use_solver_venv: bool) -> Path:
-        if use_solver_venv and SOLVER_VENV_PYTHON.is_file():
-            return SOLVER_VENV_PYTHON
+        if use_solver_venv:
+            if SOLVER_VENV_PYTHON.is_file():
+                return SOLVER_VENV_PYTHON
+            if sys.platform != "win32":
+                return resolve_solver_python()
         return Path(sys.executable)
 
     def write_file_safe(self, target_path: str | Path, content: str, *, dry_run: bool = False) -> tuple[bool, str]:
@@ -465,23 +575,45 @@ class ToolExecutionProtocol:
             with tempfile.TemporaryDirectory(dir=sandbox_parent, prefix="job_") as tmpdir:
                 script_p = Path(tmpdir) / "worker.py"
                 script_p.write_text(wrapped, encoding="utf-8")
+                is_win = sys.platform == "win32"
                 job = _WindowsJobObject(max_memory_mb=pol.max_memory_mb, max_processes=pol.max_processes)
+                proc: subprocess.Popen[bytes] | None = None
                 try:
+                    popen_kwargs: dict[str, Any] = {
+                        "stdin": subprocess.PIPE,
+                        "stdout": subprocess.PIPE,
+                        "stderr": subprocess.PIPE,
+                        "cwd": tmpdir,
+                        "env": env,
+                    }
+                    posix_rlimit_fn = None
+                    if not is_win:
+                        posix_rlimit_fn = make_posix_preexec_fn(
+                            pol.max_memory_mb,
+                            pol.timeout_sec,
+                            use_solver_venv=use_solver_venv,
+                        )
+                        popen_kwargs["start_new_session"] = True
+                        if posix_rlimit_fn is not None:
+                            popen_kwargs["preexec_fn"] = posix_rlimit_fn
+
                     proc = subprocess.Popen(
                         [str(py_exe), "-B", "-X", "utf8", str(script_p)],
-                        stdin=subprocess.PIPE,
-                        stdout=subprocess.PIPE,
-                        stderr=subprocess.PIPE,
-                        cwd=tmpdir,
-                        env=env,
+                        **popen_kwargs,
                     )
-                    job_assigned = job.assign_pid(proc.pid)
+                    job_assigned = job.assign_pid(proc.pid) if is_win else bool(posix_rlimit_fn is not None)
                     timed_out = False
                     try:
                         out_b, err_b = proc.communicate(input=stdin_bytes, timeout=float(pol.timeout_sec))
                     except subprocess.TimeoutExpired:
                         timed_out = True
-                        proc.kill()
+                        if not is_win:
+                            try:
+                                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                            except Exception:
+                                proc.kill()
+                        else:
+                            proc.kill()
                         out_b, err_b = proc.communicate()
 
                     out_s = out_b.decode("utf-8", errors="replace").strip()
@@ -511,6 +643,14 @@ class ToolExecutionProtocol:
                     if last_res.ok or timed_out:
                         break
                 finally:
+                    if not is_win and proc is not None and proc.poll() is None:
+                        try:
+                            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                        except Exception:
+                            try:
+                                proc.kill()
+                            except Exception:
+                                pass
                     job.close()
 
         self.audit_log.append(

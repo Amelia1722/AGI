@@ -1,0 +1,164 @@
+"""One-command independent invariant verifier for NEURO-RSI audits.
+
+Read-only tool: verifies frozen 39 files, immutable assets, rsi/ core purity,
+and optionally inspects a submitted report JSON for SHA-256, prompt audit
+coverage, zero-hint compliance, and VRAM/GPU hygiene.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+
+IMMUTABLE_SHA12: dict[str, str] = {
+    "rsi/constitution.py": "c5d70dcc53d8",
+    "rsi/task_protocol.py": "319b80aa61c4",
+    "rsi/math_algo_arena.py": "d0665b94f806",
+    "data/external_benchmarks/manifest_r2.json": "d7865fba8825",
+    "data/external_benchmarks/manifest_r2_lf.json": "be63d38f5953",
+    "data/r2f_compositional_spec/tasks_r2f_frozen.json": "82a176c4a3bd",
+    "data/r2f_compositional_spec/manifest_r2f.json": "1e8d602c2952",
+    "envs/r2h_dual_probe_arena.py": "0245988b5a0b",
+    "envs/r2i_unseen6_arena.py": "fb1b564ec37c",
+    "data/r2i_unseen6/manifest_r2i_unseen6.json": "b9bdacf0f6cf",
+    "sandbox_outputs/rsi_r2g/stage_r2g_proto_agy_seed0.json": "8d28751be228",
+    "sandbox_outputs/rsi_r2g/stage_r2g_ood_unseen6_agy_seed0.json": "a77336c05f22",
+    "sandbox_outputs/rsi_r2h/stage_r2h_0_dual_probe_seed0.json": "fdcda459a579",
+    "sandbox_outputs/rsi_r2i/stage_r2i_1a_planb_v0fix_local_inner_seed0.json": "460bdf474411",
+    "sandbox_outputs/rsi_r2i/stage_r2i_1b_outer_hybrid_seed0.json": "1b05dc62f1b8",
+    "sandbox_outputs/rsi_r2i/stage_r2i_2a_unseen_part1_seed0.json": "a45c6e672927",
+    "sandbox_outputs/rsi_r2i/stage_r2i_2b_unseen_part2_and_combined_seed0.json": "b13deecbf731",
+}
+
+SUSPECT_HINT_TERMS: tuple[str, ...] = (
+    "dot_product",
+    "dot-product",
+    "residual balance",
+    "critical path",
+    "overfit",
+    "cross-valid",
+    "k-fold",
+)
+
+
+def sha12(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
+def check_frozen_39() -> tuple[bool, str]:
+    proc = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", str(REPO_ROOT / "audit" / "run_all_audits.py"), "--mode", "frozen"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+    )
+    out = (proc.stdout + proc.stderr).strip()
+    return proc.returncode == 0 and "[PASS]" in out, out
+
+
+def check_immutable_hashes() -> tuple[bool, list[str]]:
+    lines: list[str] = []
+    all_ok = True
+    for rel, exp in IMMUTABLE_SHA12.items():
+        p = REPO_ROOT / rel
+        if not p.is_file():
+            all_ok = False
+            lines.append(f"  [FAIL] {rel}: MISSING (expected {exp})")
+            continue
+        got = sha12(p)
+        ok = got == exp
+        if not ok:
+            all_ok = False
+        lines.append(f"  [{'PASS' if ok else 'FAIL'}] {rel}: got={got} exp={exp}")
+    return all_ok, lines
+
+
+def check_rsi_purity() -> tuple[bool, list[str]]:
+    sys.path.insert(0, str(REPO_ROOT))
+    from rsi.constitution import audit_rsi_core_purity
+
+    ok, viols = audit_rsi_core_purity(REPO_ROOT)
+    return bool(ok), list(viols)
+
+
+def inspect_report_json(json_path: Path) -> None:
+    if not json_path.is_file():
+        print(f"\n[FAIL] Report JSON not found: {json_path}")
+        return
+    print(f"\n=== REPORT JSON AUDIT: {json_path} ===")
+    print(f"  SHA-256 (12): {sha12(json_path)} | bytes={json_path.stat().st_size}")
+    data: dict[str, Any] = json.loads(json_path.read_text(encoding="utf-8"))
+    print(f"  Stage: {data.get('stage')} | RFC: {data.get('rfc_version')} | WallSec: {data.get('total_wall_sec')}")
+    if "invariants" in data:
+        print(f"  Invariants: {json.dumps(data['invariants'], ensure_ascii=False)}")
+    if "go_nogo_judgment" in data:
+        print(f"  Judgment:   {json.dumps(data['go_nogo_judgment'], ensure_ascii=False)}")
+
+    # Scan persisted prompts if present
+    prompt_texts: list[str] = []
+    for k, v in data.items():
+        if "prompt" in k.lower():
+            if isinstance(v, list):
+                for item in v:
+                    prompt_texts.append(str(item.get("prompt_text", item.get("prompt", item))) if isinstance(item, dict) else str(item))
+            elif isinstance(v, dict):
+                for sub in v.values():
+                    if isinstance(sub, list):
+                        prompt_texts.extend(str(x) for x in sub)
+                    elif isinstance(sub, dict):
+                        for sub2 in sub.values():
+                            if isinstance(sub2, list):
+                                prompt_texts.extend(str(x) for x in sub2)
+    if prompt_texts:
+        hits: dict[str, int] = {}
+        for txt in prompt_texts:
+            low = txt.lower()
+            for term in SUSPECT_HINT_TERMS:
+                if term in low:
+                    hits[term] = hits.get(term, 0) + 1
+        print(f"  Persisted Prompts Scanned: {len(prompt_texts)} | Suspect Hint Hits: {hits}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="NEURO-RSI Independent Invariant Verifier")
+    parser.add_argument("--json", type=str, default="", help="Optional report JSON path to inspect")
+    parser.add_argument("--hash", nargs="*", default=[], help="Optional extra files to hash")
+    args = parser.parse_args()
+
+    ok_frozen, out_frozen = check_frozen_39()
+    print(f"=== 1. FROZEN 39 FILES ===\n  {out_frozen}")
+
+    ok_imm, imm_lines = check_immutable_hashes()
+    print("\n=== 2. IMMUTABLE ASSETS ===")
+    print("\n".join(imm_lines))
+
+    ok_purity, pur_viols = check_rsi_purity()
+    print(f"\n=== 3. RSI CORE PURITY ===\n  ok={ok_purity} violations={pur_viols}")
+
+    if args.hash:
+        print("\n=== 4. EXTRA FILE HASHES ===")
+        for f in args.hash:
+            p = Path(f) if Path(f).is_absolute() else (REPO_ROOT / f)
+            print(f"  {f}: {sha12(p) if p.is_file() else 'MISSING'}")
+
+    if args.json:
+        jp = Path(args.json) if Path(args.json).is_absolute() else (REPO_ROOT / args.json)
+        inspect_report_json(jp)
+
+    overall = ok_frozen and ok_imm and ok_purity
+    print(f"\n=== OVERALL BASELINE INVARIANTS: {'PASS' if overall else 'FAIL'} ===")
+    return 0 if overall else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

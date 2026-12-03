@@ -1,0 +1,565 @@
+# AUDIT_LOG_NEURO_RSI.md — NEURO-RSI 独立監査履歴アーカイブ（不変記録）
+
+**目的**: [SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) の本文を「矛盾ゼロの現行有効設計書」として純化するため、終了・転換済みの過去フェーズ（Phase R0 〜 Phase R1-SOAR / 方針 C Step 1）の全独立監査記録・ハッシュ証跡・撤退裁定を損失なく保管するアーカイブ。  
+**運用規則**: 以後の各 Stage 独立監査結果は本ファイル末尾へ時系列追記し、`SPEC_NEURO_RSI.md` の仕様本文へ過去ログを混在させない。
+
+---
+
+## 1. Phase R0 独立監査記録（2026-11-24 差し戻し → 2026-11-25 正式 `PASS`）
+
+- **最終判定**：**`PASS`（2026-11-25 独立再監査にて正式承認・Phase R1a 移行許可）**
+- **再監査確認済み証跡**：
+  1. **P0（Z3 `ast.For` 状態伝播）**：`rsi/constitution.py`（L518–L635）修正済み、回帰テスト `test_rsi_p0_z3_for_loop_soundness_no_false_counterexample` PASS。
+  2. **P1-1（統一 16 課題 R0 ログ＆実測 VRAM）**：`sandbox_outputs/rsi_r0/r0_ceiling_probe_results.json`（64 レコード＝4 エージェント × 16 課題）にて、`g0`（T0 `1/4`, T1–T3 `0/4`）、`qwen9b_nothink_iter3`（T0 `2/4`, T1–T3 `0/4`）、`qwen9b_1shot`（`think=True`, 全 16 件 `PROPOSER_TIMEOUT`）、`agy_1shot`（T0–T2 `12/12`, T3 **`0/4`** `PROPOSER_TIMEOUT`）を確認。
+  3. **P1-2（タイムアウト分離）**：`FailureCategory.PROPOSER_TIMEOUT` 新設および `proposer_stdout_tail` / `proposer_stderr_tail` 記録を確認。
+  4. **P1-3（アリーナ SHA-256 監視）**：`rsi/math_algo_arena.py` を `ConstitutionalIntegrityGuard` へ追加し 1 バイト改ざん検知 PASS。
+  5. **P2（全 16 課題オラクル・揮発作業ディレクトリ）**：`audit/test_rsi_core.py` **11 / 11 PASS**（全 16 課題参照オラクル通過含む）、`TemporaryDirectory` 化完了。凍結 39 ファイル差分 `0` 行、`app/` 非依存、`Overlap=0`、`EvalLeak=0` を維持。
+- **実測から確定した運用制約**：
+  - `qwen3.5:9b` 実稼働時は Ollama 占有 `5,880.7 MB`・GPU 全体ピーク `9,675 MB / 10,240 MB`（`unload` 後 `2,552 MB`、`ollama_ps=0.0 MB`）。単一モデル排他稼働＋明示 `unload` を必須化。
+  - `qwen3.5:9b` の `think=True` はトークン上限枯渇を招くため、ローカル提案器は `think=False` を既定化。
+
+---
+
+## 2. Phase R1a（Attempt 1 〜 v4.2）独立監査記録（Gate 0/1 `PASS`・外部固定 LLM 枠組み `NO-GO` 確定）
+
+### 2.1 Phase R1a Attempt 1（2026-11-25：`FAIL` 無条件差し戻し）
+- **違反**：6 大ドリフト禁止①・②・⑤ 違反。
+  - **P0-1**：`rsi/causal_mutator.py` に人間手書き完成解法カタログ（`_GENERAL_CONCEPT_MODULES` / `_GENERAL_SOLVER_STRATEGIES`）を内蔵。LLM 生成コードの最良ゲノム採択数 `0 / 5`。
+  - **P0-2**：`random_mutation_dgm_like` に提案数・同時改変の構造ハンデが存在。
+  - **P0-3**：Hold-out `42.5% < agy_1shot 50.0%`、禁止語検査の盲点。
+- **流用可能基盤**：凍結 39 ファイル差分 `0` 行、ゼロ `pickle`、`test_rsi_core` 11/11 PASS、`genome_archive.py`（`CkptExact == True`）、`rsi_engine.py`（`EvalLeak == 0`）。
+
+### 2.2 Phase R1a Attempt 2（2026-11-25：P0 是正 `PASS`・総合 `FAIL`）
+- 凍結 39 差分 `0` 行、`pytest` **17 / 17 PASSED**、手書き解法カタログ完全撤去・純粋 OE＋Plotkin Anti-Unification 確認、`EvalLeak == 0`（60 プロンプト）。
+- 真のゼロベース条件（`qwen3.5:9b`, `think=False`）では 29 / 30 案が単一世代 MDL ゲート（`reuse >= 2`）で棄却され $G_0$ 滞留（Wake-Sleep 未分離デッドロック・温度非対称を検知）。
+
+### 2.3 Phase R1a v2 ローカルスモーク（2026-11-25：実装 `PASS`・9B 天井確定）
+- `pytest` **19 / 19 PASSED**、`causal` / `random` 予算 `24 == 24`・温度列完全一致、`EvalLeak == 0`（48 プロンプト）、`ollama_ps=0.0 MB`。
+- `qwen3.5:9b`（`think=False`）は 24 試行で `wake_promoted = 0`・`repair_succeeded = 0`、9B 単体のメタ合成天井が確定。
+
+### 2.4 Phase R1a v2 案 A スモーク（2026-11-25：初ゼロベース進化発火・`parse_empty` 検知）
+- `pytest` **21 / 21 PASSED**、`EvalLeak == 0`（29 プロンプト）、`CkptExact == True`。
+- `agy` `gemini-3.8-flash-medium` が `llm_authored_ratio == 1.0` の汎用合成戦略 2 本を自力発明し Train `12.5% -> 50.0%`（Tier 0 全 4 問、`random 25.0%` 比 2 倍、`ablation_no_solver_mut` `12.5%` 崩壊）。一方 `agy` ヘッドレス時のツール権限自動拒否により Sleep 12/12 が `parse_empty`。
+
+### 2.5 Phase R1a v2 10 世代再スモーク（2026-11-25：Gate 0/1 `PASS`・Hold-out 未達）
+- `pytest` **22 / 22 PASSED**、`EvalLeak == 0`（44 プロンプト）、`parse_empty = 0`。
+- Sleep MDL により `solve_linear_system(rows, targets)`（`reuse = 4`, `llm_authored_ratio == 1.0`）を自力昇格、Train **`62.5%`**（`random 25.0%`、`ablation_no_concept_lib 25.0%`、`ablation_no_solver_mut 12.5%`）。Hold-out は軸 1 `0.0%` vs 静的 `50.0%`、所要 109.2 分。
+
+### 2.6 Phase R1a v3（2026-11-26：Gate 0/1 再現 `PASS`・軸 2 概念未使用）
+- `pytest` **24 / 24 PASSED**、`EvalLeak == 0`（54 プロンプト）、`fit_polynomial`（`reuse = 3`）で Train `50.0%` vs `random 12.5%`、`ablation_no_concept_lib` `-25.0 pt`。
+- 軸 2 で `llm_with_concept_lib = 0`（40 課題中 `concept_lib` 再利用 `0` 回）。
+
+### 2.7 Phase R1a v4（2026-11-26：軸 2 `synth_script_v4`・初 Tier 3 Z3 証明）
+- `pytest` **26 / 26 PASSED**、`EvalLeak == 0`（29 プロンプト）。
+- Wake で $O(\log n)$ 2×2 コンパニオン行列累乗を自力発明し Train **`75.0%`**（6/8 vs `random 25.0%`）。軸 2 `ablation_no_concept_lib` で **初の Tier 3 `T3_04` Z3 証明突破**（Hold-out `62.5%`）。Sleep は 150s タイムアウト等で `sleep_promoted = 0`。
+
+### 2.8 Phase R1a v4.1（2026-11-26：Train 最高 `87.5%`・軸 2 3 群同率）
+- `pytest` **28 / 28 PASSED**、`EvalLeak == 0`（24 プロンプト）、Train **`87.5%`（7 / 8 vs `random 25.0%`）**、`sleep_promoted = 2 / 3`。
+- 軸 2 は 3 群とも Hold-out `50.0%` 完全同率、`synth_script_with_concept_lib = 0`。
+
+### 2.9 Phase R1a v4.2（2026-11-26：外部固定 LLM 枠組み `NO-GO`・打ち切り確定）
+- `pytest` **31 / 31 PASSED**、`EvalLeak == 0`、`CkptExact == True`、`static_cache_hits == 1`。
+- `introduced_concepts = 0`（`train_regression = 4`・`agy_timeout_150s` 6 件）、軸 2 は 3 群とも Hold-out `50.0%` 同率、`synth_script_with_concept_lib = 0`。外部重み固定 LLM へのプロンプト追記型 R1a 単体の構造限界が確定し、Phase R1-SOAR へ転換。
+
+---
+
+## 3. Phase R1-SOAR（Stage S1 〜 S2.1）独立監査記録（4 層ローカル基盤 `PASS`・1.5B 一発 SFT 上限確定）
+
+### 3.1 Stage S1（2026-11-26：`PASS`）
+- 凍結 39 ファイル差分 `0` 行、全 10 ファイルハッシュ一致、`pytest` **36 / 36 PASSED**（85.16s）、ゼロ `pickle` / `torch.save` / `torch.load` / `app/` 非依存、`EvalLeak == 0`。
+- 純 PyTorch `bf16` LoRA 実測（`Qwen/Qwen2.5-Coder-1.5B-Instruct`, 196 層 `rank=8`）：Ollama `0.0 MB` 排他確認、Peak Allocated **`3,406.91 MiB`（`<= 5.5 GB`）**・Peak GPU `7,966.0 MiB`、損失 `[1.323439 -> 1.236227]`、`safetensors` 往復厳密一致（`max_abs_diff = 0.0`）、所要 `17.26s`。
+- `ast_concept_miner.py`：`fit_pts`（340 ノード・`reuse = 3`）・`fmt`（91 ノード・`reuse = 3`）ゼロ回帰昇格、`eval_rec`（`reuse = 1`）自動棄却を確認。
+
+### 3.2 Stage S2（2026-11-26：基盤・VRAM 隔離 `PASS`・P0-A/B バグ検知で `NO-GO`）
+- 凍結 39 差分 `0` 行、`pytest` **39 / 39 PASSED**（162.67s）、`EvalLeak == 0`（455 プロンプト）、Peak Process VRAM `3,816.18 MiB`・サブプロセス終了後 CUDA リーク `0 MiB`。
+- 検知バグ：①P0-A（ChatML Instruct への `apply_chat_template` 未適用で基礎構文 `1/6` 自壊）、②P0-B（8.7 エポック過学習で AZR 提案 `4 -> 0 -> 0` 崩壊）。
+
+### 3.3 Stage S2.1（2026-11-26：P0-A/B 根絶 `PASS`・1.5B 一発 SFT 上限確定 `NO-GO`）
+- 凍結 39 差分 `0` 行、`pytest` **41 / 41 PASSED**（186.97s）、`G_0` 基礎構文 `6/6`・`G_3` `6/6`（構文劣化ゼロ）、AZR 提案 `6 -> 6 -> 6` 安定化、`fit_pts`/`fmt`/`concept_au_1` ゼロ回帰昇格、`EvalLeak == 0`（600 プロンプト）、Peak Process VRAM `4,125.85 MiB`、CUDA リーク `0 MiB`。
+- 封鎖 Hold-out は全 8 群とも `0.0%`（`ablation_no_concept_lib` のみ Train `12.5% -> 25.0%`）。1.5B 一発 SFT 上限が確定。
+
+---
+
+## 4. 方針 C（対話型仮説反証 REPL：Step 0 〜 Step 1）独立監査記録（固定 LLM ツール追記限界確定 → Phase R2 転換）
+
+### 4.1 Step 0（2026-11-26：基盤 `PASS`・P0 バグ 2 件検知により計測無効 `FAIL`）
+- 凍結 39 差分 `0` 行、`pytest` **45 / 45 PASSED**（190.64s）、`EvalLeak == 0`（190 プロンプト）、終了後 `ollama ps == 0.0 MiB`。
+- 検知欠陥：①P0-1（`extract_repl_code_block` が未閉フェンスを空文字列へ消去し `qwen3.5:4b` の 59/64 ターンを `empty_code` 破棄）、②P0-2（直接 `def solve` 経路の `examples` 名前空間リーク）、③P1-1（`num_predict=600`×コメント肥大×任意プローブで 4B/9B のプローブ 0 回）、④P1-2（`qwen3.5:9b` Peak GPU `9,704 MiB`・19 タイムアウト・1,850s により RTX 3080 不適合として正式除外）。
+
+### 4.2 Step 0.1（2026-11-26：`PASS`・分岐確定）
+- 凍結 39 差分 `0` 行、全 7 ファイルハッシュ一致、`pytest` **47 / 47 PASSED**（189.35s）、`EvalLeak == 0`（178 プロンプト）、全 3 系統で `empty_code_turns == 0`、終了後 `ollama ps == 0.0 MiB`。
+- ローカル 4B 2 系統（`ollama:qwen3.5:4b`、`ollama:plana-research-gemma4:e4b-q4km`）はバグ除去後でも `MathAlgoArena` で Train `0.0%`・Hold-out `0.0%`（`DEAD_ZERO`）確定。
+- 比較基準 `agy:gemini-3.8-flash-low` は `SWEET_SPOT`（T0 `100%` / T1 `50%` / T2 `50%` / T3 `0%`、Train `75.0%`・Hold-out `25.0%`・`valid_probe = 17/17`）。
+
+### 4.3 Step 1（2026-11-26：実装・Gate 0 `PASS`・次段進出 `NO-GO`・前提見直し裁定）
+- 凍結 39 差分 `0` 行、全 9 ファイル＆チェックポイント 3 件（`24960b13fdc5`, `4bc453a695db`, `42e78c991d03`）ハッシュ一致、`pytest` **50 / 50 PASSED**（177.23s）、`EvalLeak == 0`（202 プロンプト）、AZR `Overlap == 0`（6 課題）、`CkptExact == True`、`ollama ps == 0.0 MiB`。
+- `G_3` Hold-out `12.5% (1/8)` < `G_0` `25.0%` = `ablation_no_concept_lib` `25.0%` = `random_mutation_dgm_like` `25.0%`。原因：`MAX_TOOL_LINES=35` による 5/6 棄却、出力肥大ツールによる REPL `stdout` 400 文字汚染（`T2_04` 悪化）、`runtime_solve_concept_calls == 0`（`T2_03`/`T3_01`/`T3_03` の `SEARCH_EXPLOSION` 未解消）、および固定 LLM のツール自発利用の乏しさ（1/8 課題）。
+- **2026-11-27 ユーザー承認裁定**：外部固定 LLM ツール追記路線および `N = 8` 問単独検証の前提を終了し、外部公開標準ベンチ（`1D-ARC`＋`BIG-Bench list_functions`＋無改変 `MathAlgoArena`）上での **Phase R2（路線 1：ローカル重み・概念・探索共進化 RSI）** へ全面移行。
+
+---
+
+## 5. Phase R2 Stage R2-0 独立監査記録（2026-11-27：基盤 `PASS`・1.5B 1 発 `FAIL / DEAD_ZERO`）
+
+- **監査判定**：
+  - **実装・基盤・Gate 0・55 テスト：`PASS`**
+    - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル（`constitution.py` `c5d70dcc53d8` / `task_protocol.py` `319b80aa61c4` / `math_algo_arena.py` `d0665b94f806`）無改変、全 8 ファイルハッシュ一致。
+    - 独立 `pytest`：**55 / 55 PASSED**（203.52s）。
+    - 外部公開ベンチ 158 ファイル SHA-256 凍結（`manifest_r2.json` `d7865fba8825`：`1D-ARC` MIT `1e74dc4cb4c5` 109 ファイル＋`BIG-bench list_functions` Apache-2.0 `092b196c1f8f` 49 ファイル）、自然数値ソート・ブラインドプロンプト・`cat_overlap == 0`・`fingerprint_overlap == 0`・`EvalLeak == 0`（426 生成プロンプト）・`Peak Process VRAM 3,906.86 MiB <= 5.5 GB`・CUDA リーク `0.0 MiB`・`ollama ps == 0.0 MiB` を確認。
+    - 軽微指摘 2 点：①デスクトップ待機 VRAM `4,702 MiB` 下で `batch_size=8` 実行時の Peak GPU Total が `9,572 MiB`（`> 9.0 GB`）へ達したため以後は `batch_size <= 4` 必須、②`verify_manifest_sha256` の改ざん負例テスト（1 バイト改ざん検知）を次段で追加推奨。
+  - **Stage R2-0 科学判定（Stage R2-1 進出可否）：`FAIL（1.5B 1 発は DEAD_ZERO）`**
+    - `Qwen/Qwen2.5-Coder-1.5B-Instruct` 1 発生成：`1D-ARC` Train `pass@1 = 1/54 (1.85%)`、Hold-out `0/54 (0.0%)`、Color-Perm Hold-out `0/54 (0.0%)`、`list_functions` ゼロショット `3/48 (6.25%)`、Train `pass@4 (temp=0.7) = 0/54 (0.0%)`、**GRPO 活性タスク数 = `0 / 54`**（通過基準 `>= 8` 未達）。
+    - 一方、216 ロールアウト中 **192 件（88.9%）が実行可能な純粋 Python 配列変換プログラムを生成** しており、事前凍結厳守のためベンチ改変は行わず、次手（SOAR 後知恵ブートストラップ vs 4-bit 3B 等）の裁定へ進む。
+
+### 5.1 Phase R2 Stage R2-0.1 独立監査記録（2026-11-27：基盤・メモリ最適化 `PASS`・`1.5B` の `1D-ARC` 容量上限確定 `NO-GO`・異領域ゼロショット転移初観測）
+
+- **実装・基盤・Gate 0・57 テスト：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・`manifest_r2.json`・`SPEC_NEURO_RSI.md`・`RFC_R2_0_EXTERNAL_BASELINE.md` 無改変、全 12 ファイルハッシュ一致。
+  - 独立 `pytest`：**57 / 57 PASSED**（193.62s、1 バイト改ざん検知・`forbid_identity=True` 回帰 2 件含む）。
+  - Chunked Cross-Entropy（`rsi/local_lora_trainer.py`）により `max_seq_len=768` でも **Peak Process VRAM `3,649.76 MiB <= 5.5 GB`・Peak GPU Total `6,155.0 MiB <= 9.0 GB`** で完走。終了後の GPU コンピュートプロセス検査で **`python.exe` 残存ゼロ** を独立確認（`+465.0 MiB` 差分は 64 分間の外部デスクトップアプリ変動由来）。`EvalLeak == 0`（738 プロンプト）、`Overlap == 0`、`CkptExact == True`（`max_abs_diff == 0.0`）、基礎構文 `6/6 (100%)` 維持。
+- **RFC §4.2 Go/No-Go 判定：`NO-GO`（`1.5B` の `1D-ARC` 容量上限を確定）**
+  - 全 4 条件（`G_0_1shot`, `G_0_repair2`, `G_boot_1shot`, `G_boot_repair2`）で `1D-ARC` Train 54 の **GRPO 活性 = `0 / 54`・Hold-out = `0 / 54`・Turn 2 改善 = `0 / 378`**。
+- **最重要の副次科学的発見（純ローカル SOAR 後知恵による異領域ゼロショット転移）**：
+  - `r2_0_1_hindsight_replay.jsonl` 精査の結果、`1.5B` が 1D-ARC 探索中に自力生成した失敗プログラムの多くは空間シフトではなく `Counter(x)`・頻度置換・累積走査等の汎用リスト演算（例：Line 8 `HS_ARC1D_TR_03_r2` の `[count[val] for val in x]`）であった。
+  - その純ローカル自己生成ペアのみで固定ベース LoRA を学習した `G_boot_1shot`（`list_functions` へ 1 バイトも非接触）が、**異領域ゼロショット `BIG-bench list_functions`（48 問）を `3/48 (6.25%) -> 5/48 (10.42%)`** へ引き上げ、新規に **`LF_ZS_32`（`c171`: cumulative sum）および `LF_ZS_37`（`c197`: replace each element with its occurrence count — Line 8 の自前発明そのもの！）** を 8/8 訓練＋8/8 封鎖テスト完全突破した（既存 3 問無回帰、`SYNTAX_OR_SHIELD` も `23/216 -> 4/216` へ激減）。
+
+### 5.2 Phase R2 Stage R2-0B 独立監査記録（2026-11-27：基盤・凍結・60 テスト・VRAM 衛生 `PASS`／GRPO 活性 `4/64` により `NO-GO`・思考 0 トークン制約を根本原因として特定）
+
+- **実装・基盤・Gate 0・60 テスト：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・既存 `manifest_r2.json`（158 ファイル）・既存 `list_functions/`（49 ファイル）・仕様書群（`SPEC_NEURO_RSI.md` `46689855fc7b` / `RFC_R2_0_EXTERNAL_BASELINE.md` `cdbed167b1fe`）すべて無改変、新規・変更含む全 11 ファイル SHA-256＆行数完全一致。
+  - 独立 `pytest`：**60 / 60 PASSED**（192.92s、新規 R2-0B 回帰テスト 3 件含む）。
+  - 新規凍結マニフェスト `manifest_r2_lf.json`（`be63d38f5953`：`google/BIG-bench` ピン留めコミット `092b196c1f8f`、`list_functions_r2/` 129 ファイル＝Train `c001..c125` 64 問＋Hold-out `c126..c250` 64 問＋`LICENSE`、`block_overlap == 0`、`fingerprint_overlap == 0`、`EvalLeak == 0`（384 プロンプト）、基礎構文 `6/6`）。
+  - VRAM 衛生：`Peak Process VRAM = 3,241.04 MiB <= 5.5 GB`、`Peak GPU Total = 5,736.0 MiB <= 9.0 GB`、サブプロセス単位 CUDA 差分中央値 `1.0 MiB <= 32 MiB`、終了後 `python.exe` GPU プロセス `0` 件、`ollama ps == 0.0 MiB`。
+- **RFC §5.4 Go/No-Go 判定：`NO-GO`（ベンチ無改変・正当停止）**
+  - `Qwen/Qwen2.5-Coder-1.5B-Instruct` 凍結 `G_0`（1 発）：Train `pass@1 = 4/64 (6.25%)`、Train `pass@4 = 4/64 (6.25%, delta +0.00 pt)`、**GRPO 活性 = `4 / 64 (6.25%)`**（GO 基準 `>= 8/64` および `delta >= +5.0 pt` 未達）、Sealed Hold-out `pass@1 = 1/64 (1.56%)`（`LF_HO_17` = `c159`）。
+- **独立監査による根本原因特定（思考 0 トークン封鎖）**：
+  - `rsi/local_lora_trainer.py:48-51`（`DEFAULT_SYSTEM_PROMPT`）および `rsi_r2_0b_lf_probe.py:69` が二重に「コードブロック以外出力禁止」を強制したため、`pass1_completion` 長が **`p50 = 27 tokens`（`max = 54 tokens`）**、`pass4_completion` が **`p50 = 32 tokens`** に圧縮され、`c001`（`[x[2]]`）や `c007`（`x[:2]`）等の基本規則すら入出力比較の推論トークン `0` で外していた（一方で `pass@1 ∪ pass@4` は既に `7/64`、Hold-out も `c159` を突破）。
+
+### 5.3 Phase R2 Stage R2-0C 独立監査記録（2026-11-27：基盤・62 テスト・VRAM 衛生 `PASS`／`1.5B` CoT＋2 ターン反証も `NO-GO` により `1.5B` 単体自由生成の上限を最終確定）
+
+- **実装・基盤・Gate 0・62 テスト：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト（`manifest_r2.json` / `manifest_r2_lf.json`）・仕様書群すべて 1 バイト無改変、新規・改修含む全 11 ファイル SHA-256＆行数完全一致。
+  - 独立 `pytest`：**62 / 62 PASSED**（193.79s、新規 Test 11/12 含む）。
+  - VRAM 衛生：`Peak Process VRAM = 3,340.90 MiB <= 5.5 GB`、`Peak GPU Total = 5,863.0 MiB <= 9.0 GB`、サブプロセス単位 CUDA 差分中央値 `17.0 MiB <= 32 MiB`、終了後 `python.exe` GPU プロセス `0` 件、`ollama ps == 0.0 MiB`、`EvalLeak == 0`（765 プロンプト）、基礎構文 `6/6`。
+- **RFC §6.3 Go/No-Go 判定：`NO-GO`（ベンチ無改変・正当停止）**
+  - `G_0_cot_1shot`：Train `pass@1 = 0/64`、`pass@4 = 2/64`（GRPO 活性 `2/64`）、Hold-out `0/64`。`1.5B` は `<think>` 内で誤仮説を冗長出力し `t1_pass1` で **67.19%**、`t1_pass4` で **49.22%** が `max_new_tokens=512` 打ち切りに到達（コード専用の R2-0B `4/64` より悪化）。
+  - `G_0_cot_repair2`：`SYNTAX_OR_SHIELD` を大幅削減（`75 -> 17`）し訓練部分改善 19 件・新規完答 `+1` を得たものの、GRPO 活性は **`3 / 64 (4.69%)`**（`pass@4 - pass@1 = +3.13 pt`）・Hold-out `1/64` に留まり未達（所要 6,093.77s）。
+- **最終診断**：4 連続の反証実験（R2-0 / R2-0.1 / R2-0B / R2-0C）により、`Qwen/Qwen2.5-Coder-1.5B-Instruct` 単体の自由テキスト生成（コード専用・CoT・2 ターン反証・SOAR 後知恵 SFT）では外部帰納ベンチ（`1D-ARC`・`list_functions`）で GRPO 活性帯（`>= 8`）へ到達できないことが確定。次段はモデル容量昇格（4-bit `3B`/`4B`）またはニューロ・シンボリック探索アーキテクチャへの構造転換を裁定する。
+
+### 5.4 Phase R2 Stage R2-0D 独立監査記録（2026-11-28：4-bit `3B` 学習＆`lora_scale=0.0`・12 最小基底観測同値探索・65 テスト・VRAM 衛生 `PASS`／Arm A GRPO 活性 `7/64` により事前登録ゲート厳守で `NO-GO`）
+
+- **実装・基盤・Gate 0・65 テスト・VRAM 衛生：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト（`manifest_r2.json` / `manifest_r2_lf.json`）・仕様書群すべて 1 バイト無改変、新規・改修含む全 12 ファイル SHA-256＆行数完全一致。新規導入は公式バイナリ wheel の `bitsandbytes 0.50.2`・`accelerate 1.16.0` のみ。
+  - 独立 `pytest`：**65 / 65 PASSED**（217.63s、新規 Test 13〜15 含む）。
+  - **4-bit NF4 `Qwen/Qwen2.5-Coder-3B-Instruct` 基盤の完全開通**：4 ステップ LoRA 学習スモークが **Peak Process VRAM `2,944.0 MiB <= 5.5 GB`・Peak GPU Total `8,282.0 MiB <= 9.0 GB`**、有限損失・全ステップ非ゼロ勾配、`safetensors` 往復 `max_abs_diff == 0.0`、**`set_lora_scale(model, 0.0)` 参照切替 `max_logit_diff == 0.0`・追加 VRAM `0.0 MiB`**、基礎構文 `6/6`、`EvalLeak == 0`（384 プロンプト）、終了後 `python.exe` GPU プロセス `0` 件、`ollama ps == 0.0 MiB` を全通過。
+  - **案 3 基盤（`rsi/obs_equiv_search.py`）の純粋性と相補性実証**：厳格 12 最小基底（ドメイン語彙ゼロ・`audit_rsi_core_purity` PASS）がわずか `2.67s` で Train **`11/64 (17.19%)`**（うち Arm A 未解決 **8 問**）・Hold-out **`1/64 (1.56% <= 35%)`** を達成し、**Arm A ∪ Arm B = Train `17/64 (26.56%)` / Hold-out `5/64 (7.81%)`** の強相補性を確認。
+  - **Stage R2-1 向け要改善指摘（1 件）**：`rsi/obs_equiv_search.py` は `extra_hypotheses` を親プロセス内で評価するため、Stage R2-1 で LLM 生成仮説を投入する際は `_audit_code_safety` での `ast.While` 拒否または事前の OS 隔離実行検証を必須化する。
+- **RFC §7.5 Go/No-Go 判定：`NO-GO`（15 項目中 13 項目 PASS、2 項目未達・事後緩和せず正当停止）**
+  - Arm A（`3B_4bit_code_1shot`, `G = 4`）：Train `pass@1 = 9/64 (14.06%)`（`1.5B` 比 2.25 倍）、Hold-out `pass@1 = 4/64 (6.25%)`（`1.5B` 比 4.0 倍）、Train `pass@4 = 9/64`（`+0.00 pt`）、**GRPO 活性 = `7 / 64 (10.94%)`**（基準 `>= 8/64` まであと 1 課題・`pass@4 - pass@1 >= +5.0 pt` 未達、なお `pass@1 ∪ pass@4` は既に `11/64`）。
+
+### 5.5 Phase R2 Stage R2-0E 独立監査記録（2026-11-28：GRPO 活性 `12/64`・`ast.While` 遮断・66 テスト・VRAM 衛生 `PASS`／`pass@8 - greedy pass@1 = +4.69 pt` により事前基準厳守で `NO-GO`）
+
+- **実装・基盤・Gate 0・66 テスト・VRAM 衛生：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト（`manifest_r2.json` / `manifest_r2_lf.json`）・仕様書群すべて 1 バイト無改変、新規・改修含む全 11 ファイル SHA-256＆行数完全一致。
+  - 独立 `pytest`：**66 / 66 PASSED**（193.10s、Stage R2-0D 指摘の `ast.While` 非ハング拒否 Test 16 含む）。
+  - VRAM 衛生：`Peak Process VRAM = 2,944.00 MiB <= 5.5 GB`、`Peak GPU Total = 8,427.0 MiB <= 9.0 GB`、サブプロセス単位 CUDA 差分中央値 `-3.0 MiB <= 32 MiB`、終了後 `python.exe` GPU プロセス `0` 件、`ollama ps == 0.0 MiB`、`EvalLeak == 0`（640 プロンプト）、基礎構文 `6/6`。
+- **RFC §8.2 Go/No-Go 判定：`NO-GO`（12 項目中 11 項目 PASS、1 項目のみ 0.31 pt 未達・事後緩和せず正当停止）**
+  - `Qwen/Qwen2.5-Coder-3B-Instruct`（4-bit NF4, `G = 8`, `temp = 0.8`, 総所要 `5,027.51s`）：
+    - Train `greedy pass@1 = 9/64 (14.06%)`・Hold-out `pass@1 = 4/64 (6.25%)`（Stage R2-0D と完全一致再現）。
+    - **GRPO 活性タスク数 = `12 / 64 (18.75%)`**（基準 `>= 8/64` 通過、`all_8 = 0`、`k = 4` 時点でも **`9 / 64 (14.06%)`** 通過）。
+    - `Train pass@8 - greedy pass@1 = +4.69 pt`（12/64 vs 9/64、`LF_TR_45` 取りこぼしにより基準 `+5.00 pt` に 0.31 pt 未達；同温度 `temp=0.8` の `pass@1 = 4/64` 対比では `+12.50 pt`）。
+    - Stage R2-0D Arm B（`obs_equiv_search` `11/64`）との Train 和集合は **`18 / 64 (28.12%)`**（`pass@1` 含む全和集合 **`19 / 64 (29.69%)`**）。
+
+### 5.6 Phase R2 Stage R2-1（`seed=0`, 3 世代共進化＋公平 7 腕比較）独立監査記録（2026-11-28：Gate 0/1/4・71 テスト `PASS`／Gate 2/3 `NO-GO`・純ローカル 4-bit GRPO による Hold-out 倍増を初実証＋`G_k` 自壊 4 要因を完全特定）
+
+- **実装・基盤・Gate 0・Gate 1・Gate 4・71 テスト：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト・仕様書 3 文書すべて 1 バイト無改変、新規含む全 13 ファイル SHA-256＆行数完全一致。
+  - 独立 `pytest`：**71 / 71 PASSED**（303.87s、新規 `audit/test_rsi_r2_coevolution.py` 5 件含む）。
+  - Gate 0 / 衛生：`EvalLeak == 0`（学習 387＋評価 378 プロンプト）、`block_overlap == 0`、`fingerprint_overlap == 0`、`azr_holdout_overlap == 0`、`CkptExact == True`（全 6 チェックポイント往復誤差 `0.0`）、`Peak Process VRAM = 2,944.0 MiB <= 5.5 GB`、`Peak GPU Total = 9,212.0 MiB <= 9.0 GB`（※上限まで余裕 `4.0 MiB` のため次段で `batch_size` 等による安全マージン確保を推奨）、サブプロセス CUDA 差分中央値 `-1.0 MiB <= 32 MiB`、終了後 `python.exe` GPU プロセス `0` 件、`ollama ps == 0.0 MiB`。
+  - Gate 4（忘却ゼロ・外部転移）：基礎構文 `6/6 -> 6/6`、`1D-ARC` Hold-out 54 問 `0/54 -> 0/54`、`MathAlgoArena` 16 問（実 Z3）`0/16 -> 0/16`（劣化 `0.00 pt`）。
+- **RFC §5.2 Go/No-Go 判定：`NO-GO`（Gate 2/3 6 方向全未達・正当停止）**
+  - Sealed Hold-out 64 `pass@1` 公平 7 腕実測：
+    - **`ablation_rlvr_train_only` = `8 / 64 (12.50%)`**（`G_0` `4/64 = 6.25%` 比 **`+6.25 pt`, ちょうど 2.0 倍**！プロジェクト史上初の純ローカル重み更新による封鎖 OOD Hold-out 倍増を実証。新規解決 5 問：`c126`, `c142` 桁分解, `c187` 0挟み連結, `c222` 長さ置換, `c246` ユニーク数）
+    - `G_0_hybrid` = `5 / 64 (7.81%)`、`ablation_no_concept_lib` = `5 / 64 (7.81%)`、`G_0` = `4 / 64 (6.25%)`、`ablation_no_weight_update` = `3 / 64 (4.69%)`、`no_llm_pure_search` = `2 / 64 (3.12%)`（`concept_g1_01` で `LF_HO_34` 新規解決）、**`G_k` = `2 / 64 (3.12%)`（LLM 解決 `0` 問）**。
+- **7 腕未加工ログから完全特定された `G_k` 自壊の 4 因果ボトルネック**：
+  1. **毒①（最大主因：`concept_lib` 無意味名プロンプト注入による 3B LLM 崩壊）**：凍結 $\theta_0$ でも `4 -> 1`、進化 $\Delta\theta_k$ で `4 -> 0` へ崩壊（一方 `obs_equiv_search` 側への `concept_lib` 編入自体は `1 -> 2`［新規 `LF_HO_34`］と正効果）。
+  2. **毒②（SOAR 失敗後知恵 SFT 混合による RL 汎化劣化）**：純粋オンポリシー GRPO（`8/64`）に対し、失敗後知恵 SFT 混合（`ablation_no_concept_lib`）は `5/64` へ劣化（Chu et al., 2025 *"SFT Memorizes, RL Generalizes"* と一致）。
+  3. **毒③（未解決集中スケジューリングによる正例 GRPO 勾配半減）**：Step 1 既解 11 問の除外で活性グループが `23 -> 18`（Gen 1）、`13 -> 6`（Gen 2）へ低下。
+  4. **毒④（AST 概念抽出器の重複バグ＋表現力不足）**：`helper_buckets` と `expr_buckets` のキー不一致で同一本体 `return _p0[1:][:-1]` が `concept_g1_01`/`concept_g1_02` として二重登録。
+
+### 5.7 Phase R2 Stage R2-1v2（`seed=0`, `batch_size=2`, プロンプト無汚染・失敗後知恵廃止）独立監査記録（2026-11-29：Gate 0/1/4・74 テスト `PASS`／Gate 2/3 `NO-GO` [3/6]・3 つの深層構造限界を確定）
+
+- **実装・基盤・Gate 0・Gate 1・Gate 4・74 テスト：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト・v1.0 出力・仕様書 3 文書すべて 1 バイト無改変、新規・改修含む全 13 ファイル SHA-256＆行数完全一致。
+  - 独立 `pytest`：**74 / 74 PASSED**（214.80s、新規 Test 6〜8 含む）。
+  - Gate 0 / 衛生：`EvalLeak == 0`（訓練 432＋評価 378 プロンプト）、`Overlap == 0`、`CkptExact == True`、`Peak Process VRAM = 2,944.0 MiB <= 5.5 GB`、`Peak GPU Total = 8,566.0 MiB <= 9.0 GB`（`batch_size=2` により v1.0 の `9,212 MiB` から 646 MiB 安全マージン回復）、サブプロセス CUDA 差分中央値 `0.0 MiB`、終了後 `python.exe` GPU プロセス `0` 件、`ollama ps == 0.0 MiB`。
+  - Gate 1 / 4：重複概念 `0` 件（`concept_g1_01` 1 件のみ昇格、`train_regression == 0`）、基礎構文 `6/6`、`1D-ARC` `0/54 -> 0/54`、`MathAlgoArena` `0/16 -> 0/16`（劣化なし、ただし床効果）。
+- **RFC §5.2 Go/No-Go 判定：`NO-GO`（Gate 2/3 3/6 PASS・正当停止）**
+  - Sealed Hold-out 64 `pass@1` 公平 7 腕実測（所要 `18,681.15s` ≈ 5.19h）：
+    - `G_k` = **`5 / 64 (7.81%)`**（llm: 3 + search: 2［`LF_HO_34` 概念解決］）
+    - `ablation_rlvr_train_only` = **`5 / 64 (7.81%)`**（llm: 5）
+    - `ablation_no_weight_update` = **`5 / 64 (7.81%)`**（llm: 3 + search: 2）
+    - `G_0_hybrid` = `4 / 64 (6.25%)`、`ablation_no_concept_lib` = `4 / 64 (6.25%)`、`G_0` = `3 / 64 (4.69%)`、`no_llm_pure_search` = `2 / 64 (3.12%)`。
+  - 6 方向内訳：`G_k > G_0_hybrid (+1)`, `> ablation_no_concept_lib (+1)`, `> no_llm_pure_search (+3)` は PASS、`G_k > G_0 (+6.0 pt 基準に対し +3.12 pt)`, `> ablation_rlvr_train_only (0.00 pt)`, `> ablation_no_weight_update (0.00 pt)` が FAIL。
+- **独立監査による 3 つの深層構造原因の確定**：
+  1. **LUFFY オフポリシー注入の KL 破壊**：`obs_equiv_search` 生成の不自然な括弧式（`((x)[1:])[1:]` 等）を計 20 回（8/7/5）強制注入したことで `mean_kl` が `0.0999`（RLVR 単体 `0.0434` の 2.3 倍）へ膨張し、3B 本来の自然 Python 汎化分布（`LF_HO_23`, `36`）を棄損（`G_k` LLM 3/64 < RLVR 単体 5/64）。
+  2. **`list_functions` Train 64 の概念再利用性不足**：`coev_gen_3.json` 精査の結果、Train 解決 24 問の大部分が定数返却（4 問）・定数連結（4 問）・1 行基本演算（10 問）であり、非自明アルゴリズム 4 問（最頻値・複製・ユニーク化・総積）は各 1 回しか現れず、`ast_nodes >= 15`・`reuse >= 2` の共通部品は `x[1:][:-1]` の 1 個しか原理的に存在しなかった。さらに AZR 合成課題は `0/16, 1/16, 0/16` と難しすぎて学習勾配を生まなかった。
+  3. **1 発 greedy `pass@1` の極小信号・高ノイズ帯**：`batch_size` を `4 -> 2` に変えただけで `G_0` が `4 -> 3/64`、`ablation_rlvr_train_only` が `8 -> 5/64` へ変動しており、`max_llm_calls = 1` の 1 発生成では 64 問中 3〜8 問のノイズ帯を抜け出せない。
+
+### 5.8 Phase R2 Stage R2-1D（`seed=0`, 4 世代 DreamCoder/Stitch × 4-bit `3B` Bi-Encoder 1-Forward 誘導・観測同値共進化）独立監査記録（2026-11-29：Gate 0/1/4・79 テスト `PASS`／Gate 2/3 `NO-GO` [1/5]・探索インタプリタ 2.7 倍減速・計測キー不一致バグ・Dreaming 71% 概念偏重を独立特定）
+
+- **実装・基盤・Gate 0・Gate 1・Gate 4・79 テスト：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト・過去出力 2 件・仕様書 3 文書すべて 1 バイト無改変、新設 5 ファイルおよび出力 JSON（[stage_r2_1d_dreamcoder_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2/stage_r2_1d_dreamcoder_seed0.json) `173d7d2f1a5c`）の行数・SHA-256 を独立照合し完全一致。
+  - 独立 `pytest`：`audit/test_rsi_r2_dreamcoder.py` **5 / 5 PASSED**（17.32s）再現確認（フルスイート報告 79 / 79 PASSED）。
+  - Gate 0 / 衛生：`CORE_PRIMITIVES = 20 <= 20`、`audit_rsi_core_purity` PASS、`EvalLeak == 0`、`block_overlap == 0`、`fingerprint_overlap == 0`、`dreaming_holdout_overlap == 0`、`CkptExact == True`、`Peak Process VRAM = 2,944.0 MiB <= 5,632 MiB`、`Peak GPU Total = 8,938.0 MiB <= 9,216 MiB`、サブプロセス CUDA 差分中央値 `0.0 MiB`、終了後 `python.exe` GPU プロセス `0` 件、`ollama ps == 0.0 MiB`、`no_llm_g0_uniform = 6.25% <= 30.0%`。
+  - Gate 4：基礎構文 `6/6 -> 6/6`（全世代 6/6）、`1D-ARC` `0/54 -> 0/54`、`MathAlgoArena` `0/16 -> 0/16`（非退行確認、ただし床効果）。
+- **RFC §6.2 Go/No-Go 判定：`NO-GO`（Gate 2/3 1/5 PASS・正当停止）**
+  - Sealed Hold-out 64 公平 7 群実測（所要 `7,675.14s` ≈ 2.13h）：
+    - **`ablation_train_only` = `7 / 64 (10.94%)`**（`G_0` `5/64`・`no_llm_g0_uniform` `4/64` を上回り、`LF_HO_03`, `LF_HO_06` の高階 `filter_fn` 課題を含む最高性能。Bi-Encoder 1-Forward ニューラル誘導の正信号を初実証）。
+    - `G_0` = `5 / 64 (7.81%)`、`ablation_no_weight_update` = `5 / 64 (7.81%)`、`no_llm_pure_search` = `5 / 64 (7.81%)`、**`G_k` = `4 / 64 (6.25%)`**、`no_llm_g0_uniform` = `4 / 64 (6.25%)`、`ablation_no_concept_lib` = `3 / 64 (4.69%)`。
+- **独立監査により追加特定された 3 つの重大欠陥（実装報告で未検出）**：
+  1. **計測バグによる概念利用の過小報告**：[dreamcoder_engine.py](file:///D:/AI/AGI/rsi/dreamcoder_engine.py#L1828) が `verify_candidate_train_only()` に存在しないキー `"concept_lib_non_none_called"` を参照したため全群 `0` と集計されたが、実ログ上は `LF_HO_22` において `G_k`・`ablation_no_weight_update`・`no_llm_pure_search` の 3 群すべてが `concept_lib.concept_g1_01` を実際に呼び出し `(concept_g1_01 (init (sort x)))` で PASS していた。
+  2. **`typed_oe_search.py` の深刻なスループット低下と `bank_caps` 早期閉鎖**：未解 Train 6 課題の独立実測でわずか 128〜192 ノード展開にて 1.0s タイムアウト超過（1.01〜2.46s）を確認。高階関数および `concept_lib` が汎用再帰インタプリタ `eval_expr_on_input` を展開毎に呼び出すため、概念 4 件追加で平均探索ノード数が `6,420 -> 2,403`（2.7 分の 1）へ激減し、`LF_HO_03` (`14,509` ノード)・`LF_HO_06` (`13,583` ノード) に到達不能となった。また `pair_caps[T_LIST]=48`（先頭 144 状態打ち切り）・`bank[T_INT]<=10` の固定上限により、スライス概念優先時に高階・二項展開が早期閉鎖された。
+  3. **Stitch 観測同値排除欠如と Dreaming の約 71% 概念偏重**：`concept_g2_01`（`[x[::-1][::-1][0]]`＝`[x[0]]` の二重反転）や `concept_g4_01`（`x[6:]`）が昇格した上に、`force_concept`（50%）＋非強制 42% で約 71% の Dreaming 課題が概念に偏重し、Bi-Encoder の KL 膨張（`0.60 -> 1.25`）と重み単体劣化（`ablation_no_concept_lib = 3/64 < G_0 5/64`）を招いた。
+
+### 5.9 Phase R2 Stage R2-1D2 Step 1 事前プロファイル（`--profile-only`, Train 64 のみ・Hold-out 非接触）独立監査記録（2026-11-29：82 テスト・無改変検証 `PASS`／Fail-Fast 正常停止・`list_functions` 64 問＋20 基底における概念複利のデータ／表現力限界を確定）
+
+- **実装・82 テスト・無改変検証・Hold-out 非接触：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト・過去出力 3 件・[RFC_R2_1D_DREAMCODER_STITCH_OE.md](file:///D:/AI/AGI/specs/RFC_R2_1D_DREAMCODER_STITCH_OE.md)（`f1ce5032b0ce`）・[SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md)（`873ee2bccfef`）すべて無改変。改修 5 ファイルおよび [stage_r2_1d2_profile_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2/stage_r2_1d2_profile_seed0.json)（317 行、`320b4466bcec`）の SHA-256 を独立照合し完全一致。
+  - 独立 `pytest`：`audit/test_rsi_r2_dreamcoder.py` **8 / 8 PASSED**（14.48s）再現確認（フルスイート報告 82 / 82 PASSED）。
+  - 衛生・隔離：`holdout_touched == false`、`Peak Process VRAM = 2,944.0 MiB`、`Peak GPU Total = 8,531.0 MiB`、`ollama ps == 0.0 MiB`、`python_gpu_procs_after_exit == 0`、構文回帰 `6/6`、`CkptExact == True`。
+- **Step 1 事前プロファイル判定：`FAIL`（RFC §7.2 Fail-Fast 正常停止、所要 `1,313.69s` ≈ 21.9 分）**
+  - 条件 (1) スループット：0 概念 `1,253.4 nodes/s` → 4 概念 `1,156.4 nodes/s`（前版 `128–192 nodes/s` から 6〜9 倍高速化・低下率 `+7.74% <= 25%` 達成、絶対値 `1,500 nodes/s` 未達）。
+  - 条件 (2) Train Gen 1〜2：Gen 1 `15/64`（`wake_mean_nodes = 11,619.0`、`mean_kl = 0.4026`、`concept_g1_01` 昇格、`distinct_core_ops = 3`、`semdup = 0`）、Gen 2 `16/64`（`mean_kl = 0.7440 > 0.60`、新規 Stitch 昇格 **`0` 件**・累計 `1` 件、Dreaming 概念率 `29.88% <= 30%`）。
+- **独立監査の最終原因 2 分類（`GEMINI.md` ルール 2 適用）**：
+  - 探索ノードを 2 倍（`5,815 -> 11,619`）へ拡張しても、Gen 2 の解決 16 課題集合は前版 `dc_train_only_gen_4.json`（16 問）と **1 問の差もなく完全一致** しており、かつ意味的観測同値排除・`distinct_core_ops >= 2` の厳格適用下で Stitch 昇格概念は **`1` 件止まり（Gate 1 要件 `>= 2` すら不達）** であることが実証された。
+  - Stage R2-1v2（Python 自由生成＋AST）と Stage R2-1D2（DreamCoder/Stitch＋20 基底）の 2 系統双方で同一限界が再現され、かつ同一設計の修正再試行上限（1 回）に到達したため、**主因を「データ・表現力限界」と確定** する。スループット 1.3 倍改善や KL 調整での再プロファイルはサンクコストの罠であるため却下し、方針転換へ移行する。
+
+### 5.10 Phase R2 Stage R2-B0（`Qwen/Qwen3-4B-Instruct-2507` 4-bit NF4 Fail-Fast スモーク・`AirGapGuard`・Train-Only プロファイル・`agy` 疎通）独立監査記録（2026-11-30：インフラ・VRAM・`AirGapGuard`・86 テスト `PASS`／RFC §3.4 総合 `NO-GO` [15/17]・正当停止）
+
+- **インフラ・無改変検証・86 テスト・VRAM 衛生・ゼロリーク：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト・過去出力 10 件・仕様書 3 点すべて 1 バイト無改変。新設・改修 5 ファイルおよび [stage_r2b_0_qwen3_smoke.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2b/stage_r2b_0_qwen3_smoke.json)（605 行、`307294c49f59`）の SHA-256 を独立照合し完全一致。
+  - 独立 `pytest`：`audit/test_rsi_r2b_bootstrap.py` **4 / 4 PASSED**（6.32s）再現確認（フルスイート報告 86 / 86 PASSED）。
+  - **`Qwen/Qwen3-4B-Instruct-2507`（4-bit NF4 + `PagedAdamW8bit`）の完全開通**：4-step QLoRA 学習（有限損失・全ステップ非ゼロ勾配）、`lora_scale=0.0` 誤差 `0.0`（追加 VRAM `0.0 MiB`）、`safetensors` 往復誤差 `0.0`、**`Peak Process = 3,838.0 MiB <= 5,632 MiB`、`Peak GPU Total = 4,906.0 MiB <= 9,216 MiB`**（`dtype=compute_dtype` 修正により 4.3 GB の安全マージン確保）、推論速度 `22.23–35.04 tok/s`、基礎構文 `6/6 (100%)`、`holdout_touched == false`、`EvalLeak == 0`、`python_gpu_procs_after_exit == 0`、`ollama ps == 0.0 MiB`、`AirGapGuard` による `agy` 物理遮断・`external_ai_calls_phase_b == 0` を全確認。
+  - **P1 補強指摘（R2-B1 向け）**：[airgap_guard.py](file:///D:/AI/AGI/rsi/airgap_guard.py) は `subprocess`/`socket`/`urllib`/`httpx.Client` を遮断しているが、Phase B 本走前に `os.system`・`socket.connect_ex`・`httpx.AsyncClient.send`・コマンド全トークン検査を追加すること。
+- **RFC §3.4 Go/No-Go 判定：`NO-GO`（15 / 17 PASS、2 項目 FAIL・事後緩和せず正当停止、所要 `971.72s` ≈ 16.2 分）**
+  1. `agy_cli_smoke_pass = false`（**実装欠陥**）：`agy` CLI 自体は `13.3s` で `def solve(x): return sorted(x)`（`ast_ok=True`）を正常返却したが、[rsi_r2b_0_qwen3_smoke.py](file:///D:/AI/AGI/rsi_r2b_0_qwen3_smoke.py#L216-L220) が検証ワーカーへ `(inp, out)` タプルでなく辞書を渡した 1 行バグによる失敗。
+  2. `math_train8_pass_at_4_ge_2 = false`（`1/8 < 2/8`、**プロンプト長打ち切り＋素の 4B 1 発盲検帰納限界**）：`T0_01` のみ実 Z3 突破（`pass@1=1/8`, `pass@4=1/8`、`list_functions` Train 16 は `2/16`）。`T1_01..T1_04` の 15/16 ロールアウトが 768 tok 上限、`LF_TR` の 11/16 問が 512 tok 上限（うち `LF_TR_03` は 512 tok 張り付きながら PASS）に達しており、コード外解説の冗長出力による打ち切り要因と、`T0_02`/`T0_04`（40–85 tok 完走全敗）に現れた素の 4B 1 発帰納限界の双方が確認された。
+
+### 5.11 Phase R2 Stage R2-B1 Step 1（`--step1-only`, Phase A 時限 `agy` ブートストラップ＋Phase B `AirGapGuard` 物理遮断 Gen 1、Train 8 問のみ・Hold-out 非接触）独立監査記録（2026-11-30：Phase A 8/8・LILO 3 概念・90 テスト・VRAM・`AirGapGuard` `PASS`／RFC §4.4 Fail-Fast `FAIL`［条件 2 未達・正当停止］）
+
+- **無改変・90 テスト・Phase A・VRAM 衛生・外部遮断：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト・仕様書 3 点・過去出力すべて無改変。改修・新設 7 ファイルおよび [stage_r2b_1_step1_profile_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2b/stage_r2b_1_step1_profile_seed0.json)（752 行、`8dd24092c4d3`）の SHA-256 を独立照合し完全一致。
+  - 独立 `pytest`：`audit/test_rsi_r2b_bootstrap.py` **8 / 8 PASSED**（28.52s）再現確認（フルスイート報告 90 / 90 PASSED）。
+  - **Phase A（`482.7s`）完全成功**：Train 8/8（100%）を全問 1 ターン実 Z3 突破し、LILO AutoDoc 形式の非自明抽象概念 3 関数（`eval_polynomial` `ast_nodes=68, reuse=4`、`accumulate_prefix_scan` `ast_nodes=73, reuse=3`、`converge_state` `ast_nodes=53, reuse=2`、重複 0、実 Z3 `train_regression == 0`）を抽出。
+  - **衛生・物理遮断**：`holdout_touched == false`、`EvalLeak == 0`、`external_ai_calls_phase_b == 0`、`PeakProc = 3,838.0 MiB`、`PeakGPU = 5,353.0 MiB`、構文 `6/6`、`lora_scale=0.0` 誤差 `0.0`、`CkptExact == True`。
+- **RFC §4.4 Step 1 Fail-Fast 判定：`FAIL`（条件 1 PASS / 条件 3 PASS / 条件 2 FAIL［Phase B Train `0/8`, `concept_lib` 実呼出 `0` 問］・Hold-out 非接触で正当停止、所要 `2,770.39s` ≈ 46.2 分）**
+- **独立監査による原因 2 分類（実装報告の「能力限界単独」結論を修正）**：
+  1. **実装欠陥（途中思考封鎖＋CUDA 同期減速）**：[local_lora_trainer.py](file:///D:/AI/AGI/rsi/local_lora_trainer.py#L54-L58) の `CONCISE_SOLVER_SYSTEM_PROMPT` がコード外推論を全面禁止したため、R2-B0 で `322–363 tok` 考えて解けていた `T0_01` すら `0/8` へ退行。また [local_lora_trainer.py](file:///D:/AI/AGI/rsi/local_lora_trainer.py#L104) の毎トークン `.item()` CUDA 同期と `infer_batch_size=2` により推論速度が `35.04 -> 7.44–12.86 tok/s`（約 3〜5 倍低下）へ悪化。
+  2. **設計欠陥（Cold-Start SFT 欠如による純粋オンポリシー GRPO のゼロ報酬断崖）**：`allow_off_policy=False` で未知の `concept_lib` 3 関数をゼロショット探索させた結果、全 82 ロールアウトで `concept_lib` 呼出合格が `0` 件・`active_groups = 2/27`・`mean_kl = 0.000346` となり学習勾配が立たなかった（DeepSeek-R1 の Cold-Start SFT → RLVR 2 段階原理の欠落）。
+  3. **残存する 4B 能力リスク**：上記 2 点を修正しても `T1_02` 等の高難度盲検帰納や Hold-out Tier 2/3 の突破は 4B 規模の天井に挑む検証となるため、`GEMINI.md` ルール 2 に従い修正再試行は 1 回限りとする。
+
+### 5.12 Phase R2 Stage R2-B1v2 Step 1（`--step1-only --reuse-phase-a-from ...`, 修正再試行 1 回限り・Hold-out 非接触）独立監査記録（2026-11-30：91 テスト・速度回復・未見 AZR 概念呼出突破 `PASS`／Step 1 Fail-Fast `FAIL`・4B 単体暗算帰納の原理限界を確定）
+
+- **無改変・91 テスト・速度回復・AZR 概念呼出・VRAM 衛生・外部遮断：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト・仕様書 3 点・過去出力すべて無改変。改修 4 ファイルおよび [stage_r2b_1v2_step1_profile_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2b/stage_r2b_1v2_step1_profile_seed0.json)（930 行、`f15cb2cc55d9`）の SHA-256 を独立照合し完全一致。
+  - **§5.11 欠陥 2 点の解消確認**：低同期停止基準（`check_every=12`）＋`infer_batch_size=4` により推論速度が `7.44–12.86 -> 20.20 tok/s`（総所要 `46.2 -> 14.4 分`）へ回復。Cold-Start SFT（`3.0 epoch`, loss `2.74 -> 0.098`）により、外部 AI 物理遮断（`external_ai_calls_phase_b == 0`）下のローカル 4B が **Train 全 8 問中 8 問で正しい概念関数を選択呼出（`T0_03` を `accumulate_prefix_scan` 7 回呼出で突破）** し、かつ **Cold-Start 非含有の未見 AZR 10 課題上で `active_groups = 3`（うち AZR 2）・`concept_called_passed_rollouts = 2`** を初達成した。
+  - 衛生：`holdout_touched == false`、`EvalLeak == 0`、`PeakProc = 3,838 MiB`、`PeakGPU = 5,506 MiB`、構文 `6/6`、`lora_scale=0.0` 誤差 `0.0`、`CkptExact == True`。
+- **RFC §4.4〜§4.6 Step 1 Fail-Fast 判定：`FAIL`（条件 1 PASS / 条件 2b PASS / 条件 2a FAIL［Train `1/8 < 4/8`］/ 条件 3 FAIL［対 $\theta_0$ `mean_kl = 2.095 > 0.50`］・Hold-out 非接触で正当停止、所要 `866.67s` ≈ 14.4 分）**
+- **独立監査の最終原因分類（`GEMINI.md` ルール 2：再試行上限 1 回到達 → 原理限界確定）**：
+  - `T0_01`・`T0_02`・`T0_04` すべてでローカル 4B は正しい構造概念 `concept_lib.eval_polynomial` を選択したにもかかわらず、具体係数（`(4, -5)`, `(2, 4, 5)` 等）のニューラル暗算に失敗し、全 108 オンポリシーロールアウト合格率は `2/108 (1.85%)` に留まった。
+  - 同一設計の再試行上限（1 回）に到達したため、**「4B ニューラルモデル単体に盲検 I/O から厳密係数まで暗算させて完全コードを書かせる設計」の原理限界を確定** する。なお `mean_kl = 2.095` は Cold-Start SFT 後に凍結 $\theta_0$ 基準で KL を測った仕様衝突だが、主因は 4B の暗算帰納限界であり微修正再試行は却下し、方針転換（Program Sketching＋Z3/記号ソルバ穴埋め CEGIS 等）へ移行する。
+
+### 5.13 Phase R2 Stage R2-C Step 1（`--step1-only`, Neurosymbolic Program Sketching × `.venv_solvers` 実 Z3 穴埋め CEGIS × 外部物理遮断ローカル 4B、Hold-out 非接触）独立監査記録（2026-11-30：96 テスト・Z3 穴埋め 33 ロールアウト突破・KL 安定化 `PASS`／Step 1 Fail-Fast `FAIL`［Train `2/8 < 4/8`・再試行 1 回上限到達・正当停止］）
+
+- **無改変・96 テスト・Z3 穴埋め CEGIS 稼働・KL 安定化・VRAM 衛生・外部遮断：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行、不変 3 ファイル・両凍結マニフェスト・仕様書 3 点・過去出力すべて無改変。新設・改修 5 ファイルおよび [stage_r2c_step1_profile_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2c/stage_r2c_step1_profile_seed0.json)（1,165 行、`4618718b316b`）の SHA-256 を独立照合し完全一致。
+  - 独立 `pytest`：`audit/test_rsi_r2c_sketch.py` **5 / 5 PASSED**（18.12s）再現確認（フルスイート報告 96 / 96 PASSED）。
+  - **画期的ブレイクスルーの実測確認**：外部 AI 物理遮断（`external_ai_calls_phase_b == 0`）下のローカル 4B＋実 Z3 穴埋め器により、①Phase A スケッチ Z3 自動復元 `5/8`、②オンポリシー GRPO で **`active_groups = 5`（うち未見 AZR 4）・`concept_called_passed_rollouts = 33`（前版 R2-B1v2 の `2` から 16.5 倍、未見 AZR 25 件・全 33/33 Z3 SAT + `concept_lib` 実呼出）**、③Train 評価で `T0_01`（`HOLE_0=4, HOLE_1=-5`）・`T0_02`（`HOLE_0=2, HOLE_1=4, HOLE_2=5`）を Turn 1 実 Z3 SAT 突破、④`kl_ref_mode="init_adapter"` により **`mean_kl_vs_ref = 0.006963 <= 0.50`**（`max_kl = 0.025664`）へ完全安定化。
+  - 衛生：`holdout_touched == false`、`EvalLeak == 0`、`PeakProc = 3,838 MiB`、`PeakGPU = 5,583 MiB`、構文 `6/6`、`lora_scale=0.0` 誤差 `0.0`、`CkptExact == True`。
+- **RFC §4.2 Step 1 Fail-Fast 判定：`FAIL`（条件 1 PASS / 条件 3 PASS / 条件 2 FAIL［Train `2/8 < 4/8`・`concept_used = 2 < 3`］・Hold-out 非接触で正当停止、再試行 1 回後所要 `1,282.45s` ≈ 21.4 分）**
+- **独立監査の原因 2 分類（`GEMINI.md` ルール 2：再試行上限 1 回到達 → 構造転換へ）**：
+  - 実装欠陥 3 点（SFT 更新不足・KL スパイク・AZR 偏重モード崩壊）は 1 回目の再試行で全解消された。
+  - 残存未達の主因は **「Z3 穴埋めは数値係数探索を完全解決したが、非多項式アルゴリズム（分岐・ラムダ遷移・辞書更新・ループ）の構造仮説探索を、4B `Instruct` 単体の greedy `temp=0.0`・1 候補 × 2 ターン（計 2 候補のみ）に任せている」** 探索幅・推論力の原理限界と確定。同一設計の再試行上限（1 回）に達したため方針転換へ移行する。
+
+### 5.14 Phase R2 Stage R2-D Step 0（`Qwen/Qwen3-4B-Thinking-2507` 4-bit QLoRA スモーク＋Train 8 対話型 REPL A/B 比較、Hold-out 非接触）独立監査記録（2026-12-01：基盤・StaticCache・100 テスト・外部遮断 `PASS`／Step 0 ゲート `NO-GO`［非多項式 6 問で `</think>` 閉鎖 `0/54`・REPL 実実行 `0/7` の予算制御欠陥により仮説未検証］）
+
+- **無改変・100 テスト・基盤（4-bit NF4 QLoRA＋StaticCache）・VRAM 衛生・外部遮断：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・両凍結マニフェスト・仕様書 3 点・過去出力すべて無改変。新設・改修 4 ファイルおよび [stage_r2d_0_ab_smoke_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2d/stage_r2d_0_ab_smoke_seed0.json)（821 行、`d6a775fa4c05`）の SHA-256 を独立照合し完全一致。
+  - 独立 `pytest`：[test_rsi_r2d_repl_cegis.py](file:///D:/AI/AGI/audit/test_rsi_r2d_repl_cegis.py) **4 / 4 PASSED**（24.50s）再現確認（フルスイート報告 100 / 100 PASSED）。
+  - **基盤ブレイクスルー確認**：`cache_implementation="static"` 採用により Windows CUDA 断片化（`10 GiB` 超過）を回避し、`Qwen/Qwen3-4B-Thinking-2507` の 4-bit QLoRA 4-step 学習（損失 `1.584 -> 0.971`、非ゼロ勾配）・構文回帰 `6/6`・並列推論 `33.4–33.8 tok/s`・`PeakProc = 4,303.74 MiB <= 5,632`・`PeakGPU = 6,101.0 MiB <= 9,216`・`subproc_delta_median = 15.0 MiB <= 32`・`lora_scale=0.0` 誤差 `0.0`・`CkptExact == True`・`holdout_touched == false`・`EvalLeak == 0`・`external_ai_calls_phase_b == 0` を全達成。`T0_01`/`T0_02` はネイティブ思考で `z3_proven=true` 突破。
+- **RFC §4.3 Step 0 定量ゲート判定：`NO-GO`（条件 1〜3 PASS / 条件 4 FAIL［Arm A `2/8`・非多項式 `0/6`、Arm B `2/8`・非多項式 `0/6`］・Hold-out 非接触で正当停止、所要 `4,259.22s` ≈ 71.0 分）**
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（逸脱なし）**
+  - ハードコード規則カタログ（禁止 1）・Hold-out 漏洩（禁止 2）・外部 AI 常時依存（禁止 3）・計算量無制限化（禁止 4）・偽メトリクス（禁止 5）・安全機構破壊（禁止 6）のいずれも違反なし。
+- **独立監査の原因 2 分類（`GEMINI.md` ルール 2：実装・予算制御欠陥［1 回限り修正再試行対象］＋所要時間超過の付帯指摘）**：
+  1. **主因（実装・予算制御欠陥：In-Sampler Budget Forcing 欠如）**：非多項式 6 問（`T0_03, T0_04, T1_01..T1_04`）において、Arm A（`0/24`）・Arm B Turn 1（`0/6`, 全件 `empty_probe_code`）・Arm B Turn 2（`0/24`）の **全 54/54 生成が `<think>` 途中で `1536 / 2048` 上限に衝突し、`</think>` 閉鎖率 `0%`・REPL 実実行 `0/7`（`effective_probe_rate = 0.0`）・Z3 穴埋め呼出 `0` 件** で終了した。すなわち対話型 REPL 仮説も Z3 穴埋め仮説も一度も実行されておらず、原理限界の反証には至っていない。
+  2. **付帯指摘（`GEMINI.md` ルール 5 の Fail-Fast 15 分目安超過）**：全候補が `2048` 上限まで空転した結果、Step 0 単独で `71.0` 分を消費した。再試行時は `LogitsProcessor` による思考予算強制（`</think>` 注入）または軽量プローブ役との役割分離により 1 回あたり生成長を抑え、プロファイルを 15〜25 分圏へ収める必要がある。
+  3. **残存リスク（過大評価防止）**：Budget Forcing でコード出力率を 100% にしても、ゼロショットの `Qwen3-4B-Thinking-2507` は短尺思考での REPL 実験スクリプト作成や `HOLE_k` スケッチ出力を未学習（*ReTool* / *R1-Code-Interpreter* 相当の Cold-Start 欠如）であるため、短尺強制だけでは高難度問題（`T1_02`, `T1_04` 等）で構造誤りを起こすリスクが残る。
+
+### 5.15 Phase R2 Stage R2-D Step 0v2 極小スモーク（`ThinkingBudgetLogitsProcessor` 追加・非多項式 2 問 `T0_03, T1_01` `N=2`・Hold-out 非接触）独立監査記録（2026-12-01：101 テスト・予算強制発火・Fail-Fast 8.2 分停止 `PASS`／極小スモークゲート `NO-GO`［`Post-Think CoT Leakage` により同種未出力が 2 回連続 → ルール 2 により設計見直しへ］）
+
+- **無改変・101 テスト・予算強制ロジック・VRAM 衛生・外部遮断・Fail-Fast 停止：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・両マニフェスト・`GEMINI.md`（`0c19d75d1357`）・`RFC_R2D` v1.1（`f96770fb5a44`）・旧出力 [stage_r2d_0_ab_smoke_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2d/stage_r2d_0_ab_smoke_seed0.json)（`d6a775fa4c05`）すべて無改変。改修 4 ファイルおよび [stage_r2d_0v2_micro_smoke_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2d/stage_r2d_0v2_micro_smoke_seed0.json)（405 行、`065b3ea8c660`）の SHA-256 完全一致を確認。
+  - 独立 `pytest`：[test_rsi_r2d_repl_cegis.py](file:///D:/AI/AGI/audit/test_rsi_r2d_repl_cegis.py) **5 / 5 PASSED**（30.09s）再現確認（全 10 スイート報告 101 / 101 PASSED）。
+  - `ThinkingBudgetLogitsProcessor` は仕様通り動作（`think_closed_rate = 100.0%`, `forced_think_close_count = 4/6`, `39.67–41.00 tok/s`, `PeakProc = 3,957.54 MiB`, `PeakGPU = 6,637.0 MiB`, `subproc_delta_median = -8.0 MiB`, `holdout_touched = false`, `EvalLeak = 0`, `external_ai_calls_phase_b = 0`）。全量へ進まず `490.77s`（8.2 分）で正当停止した点はルール 5・RFC §4.4 項 2 の優等運用。
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（逸脱なし）**
+- **独立監査の原因 2 分類（`GEMINI.md` ルール 2：実装バグではなく「モデル分布とローカル短尺予算の構造不整合」、かつ同種未出力が 2 回連続 → 設計見直し必須）**：
+  - 実測証拠：思考途中で `</think>\n` を強制注入しても、`Qwen/Qwen3-4B-Thinking-2507` はコード出力モードへ遷移できず、`</think>\n` 以降も上限（`896 / 1536 tok`）まで英語の思考文を継続出力（**Post-Think CoT Leakage**）したため、`effective_probe_count = 0/2`・全 Arm 解決 `0/2` となった。
+  - 外部文献確認（Qwen3 Budget Forcing / Code-Fence Prefill Trap）：`Qwen3-4B-Thinking-2507` は 8k〜32k 長尺思考専用の純 Thinking モデルであり、途中での `</think>` 注入や ```python 強制プレフィルでは思考状態の隠れ表現が切れず、思考漏洩または未成熟コード出力に陥りやすいことが既知の挙動である。
+  - 結論：Step 0 と Step 0v2 で「`Thinking-2507` ゼロショット短尺予算でのコード未出力」が **2 回連続** したため、ルール 2 に従い小手先パッチではなく設計見直し（`Instruct-4B` での多ターン REPL 検証、または ReTool 型短尺 TIR-SFT による分布適応、あるいは Colab 長尺完走）へ移行する。
+
+### 5.16 Phase R2 Stage R2-D Step 0-I（v2.0：`Qwen/Qwen3-4B-Instruct-2507` × 最大 3 ターン対話型 REPL × 並列 `N=4` × 実 Z3 穴埋め、Train 8 A/B 比較・Hold-out 非接触）独立監査記録（2026-12-01：102 テスト・REPL 100% 実発火・VRAM 衛生・外部遮断 `PASS`／Step 0-I ゲート `NO-GO`［Arm A `2/8` vs Arm B `2/8`・非多項式 `0/6`・REPL により `pass@1` `2/8 -> 0/8` へ悪化 → 4B 盲検 I/O 構造帰納の原理限界を 4 パラダイム目で確定］）
+
+- **無改変・102 テスト・REPL 実発火・VRAM 衛生・外部遮断：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・両マニフェスト・[GEMINI.md](file:///D:/AI/AGI/GEMINI.md)（`0c19d75d1357`）・[RFC_R2D_THINKING_REPL_Z3_CEGIS.md](file:///D:/AI/AGI/specs/RFC_R2D_THINKING_REPL_Z3_CEGIS.md) v2.0（`af4de9357861`）・過去出力 2 件すべて無改変。改修 4 ファイルおよび [stage_r2d_0i_instruct_repl_ab_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2d/stage_r2d_0i_instruct_repl_ab_seed0.json)（1,086 行、`262e7ac1cc6c`）の SHA-256 完全一致を確認。
+  - 独立 `pytest`：[test_rsi_r2d_repl_cegis.py](file:///D:/AI/AGI/audit/test_rsi_r2d_repl_cegis.py) **6 / 6 PASSED**（34.68s）再現確認（全 10 スイート報告 102 / 102 PASSED）。
+  - 衛生・隔離：`holdout_touched == false`、`EvalLeak == 0`（32 件監査）、`external_ai_calls_phase_b == 0`、構文 `6/6`、`PeakProc = 3,838.0 MiB`、`PeakGPU = 6,191.0 MiB`、`subproc_delta_median = 0.0 MiB`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`、総所要 `1,629.13s`（27.2 分）。
+- **RFC v2.0 §4.5 定量ゲート判定：`NO-GO`（Arm A `2/8`［非多項式 `0/6`］vs Arm B `2/8`［非多項式 `0/6`］、`arm_b_strictly_beats_arm_a == False`・Hold-out 非接触で正当停止）**
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（逸脱なし）**
+- **独立監査の原因 2 分類（`GEMINI.md` ルール 2：カテゴリ B — 原理・ベースモデル能力限界を 4 パラダイム目で確定）**：
+  - REPL 基盤自体は `overall_effective_probe_rate = 100.0% (8/8)`・Turn 1 エラー `0` 件で完全稼働したにもかかわらず、`Qwen3-4B-Instruct-2507` は ①`T0_01`（`4x-5`）で `y - x` を「1 階差分」と誤認して 3 次多項式探索へ迷走し `pass@1` を `2/8 -> 0/8` へ悪化させ、②`T0_04` で Turn 1 が `1st diffs: [-1, 7, -3, 9, -5, 11, -7, 13, -9]`（明白な偶奇交代）を出力しても偶奇分岐を帰納できず、③`T0_03, T1_01..T1_04` では無意味な `sum`/`len` 出力に終始し `z3_sat = 0`・`concept_lib = 0` であった。
+  - これにより、`MathAlgoArena`（盲検 I/O 逆算）に対するローカル 4B モデルは、①純ニューラル SFT+GRPO（R2-B1v2）、②Program Sketching＋実 Z3 穴埋め（R2-C）、③Thinking-4B 予算強制（R2-D Step 0/0v2）、④3 ターン対話型 REPL＋並列 `N=4`＋実 Z3（Step 0-I）の **独立 4 パラダイムすべてで非多項式 `0/6`（Train 上限 `2/8`）** となり、2025–2026 年先行研究（小規模 LLM の PBE 帰納一般化断崖）とも一致する **「ローカル 4B × 盲検 I/O 逆算」の原理限界** が確定した。また、ゼロショット `Instruct-4B` の REPL 観察自体が誤誘導を生むことが実証されたため、未通過のまま予定案 2（`Instruct-4B` 実験係＋`Thinking-4B` 統合係）へ接続する案は却下すべきである。
+
+### 5.17 Phase R2 Stage R2-E（Colab A100 拡張・事前監査および路線損切り記録）（2026-12-01：ローカル実装 112 テスト PASS・Cell 2 キャッシュ順バグ事前検出＆修正確認済／A100 割当不可・高運用摩擦・北極星回帰判断により本走前損切り → Stage R2-F へ移行）
+
+- **ローカル実装・事前監査（`PASS`）**：`core/tool_execution_protocol.py` POSIX 隔離（`12b3ad7cabc2`）・`rsi/local_lora_trainer.py` ハイブリッド思考切替（`69f18182eea4`）・`colab/r2e_colab_runner.py`（`d6263d3cb75c`）・`audit/test_rsi_r2e_colab_scale.py`（`58654f903dc1`）は凍結 39 差分 `0`、独立 `pytest`（R2-E 4 件＋Step 6B 6 件）`10/10 PASSED`（195.72s、フル報告 112/112 PASS）。事前監査で `NEURO_RSI_R2E_A100.ipynb` Cell 2 の `HF_HOME` import 順バグ（`STALE: True`）を検出し修正（`ac37fc8656c9` / zip `b715fb6bdd26`）を完了。
+- **本走前損切りと方針転換（ユーザー承認）**：Colab 実機で A100 割当不可（T4→L4）および手動アップロード・実行・回収の高運用摩擦が発生し、さらに「4B で解けない盲検パズルを 14B クラウド規模で追う路線」が `SPEC_NEURO_RSI.md` §0.3（RTX 3080 単機での複利自己進化原理実証）から逸脱していることを確認。ユーザー承認により Stage R2-E（Colab 路線）をここで損切りし、POSIX 隔離等の良質資産を保持したまま、`MathAlgoArena` を Phase R2.5 へ無改変保全し、ローカル RTX 3080 完全自動完結・外部 AI ゼロの階層合成実験炉 **Stage R2-F（[RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md](file:///D:/AI/AGI/specs/RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md)）** へ正式移行する。
+
+### 5.18 Phase R2 Stage R2-F Step 0（ローカル RTX 3080 単機完結・外部 AI ゼロ・40 課題凍結階層合成実験炉 `CompositionalSpecArena`＋Train 16 キャリブレーション・Hold-out 24 非接触）独立監査記録（2026-12-01：117 テスト・40/40 リファレンス全通過・難易度適正窓・VRAM 衛生・§0/§1 監査 全項目 `GO [PASS]`）
+
+- **無改変・117 テスト・40 課題凍結整合・外部 AI ゼロ・VRAM 衛生：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・既存両マニフェスト・[GEMINI.md](file:///D:/AI/AGI/GEMINI.md)・[SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) v2.9・[RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md](file:///D:/AI/AGI/specs/RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md)・過去出力すべて無改変。新設 7 ファイル（[tasks_r2f_frozen.json](file:///D:/AI/AGI/data/r2f_compositional_spec/tasks_r2f_frozen.json) `82a176c4a3bd`、[manifest_r2f.json](file:///D:/AI/AGI/data/r2f_compositional_spec/manifest_r2f.json) `1e8d602c2952`、[compositional_spec_arena.py](file:///D:/AI/AGI/envs/compositional_spec_arena.py) `25ff860e73e3`、[r2f_comp_spec_engine.py](file:///D:/AI/AGI/rsi/r2f_comp_spec_engine.py) `c1826d417e5f`、[rsi_r2f_0_calibration_smoke.py](file:///D:/AI/AGI/rsi_r2f_0_calibration_smoke.py) `5878aa6f1b1d`、[test_rsi_r2f_comp_spec.py](file:///D:/AI/AGI/audit/test_rsi_r2f_comp_spec.py) `fd0d8ed10014`、[stage_r2f_0_calibration_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2f/stage_r2f_0_calibration_seed0.json) `dfec201ad1af`）の SHA-256 を独立照合し完全一致。
+  - 独立 `pytest`：[test_rsi_r2f_comp_spec.py](file:///D:/AI/AGI/audit/test_rsi_r2f_comp_spec.py) **5 / 5 PASSED**（28.23s、40/40 リファレンス解＋実 Z3 性質検証全通過・ダミー/暗記拒否・1 バイト改ざん検知・`audit_rsi_core_purity` PASS・`EvalLeak == 0` 再現確認；全 13 スイート報告 117 / 117 PASSED）。
+  - 衛生・隔離：`holdout_touched == False`、`EvalLeak == 0`（24 プロンプト監査）、`external_ai_calls == 0`、構文 `6/6`、`PeakProc = 4,069.2 MiB <= 5,632`、`PeakGPU = 6,743.0 MiB <= 9,216`、`subproc_delta_median = -1.0 MiB <= 32`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`、総所要 **`607.81s`（10.1 分、ルール 5 の 5〜15 分枠準拠）**。
+- **RFC_R2F §4.1 Step 0 定量ゲート判定：`GO（PASS）`**
+  - `G_0`（`Qwen/Qwen3-4B-Instruct-2507` 4-bit NF4・2 ターン反証）：**Train 16 正答 `9 / 16 (56.25%)`**（適正窓 `4..12` 中央値）— 内訳 **Tier 0 `7 / 8 (87.5%)`**（`concept_lib` 抽出の豊富な原資）＋ **Tier 1 `2 / 8 (25.0%) <= 5 / 8`**（2 段合成の明確な成長余地）。Turn 2 修復 `+1`（`R2F_T0_02`）、実 Z3 `5.4.1` 性質検証 `6/6` 通過、未解決 Tier 1 の *VeRPO* 密報酬分布 `0.25 / 0.375 / 0.50` が健全に機能し、`R2F_T1_03` の $10^7$ 計算量タイムアウト撃墜および `R2F_T1_02`/`T1_08` の隠蔽テスト撃墜を確認。`no_llm_pure_search = 0 / 16` により自明解なしを確認。
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（逸脱なし）**
+  - ベンチマーク本体は `envs/`・`data/` へ分離凍結済み、`rsi/r2f_comp_spec_engine.py` は特定課題語彙ゼロの完全ドメイン非依存。Hold-out 24 は 1 バイトも非接触。Step 1（2 世代ローカル自己進化事前プロファイル）への進出を正式承認する。
+
+### 5.19 Phase R2 Stage R2-F Step 1（2 世代ローカル自己進化事前プロファイル・Train 16＋AZR 合成課題のみ・Hold-out 24 非接触・外部 AI ゼロ）独立監査記録（2026-12-02：119 テスト・19/19 ゲート・2 段合成概念実呼出突破・KL 安定・§0/§1 監査 全項目 `GO [PASS]`）
+
+- **無改変・119 テスト・外部 AI ゼロ・VRAM 衛生：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・既存両マニフェスト・新規凍結ベンチ（[tasks_r2f_frozen.json](file:///D:/AI/AGI/data/r2f_compositional_spec/tasks_r2f_frozen.json) `82a176c4a3bd`・[manifest_r2f.json](file:///D:/AI/AGI/data/r2f_compositional_spec/manifest_r2f.json) `1e8d602c2952`）・過去出力（[stage_r2f_0_calibration_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2f/stage_r2f_0_calibration_seed0.json) `dfec201ad1af` 等）すべて無改変。成果物 6 点（[r2f_comp_spec_engine.py](file:///D:/AI/AGI/rsi/r2f_comp_spec_engine.py) `e970cb49e67e`、[rsi_r2f_1_step1_profile_run.py](file:///D:/AI/AGI/rsi_r2f_1_step1_profile_run.py) `fe2e63d79687`、[test_rsi_r2f_comp_spec.py](file:///D:/AI/AGI/audit/test_rsi_r2f_comp_spec.py) `36e28adc8736`、[stage_r2f_1_step1_profile_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2f/stage_r2f_1_step1_profile_seed0.json) `94583a7e7931`、進化 LoRA `adapter_weights.safetensors` `6d0ec99e42cd`・`adapter_config.json` `2e720b00fc0f`）の SHA-256 を独立照合し完全一致。
+  - 独立 `pytest`：[test_rsi_r2f_comp_spec.py](file:///D:/AI/AGI/audit/test_rsi_r2f_comp_spec.py) **7 / 7 PASSED**（53.99s、全 13 スイート報告 119 / 119 PASSED）。
+  - 衛生・隔離：`holdout_touched == False`、`EvalLeak == 0`（55 プロンプト監査）、`external_ai_calls == 0`（`AirGapGuard` ON・`HF_HUB_OFFLINE=1`）、構文 `6/6`、Z3 `6/6`、`lora_scale=0.0` 誤差 `0.0`、`CkptExact == True`、`PeakProc = 4,695.82 MiB <= 5,632`、`PeakGPU = 7,359.0 MiB <= 9,216`、`subproc_delta_median = -1.0 MiB`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`、総所要 `1,761.46s`（29.4 分）。
+- **RFC_R2F §4.2 Step 1 定量ゲート判定：`GO（19 / 19 項目 PASS）`**
+  - **実コード監査で真の複利合成を確認**：`G_0` Train 16 `9/16 (56.25%) -> G_step1 11/16 (68.75%)`（`+2` 問：Tier 0 `7/8 -> 8/8`［`R2F_T0_03` 新規突破］、Tier 1 `2/8 -> 3/8`［`R2F_T1_06` 新規突破］）。特に `R2F_T1_06` は `G_0` 自身の検証済 Tier 0 解法から自動抽出した **`concept_lib.helper_r2f_t0_04`（2,083 回実呼出）＋`concept_lib.helper_r2f_t0_06`（11 回実呼出）** を Turn 1 で 2 段合成して全 16 テストを突破した（モデル生成コードの直接読解で確認）。
+  - **3 位一体進化の定量確認**：①`concept_lib` 計 10 関数昇格（`ast_nodes >= 15` かつ `reuse >= 2` 全体検証 7 件・モデル単体 6 件、`train_regression == 0`、実呼出解決 9 問）、②AZR 合成 10 課題（未見 AZR 評価 `4/4`・`EvalLeak == 0`）、③*VeRPO* 密報酬 GRPO（`active_groups = 4`, `30/48` 通過, `concept_called_pass = 23`, `dW = 0.00231934 > 0`, `kl_ref_mode="init_adapter"`, `mean_kl_vs_ref = 0.001468 <= 0.50`）。
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（逸脱なし）**
+  - Step 2（Sealed Hold-out 24 公平 6 群比較・Gate 0〜4）への進出を正式承認する。ただし 3 シード合計約 3.5〜4.0 時間の長時間工程となるため、ルール 5（Fail-Fast）に従い **Step 2A（`seed=0` 全 6 群＋Gate 4 異領域検証、約 65〜75 分）で中間チェックポイント停止・監査 → 通過後に Step 2B（`seed=1, 2` 追補＋3 シード paired McNemar `p < 0.01` 正式認定）** の 2 段運用を指示する。
+
+### 5.20 Phase R2 Stage R2-F Step 2A（Sealed Hold-out 24 初開封・`seed=0` 公平 6 群比較＋Gate 4 破滅的忘却監視、100% ローカル RTX 3080・外部 AI ゼロ）独立監査記録（2026-12-02：Gate 0・Gate 4・121 テスト `PASS`／Gate 2・3 出口基準未達 `NO-GO`［`G_local_final = 1/24` vs `G_0 = 0/24`, `p = 1.0`］・構造的足踏み要因 3 点を特定）
+
+- **無改変・121 テスト・Gate 0・Gate 4：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、全 18 件の不可侵資産（不変 3 ファイル・全凍結マニフェスト・過去出力一切）無改変。Step 2A 成果物 7 点（[stage_r2f_2_holdout_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2f/stage_r2f_2_holdout_seed0.json) `0fd1c346e7f7` 含む）の SHA-256 完全一致を確認。
+  - 独立 `pytest`：[test_rsi_r2f_comp_spec.py](file:///D:/AI/AGI/audit/test_rsi_r2f_comp_spec.py) **9 / 9 PASSED**（62.16s、全 13 スイート報告 121 / 121 PASSED）。
+  - Gate 0・衛生：`all_6_arm_budgets_identical == True`、`external_ai_calls == 0`、`PeakProc = 4,961.33 MiB <= 5,632`、`PeakGPU = 7,572.0 MiB <= 9,216`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+  - Gate 4（忘却ゼロ）：構文 `6/6`（`+0.00 pt`）、`1D-ARC` Hold-out 54 `1/54 -> 1/54`（`+0.00 pt`）、`MathAlgoArena` 16 `0/16 -> 0/16`（`+0.00 pt`）。
+- **RFC_R2F §4.3 Gate 2・3 判定：`NO-GO`（`seed=1, 2` へ進まず正当停止、所要 `10,852.41s` ≈ 180.9 分）**
+  - Sealed Hold-out 24（`seed=0`）：`G_local_final = 1/24 (4.17%)`（`R2F_T2_07` のみ、`concept_lib` 非呼出）、`G_0 = 0/24`、`ablation_train_only = 0/24`、`ablation_no_concept_lib = 0/24`、`ablation_no_weight_update = 0/24`、`no_llm_pure_search = 0/24`（`delta = +4.17 pt`, exact paired McNemar `p_two = 1.0`）。
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（不正なし）**
+- **独立監査による根本原因分析（なぜ連続して足踏みしているのか）**：
+  1. **偽の抽象化（Train 固有 `dict` ラッパーの丸コピー＋80 文字切断 AutoDoc）**：`G_local_final` は未見 Hold-out 24 のうち **19/24 課題で自発的に正しい `concept_lib` 関数を呼び出した** にもかかわらず、Step 1 の抽出器が `solve(x)` を単一 `dict` 引数のまま `helper_r2f_t0_*` へ改名し、AutoDoc を 1 行 80 字で途中切断していたため、OOD でキー名・タプル長が変わった **8/24 課題が 1 行目の `KeyError`/`ValueError` で即死** した。
+  2. **断崖 Hold-out＋768 トークン天井＋極小 RL 更新**：Hold-out 24 の全 5 LLM 腕が `p95 = 768` 上限に張り付き `G_0 = 0/24` の断崖になっていた一方、Step 1 の学習はわずか 48 ロールアウト・8 ステップ（`dW = 0.0023`）という極小規模に留まっていた。
+  3. **評価 180 分・学習 5 分のインフラ逆転**：`PureTorchLoRALinear` 推論が `G_0`（`31.6 tok/s`）の半分（`15.3–16.6 tok/s`）へ減速し、1 回の仮説検証に 3 時間かかるため、十分なロールアウト学習も事前診断も回せていない。
+
+### 5.21 Phase R2 Stage R2-F 軽量プロトタイプ v1（`rsi_r2f_proto_evolve_smoke.py`・未解決 Train Tier 1 5 問のみ・Hold-out 24 非接触・LoRA なし・外部 AI ゼロ）独立監査記録（2026-12-02：0/5 -> 2/5 完全突破・4/5 可視 4/4 到達・肉眼解剖により 4 件の明確な実装欠陥を特定 → ルール 2 に従いプロトタイプ v2 へ 1 回改善再試行）
+
+- **無改変・回帰テスト・VRAM 衛生・外部 AI ゼロ：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・全凍結マニフェスト・過去出力一切無改変。成果物 3 点（[rsi_r2f_proto_evolve_smoke.py](file:///D:/AI/AGI/rsi_r2f_proto_evolve_smoke.py) `dcef611a6482`、[local_lora_trainer.py](file:///D:/AI/AGI/rsi/local_lora_trainer.py) `4cde9a0e80f2`、[stage_r2f_proto_evolve_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2f/stage_r2f_proto_evolve_seed0.json) `a53dbe2ae94f`）の SHA-256 完全一致を確認。
+  - 衛生・隔離：`holdout_touched == False`、`EvalLeak == 0`（44 プロンプト監査）、`external_ai_calls == 0`、`PeakProc = 4,508.04 MiB <= 5,632`、`PeakGPU = 6,657.0 MiB <= 9,216`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+  - 任意ストレッチ目標（原因 12 `PureTorchLoRALinear.forward` eval 高速化）：`19.16 -> 20.08 tok/s`（`+4.8%`、生成 737 tok 完全一致、VRAM 不変）。残余速度差は 4-bit NF4 上での 252 層個別 GEMM 起動由来と確定。
+- **プロトタイプ突破判定：`2 / 5` 完全突破（ベースライン `0 / 5` → `+2`・目標 `>= 3 / 5` まであと 1 問・4/5 が可視 4/4 到達）**
+  - **突破 2 問の概念合成確認**：`R2F_T1_01`（`helper_r2f_t0_01` 呼出・Z3 `5.4.1` 通過・`4/4 + 12/12`）および `R2F_T1_08`（`helper_r2f_t0_01`＋`helper_r2f_t0_03` 2 段連結合成・`4/4 + 12/12`）をいずれも Gen 0 で完全突破。
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（逸脱なし）**
+- **ルール 2・10 による原因 2 分類（4 件の明白な実装・契約欠陥を実コード目視で特定）**：
+  1. **全 8 契約の無選別注入（6,917 文字・`max_prompt_tokens = 3,656 > 3,600`）**：長大プロンプト化により `infer_batch_size=2` 固定・`13.45 tok/s`（60.1 分）へ減速＋56 tok 切り詰め発生（ドメイン非依存の語彙重複 Top-3 検索でプロンプト 70% 削減可能）。
+  2. **`helper(x: dict)` と `**kwargs` の衝突（10/44 候補が `TypeError`）**：`R2F_T1_08` でも 3/4 候補が `helper_r2f_t0_03(start=...)` で即死（汎用ラッパ `def helper_*(x=None, **kwargs): if x is None and kwargs: x = kwargs` で根絶可能）。
+  3. **コメント過多による `1280 tok` 切断（21/44 候補、`R2F_T1_05` は 14/16）**：冗長な計画・コメント内自己討論で末尾 `return` が切断（計画 3 行以内・無コメントコード強制で解消）。
+  4. **可視 4 件のみの無条件早期終了（`R2F_T1_02` 隠蔽 8/12、`R2F_T1_05` 隠蔽 11/12）**：各 1 行の局所バグ（`T1_02` 零多項式化、`T1_05` DP 代入忘れ）が可視 4 件をすり抜けた（可視 4/4 到達後に仕様照合 1 回の自己バグ監査＋境界自己検査を挟むことで捕捉可能）。
+  - なお `R2F_T1_03`（RLE 圧縮 FST の $O(R)$ サイクル跳躍）は 4B 単体表現力の難所として分離記録する。
+
+### 5.22 Phase R2 Stage R2-F 軽量プロトタイプ v2（4 点汎用改修・未解決 Train Tier 1 5 問のみ・Hold-out 24 非接触・外部 AI ゼロ）独立監査記録（2026-12-02：機械欠陥 4 点全解消・2 倍高速化 `PASS`／突破数 `2/5 -> 1/5` 退行 → ルール 2 により 4B Instruct 単体＋非実行自己監査の原理限界を確定し方針転換）
+
+- **無改変・機械欠陥解消・VRAM 衛生・外部 AI ゼロ：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・全凍結マニフェスト・旧プロト出力 [stage_r2f_proto_evolve_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2f/stage_r2f_proto_evolve_seed0.json)（`a53dbe2ae94f`）含む全不可侵資産無改変。成果物 2 点（[rsi_r2f_proto_evolve_smoke.py](file:///D:/AI/AGI/rsi_r2f_proto_evolve_smoke.py) `d1dd93379886`、[stage_r2f_proto_evolve_v2_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2f/stage_r2f_proto_evolve_v2_seed0.json) `a844f00e38aa`）の SHA-256 完全一致を確認。
+  - 機械ボトルネック 4 点の改善確認：`1280` 切断率 `47.7% -> 3.6%`、`TypeError` `10 -> 0`（100% 根絶）、最大プロンプト長 `3,656 -> 2,353 tok`、平均スループット `13.45 -> 19.50 tok/s`（`+45%`）、総所要時間 `60.1 -> 31.2 分`（`-48.1%`）、`PeakProc = 4,843.78 MiB`、`PeakGPU = 6,625.0 MiB`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`、`holdout_touched == False`、`EvalLeak == 0`、`external_ai_calls == 0`。
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（逸脱なし）**
+- **独立監査の原因 2 分類（`GEMINI.md` ルール 2：前回比退行 `2/5 -> 1/5` → サンクコスト切断・方針転換）**：
+  - 機械欠陥を全解消したにもかかわらず、`Qwen/Qwen3-4B-Instruct-2507` は ①`R2F_T1_01` で `got=11 exp=7` を 4 世代 16 候補見続けても `total_len` 誤用から脱出不能、②`R2F_T1_02` で非実行テキスト自己監査が多項式加算 `add` を乗算 `a[i]*b[j]` へ改悪、③`R2F_T1_05` で区間始点 `s` を捨てたバグを自己監査でも見抜けず、④`R2F_T1_03` で $O(R)$ 圧縮遷移を導出不能となった。
+  - よって **「4B 汎用 Instruct モデル単体＋非実行テキスト自己監査」による多段アルゴリズム合成・修復の原理限界を確定** し、ルール 2 に従い同一設計の 3 回目再試行を行わず方針転換する。
+
+### 5.23 Phase R2 Stage R2-F 軽量プロトタイプ v3（`Qwen/Qwen2.5-Coder-7B-Instruct` 4-bit NF4 × 3 ロック実行型 Differential Testing・未解決 Train Tier 1 5 問のみ・Hold-out 24 非接触・外部 AI ゼロ）独立監査記録（2026-12-02：切断 0%・Lock 2 偽反例遮断 100%・`<=300ms` ゲート稼働 `PASS`／突破数 `2/5` で目標 `>=3/5` 未達 → 非思考型 4B/7B Instruct 単体の多段アルゴリズム導出限界を確定）
+
+- **無改変・機械衛生・3 ロック偽反例遮断・外部 AI ゼロ：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変資産 18 件すべて 1 バイト無変更。成果物 2 点（[rsi_r2f_proto_evolve_smoke.py](file:///D:/AI/AGI/rsi_r2f_proto_evolve_smoke.py) `abf6edbe1da2`、[stage_r2f_proto_evolve_v3_7bcoder_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2f/stage_r2f_proto_evolve_v3_7bcoder_seed0.json) `d125e3b9a644`）の SHA-256 完全一致を確認。
+  - 衛生・隔離：`holdout_touched == False`、`EvalLeak == 0`（64 プロンプト監査）、`external_ai_calls == 0`、`PeakGPU = 7,844.0 MiB <= 9,216`（7B のため `PeakProc = 6,362 MiB`、OOM 0）、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`、進化世代 `1280` 切断 **`0.0% (0/60)`**、`kwargs TypeError == 0`。
+  - 3 ロック差分テストおよび `<= 300ms` ゲート：Lock 2 が不完全オラクルを 100% 遮断し改悪 0 件、`<= 300ms` ゲートが `R2F_T1_03` の非圧縮展開（`1,038ms` / `850ms`）を正確に遮断。
+- **§0 北極星・§1 6 大ドリフト監査：`PASS`（逸脱なし）**
+- **独立監査の原因 2 分類（`GEMINI.md` ルール 2：非思考型 4B/7B ローカルモデルの多段アルゴリズム導出限界を確定）**：
+  - 突破数は `2/5`（`R2F_T1_01`・`R2F_T1_08`、いずれも `concept_lib` 実呼出通過）で v2（`1/5`）比 `+1` だが v1（`2/5`）と同数・目標 `>= 3/5` 未達。
+  - 実コード解剖により、`Qwen2.5-Coder-7B-Instruct`（非思考型）は ①`R2F_T1_02` で `add`/`sub` が `b` を破棄し `canonicalize` が中間 0 係数を削除・`dup` が 3 重複製する基礎スタック破綻、②`R2F_T1_05` で重複区間を統合加算して非重複選択制約を根本誤読、③`R2F_T1_03` で全 16 候補が非圧縮展開から脱出不能、④Lock 1 の小規模オラクル `ref_solve` すら 1/4 本しか可視 4/4 を通せないことが確定。
+  - 外部文献（*LiveCodeBench v5/v6*: 非思考型 `Qwen2.5-Coder-7B` 対 推論特化 `Qwen3-8B`、および *AlphaEvolve* / *DGM* / *HarnessPro* のローカル対フロンティア比較）とも完全一致し、**「非思考型 4B〜7B 単体」での高難度アルゴリズム合成の原理限界** を確定する。
+
+### 5.24 Phase R2 Stage R2-G（非パラメトリック *DGM* / *RHI* 自己改変ハーネス 2-Track 並列比較プロトタイプ：`agy` 対 ローカル `Qwen/Qwen3-8B`・重み完全凍結）独立監査記録（2026-12-02：Track 1 が同予算 `Best-of-6` `3/5` を `5/5 (100%)` へ突破［`T3_01`/`T3_04` 完全制覇・呼出数 60% 減］、Track 2 はルール 5・11 で 10 分 Fail-Fast 停止 → Track 1 を勝者採択・次段は完全未見 OOD Hold-out での凍結転移検証へ）
+
+- **無改変・衛生・ゼロリーク・§0/§1 監査：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変資産 19 件すべて 1 バイト無変更。成果物 3 点（[rsi_r2g_dgm_rhi_proto.py](file:///D:/AI/AGI/rsi_r2g_dgm_rhi_proto.py) `f4db0a876f32`、[stage_r2g_proto_agy_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2g/stage_r2g_proto_agy_seed0.json) `8d28751be228`、[stage_r2g_proto_qwen3_8b_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2g/stage_r2g_proto_qwen3_8b_seed0.json) `e0f2f4e998cb`）の SHA-256 完全一致を確認。
+  - `r2f_holdout_touched == False`、`EvalLeakZero == True`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+- **Track 1（凍結 `agy` エンジン）画期的突破の実コード独立監査：`PASS（ただし OOD 未見転移検証が必須）`**
+  - 同一呼出予算上限（`<= 6` 呼出/問）で、**Flat `Best-of-6`: `3/5`（30 呼出、`T3_01`・`T3_04` は全 6 試行 `0/18` 完全敗北）** に対し、**DGM / RHI 腕: `5/5 (100%)`（`v0: 2/5 -> v1: 5/5`、わずか 12 呼出［60% 削減］）** を達成。
+  - `solver_genome v1`（629 行・反チート AST 通過・CPE 退行 0 件）を直接読解し、特定法（`65521`・`10007`）や特定課題 ID のハードコードがゼロであることを確認。`T3_01`（非同次 5 階漸化式 mod `65521`, $n=10^{18}$ を 0.06ms 通過）および `T3_04`（3 次元 2 次多項式 mod `10007`, Z3 通過）はいずれも、`solver_genome v1` の Stage 1（LLM 生成の OS 隔離 Python REPL 診断スクリプト）が盲検 18 例のみから行列式 GCD・法線型消去で構造と係数を自律発見して合成したものであることを確認。
+  - **独立監査による 3 つの厳格指摘（過大評価防止）**：
+    1. **OOD 未見転移の未検証**：今回の 5 問は `v1` 生成元の失敗ログを見た同一 5 問での評価であり、真の RSI 証明には **`solver_genome v1` を凍結（無改変）のまま完全未見の `MathAlgoArena` Tier 2/3 残り 6 問（`T2_01..04`, `T3_02`, `T3_03`）および `CompositionalSpecArena` Sealed Hold-out 24 問で `Flat Best-of-N` を統計的有意に上回るか** の検証が必須。
+    2. **軽微バグ 2 点**：`v1` のストレス検証スクリプト内 `import time` がサンドボックス遮断された点、および `concept_lib` 昇格が `_` 始まり私的関数除外で 0 件となった点（＋`T3_04` JSON 表示ラッパの `z3_prop_ok` 属性参照ミス）。
+- **Track 2（ローカル `Qwen/Qwen3-8B` 4-bit NF4 Thinking ON）Fail-Fast 停止：`PASS（原理・計算限界確定）`**
+  - 実測 `7.12 tok/s`・`3,072/3,072` 思考上限切断（`NO_CODE`）・1 呼出 `431.7s`（75 呼出換算 9.0 時間）をルール 5・11 で 10 分以内に検知停止。ローカル単機での 8B Thinking 反復 DGM/RHI の不成立を確定し、Track 1 を明確な勝者として採択する。
+
+### 5.25 Phase R2 Stage R2-G 凍結 OOD 転移検証（`Frozen solver_genome v1`［0 バイト改変］対 `Flat Best-of-6`・完全未見 `MathAlgoArena` Tier 2/3 残り 6 問）独立監査記録（2026-12-02：完全未見 6 異種族 `6/6 (100%)`・呼出数 `-44.4%`・時間 `-37.0%`・Tier 2/3 全 8 族通算 `8/8` 対 `6/8` `PASS`／未見 6 問単体では `Best-of-6` も `6/6` 天井飽和 → 次段は `Best-of-6` 敗北帯の真フロンティア難問＋憲章正式化へ）
+
+- **無改変・凍結来歴・ゼロリーク・§0/§1 監査：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変資産 21 件すべて 1 バイト無変更。成果物 3 点（[rsi_r2g_dgm_rhi_proto.py](file:///D:/AI/AGI/rsi_r2g_dgm_rhi_proto.py) `f784f7fe1d4e`、[rsi_r2g_ood_unseen6_run.py](file:///D:/AI/AGI/rsi_r2g_ood_unseen6_run.py) `74f9f7f90e01`、[stage_r2g_ood_unseen6_agy_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2g/stage_r2g_ood_unseen6_agy_seed0.json) `a77336c05f22`）の SHA-256 完全一致を確認。
+  - `solver_genome v1`（`8d28751be228` 由来・629 行）の SHA-256 `97f725538b73`・`v1_bytes_modified == 0` を独立照合。`r2f_holdout_touched == False`、`EvalLeakZero == True`（56 プロンプト検査済）、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+- **OOD 転移結果と公正な科学判定**：
+  - **過適合ゼロの完全転移を実証**：`Frozen solver_genome v1`（0 バイト改変）は、`T3_01`/`T3_04` とは完全に異種の未見 6 族（`T2_01` 4D 4 次多項式 Z3 証明、`T2_02` 2 領域分割 2 次式 Z3 証明、`T2_03` 4×4 トロピカル半環 $k=10^{15}$、`T2_04` 2D アフィン mod `10007` $k=10^{18}$、`T3_02` 4 状態 DFA $N=40,000$、`T3_03` 環上 mod 7 セルオートマトン $T=10^{12}$ フロベニウス跳躍）すべてを **`6 / 6 (100%)`** で突破し、LLM 呼出総数を **`36 -> 20`（`-44.4%`）**、壁時計時間を **`1,159.4s -> 730.3s`（`-37.0%`）** 削減した。
+  - **MathAlgoArena Tier 2/3 全 8 族通算（同一 `agy --effort medium`, `<= 6` 呼出/問）**：`Flat Best-of-6` **`6 / 8`（48 呼出）** 対 `Frozen solver_genome v1` **`8 / 8 (100%)`（26 呼出、`-45.8%`）**。
+  - **厳格な限界指摘（過大評価防止）**：未見 6 問単体では `Flat Best-of-6` も `6/6` に達しており正答数リフトは `+0`（ベンチ天井飽和）であった。また `v1` のストレス検査内 `import time` 遮断および `T3_02` REPL での `m.eval` AST 遮断が観察された。したがって、`MathAlgoArena` Tier 2/3 は `8/8` 完勝をもって卒業とし、統計的有意な未見精度リフト（`p < 0.01`）と多世代自己改変（`v1 -> v2 -> v3`）を証明するには、**`Flat Best-of-6` が `<= 30%` に落ちる真のフロンティア上位難問（Tier 4+／異種未知世界 Phase R3）** および **憲章 [SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) v3.0 正式改訂** へ進む必要がある。
+  - **2026-12-02 方針確定（ユーザー選択 3 承認）**：憲章 [SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) を `v3.0`（SHA-256: `e4fd1d55c59b`、2 段階真 RSI：Stage I 非パラメトリック *DGM*/*RHI* → Stage II 後段ローカル蒸留）へ改訂し、L2 仕様 [RFC_R2H_DGM_FRONTIER_TIER4_RSI.md](file:///D:/AI/AGI/specs/RFC_R2H_DGM_FRONTIER_TIER4_RSI.md)（`FROZEN v1.1`、SHA-256: `20e212191a1b`、ルール 9 に基づく 2 領域並列プローブ［Domain A：Tier 4 盲検 I/O・Z3 3 問 × Domain B：連続スコア組合せ・スケジューリング最適化 3 問＝計 6 問］）を制定した。凍結 39 ファイル監査 `PASS`。
+
+### 5.26 Phase R2.5 Stage R2-H Step 0（2 領域並列プローブ：Domain A 3 問 × Domain B 3 問）独立監査記録（2026-12-03：凍結 `v1` による完全未見 Tier 4 突破 `3/3 vs Best-of-6 1/3` は完全 `PASS`／一方 Meta-Modifier の Domain A 解法ヒント混入［§1 禁止①］およびキャッシュ再開時プロンプト監査抜けを摘発し `v2` Domain A 自律性は却下 → 次段は公式第三者ベンチ `ARC-AGI-3` 導入＋Domain B 時間スケール修正へ）
+
+- **不可侵資産・ハッシュ・衛生監査：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル（`constitution.py` `c5d70dcc53d8`, `task_protocol.py` `319b80aa61c4`, `math_algo_arena.py` `d0665b94f806`）完全一致、`rsi/` コア無改変、`r2f_holdout_touched == False`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+  - 成果物 3 点（[r2h_dual_probe_arena.py](file:///D:/AI/AGI/envs/r2h_dual_probe_arena.py) `0245988b5a0b`、[rsi_r2h_dual_probe_run.py](file:///D:/AI/AGI/rsi_r2h_dual_probe_run.py) `9797b01554db`、[stage_r2h_0_dual_probe_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2h/stage_r2h_0_dual_probe_seed0.json) `fdcda459a579`）の SHA-256 一致、および `Arm 2` の `v1` が `stage_r2g_proto_agy_seed0.json` 由来（`97f725538b73`, 28,761 バイト）と 0 バイト完全一致することを独立確認。
+- **本物の実証成果（100% クリーン・人間ヒントゼロ・0 バイト改変）**：
+  - **凍結 `solver_genome v1`（`Arm 2`）が完全未見 Tier 4 課題 3 問すべてを `3 / 3 (100%)`（9 呼出, 629.9s）で突破し、同一ベースモデル単体 `Flat Best-of-6`（`Arm 1`: `1 / 3`、うち `T4A_01` `0/26`・`T4A_02` `0/46` で 6 回試行全敗、18 呼出, 1,683.6s）を完封撃破**した。これにより「完全未見課題で、元のモデルでは解けない問題を自己改変済みハーネスのみが突破する」ことが無改変転移で実測確定した。
+  - **Domain B（連続スコア最適化）**：特定解法ヒントを含まないプロンプト下で、`Arm 3 v2` は全 3 問制約違反 `0` 件・可視 10 問平均最高値（`+14.63%` vs Arm 2 `+13.88%` vs Arm 1 `+11.87%`）・隠蔽 OOD 完了分も全 3 問最高値（`T4B_01 +13.44%`, `T4B_02 +3.85%`, `T4B_03 +21.34%`）を記録。公式失格（`-65.38%`）の唯一原因は可視小規模→OOD 2 倍規模での `3,000ms` 超過（`+15.1ms`, `+46.1ms`）という単一ボトルネック（ルール 2）。
+- **独立監査が摘発した 2 件の重大欠陥（`CONDITIONAL` 裁定・次段で即時是正必須）**：
+  1. **§1 禁止①抵触（Meta-Modifier への Domain A 解法ヒント混入）**：[rsi_r2h_dual_probe_run.py](file:///D:/AI/AGI/rsi_r2h_dual_probe_run.py#L1010-L1013) の Meta-Modifier プロンプト内に、Domain A 3 問に直結する数学アルゴリズム（Bareiss det GCD、$k \le 10$ 漸化式、多変数 3 次疎多項式、`y*(c*x+d)-(a*x+b)=0 mod p` の線形化）が人間により記述されていた。よって **`v2`（`83c852b87897`）の Domain A における呼出削減（9 → 3 回）は自律発見とは認めず却下**する。今後は Meta-Modifier プロンプトへの課題固有数学解法・アルゴリズム名の記載を全面禁止する。
+  2. **キャッシュ再開時のプロンプト監査抜け**：最終 JSON 統合ランが `.sandbox_tmp` キャッシュから全問再開（`total_calls = 0`, `total_wall_sec = 2.93s`）されたため、`emitted_prompts_audited = 36` は再構成した Arm 1 分のみであり、Arm 2・Arm 3 の実発射プロンプトが監査対象から漏れていた。次段では各キャッシュ JSON に実プロンプト全文を保存し全件監査を義務化する。
+- **次段方針（ユーザー承認済「1」接続）**：自作問題への人間ヒント疑念を構造的に断つため、次段では **公式第三者ベンチ `ARC-AGI-3`（`arc-agi` `OperationMode.OFFLINE`、5 分導入スモーク先行）× Domain B（時間スケール制約修正版）** の 2 領域並列プローブ（Stage R2-H Step 0-ARC）へ進む。
+
+### 5.27 Phase R2.5 Stage R2-H Step 0-ARC 週間制限到達記録および 2 階層ハイブリッド進化（Stage R2-I）転換記録（2026-12-03）
+
+- **実測確認（`stage_r2h_0arc_smoke.json` `PASS` ／ `stage_r2h_0arc_dual_probe_seed0.json` 途中クォータ到達）**：
+  - [stage_r2h_0arc_smoke.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2h/stage_r2h_0arc_smoke.json)（8.63s）：`.venv_arc3`（Python 3.13.4）へ `arc-agi 0.9.10`・`arcengine 0.9.3` を導入し、`OperationMode.OFFLINE` で完全オフライン起動と公開ゲーム（`ar25`, `bp35`, `cd82` 等）の取得・実行を確認（資産として保全）。
+  - [stage_r2h_0arc_dual_probe_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2h/stage_r2h_0arc_dual_probe_seed0.json)：1 ランだけで `agy --effort medium` を `109` 呼出発行し、約 63 呼出目（Domain B `T4B_01` Arm 1 終了時点）で週間制限に到達。サーキットブレーカー不在により残り約 46 呼出が空応答（`code_len=0`）で空回りした。
+  - なお、制限到達前の ARC-AGI-3 結果では `Flat Best-of-6` が 3 ゲーム中 1 レベルのみクリア（未見 0 レベル）、`Arm 2`・`Arm 3` は 0 レベルであり、6 呼出テキスト対話の限界も実測された。
+- **方針転換（ルール 3・ユーザー選択 2＋厳密因果分離承認）**：
+  - 高頻度進化ループ内側への外部 API 投入を構造的コスト破綻として廃止し、[SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md)（`v3.1`）および [RFC_R2I_TWO_TIER_LOCAL_EVOLUTION_RSI.md](file:///D:/AI/AGI/specs/RFC_R2I_TWO_TIER_LOCAL_EVOLUTION_RSI.md)（`FROZEN v1.0`）を制定。
+  - **Inner Loop（ローカル RTX 3080 `Qwen2.5-Coder-7B` 4-bit 無料島モデル進化）** と **Outer Loop（外部 API `<= 8` 呼出ハード上限＋サーキットブレーカー＋課題非依存 `search_genome` のみ改変）** を物理分離し、4 腕直交比較（`Arm L0` vs `Arm L1` vs `Arm F0` vs `Arm H2`）で原因を厳密分離する。まず完全無料・外部 API 0 回の **Step 1A** から即時実行する。
+
+### 5.28 Phase R2.5 Stage R2-I Step 1A 事前マイクロ・スモーク独立監査記録（2026-12-03：Fail-Fast 即停止・衛生・ハッシュ `PASS`／ローカル 7B ゼロベース `solve(x)` 全体構築の表現力限界 `0/8` を確定 → 案 A［古典ベースライン起点 *AlphaEvolve* 変異］対 案 B［*FunSearch* 優先度関数進化］の 10 分並列比較へ）
+
+- **不可侵資産・ハッシュ・衛生・Fail-Fast 執行：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイルおよび [r2h_dual_probe_arena.py](file:///D:/AI/AGI/envs/r2h_dual_probe_arena.py)（`0245988b5a0b`）無改変。成果物 2 点（[rsi_r2i_local_inner_run.py](file:///D:/AI/AGI/rsi_r2i_local_inner_run.py) `0a2250230015`、[stage_r2i_1a_local_inner_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2i/stage_r2i_1a_local_inner_seed0.json) `50af186e51a9`）の SHA-256 一致を確認。
+  - `external_ai_calls == 0`、`airgap_active == True`、`Peak GPU Total = 7,679.0 MiB <= 9,216`、`tokens_per_sec = 11.97`、`p95_tokens = 336 < 1536`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。50 分本走へ進まず 4 分（251.7s）で `visible_feasible = 0/4`（2 回計 `0/8`）を検知し即停止した点はルール 5・11 の模範的執行。
+- **独立監査の原因確認と設計評価**：
+  - 全 4 候補コード直接目視により、`items.sort` による元添字破壊・`bin_items` と負荷ベクトルの型混同（候補 0・2・3）および `.remove()` AST 遮断（候補 1・2）を確認。7B 4-bit に 40 行超の `solve(x)` をゼロから構築させる設定の表現力限界（ルール 2）が確定。
+  - 提案 3 択のうち、**案 A（既動古典ベースライン `solve_baseline(x)` 起点の *AlphaEvolve* 型変異進化）** は本家 *AlphaEvolve* 準拠・アリーナ無改変・理論到達天井最大だが、7B が微修正止まり（`+0%` 張り付き）になるリスクがある。**案 B（*FunSearch* 型優先度関数進化）** は制約充足が堅牢だが骨格固定で天井が低い（§1 禁止①との境界注意）。したがってルール 9 に従い、**案 C（`T4B_01` 各 8 候補・計約 10 分・0 円で案 A 対 案 B を並列実測比較し勝者採択）** を推奨。
+
+### 5.29 Phase R2.5 Stage R2-I Step 1A ルール 9 A/B 並列軽量比較（`T4B_01` 各 8 候補・ローカル 7B 無料）独立監査記録（2026-12-03：`PASS`・案 B 圧勝確定 → ゼロヒント＆`base_hook == 0.00%` アサート条件付で Step 1A 本走へ採択）
+
+- **不可侵資産・ハッシュ・衛生・ゼロリーク監査：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイルおよび [r2h_dual_probe_arena.py](file:///D:/AI/AGI/envs/r2h_dual_probe_arena.py)（`0245988b5a0b`）無改変。成果物 2 点（[rsi_r2i_1a_ab_probe.py](file:///D:/AI/AGI/rsi_r2i_1a_ab_probe.py) `7c9d649744b5`、[stage_r2i_1a_ab_probe_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2i/stage_r2i_1a_ab_probe_seed0.json) `707d498c840e`）の SHA-256 一致を確認。
+  - `external_ai_calls == 0`、`airgap_guard_active == True`、`eval_leak_zero == True`（16 プロンプト全件監査）、`Peak GPU Total = 7,799.0 MiB <= 9,216`、`mean_tok/s = 12.65`、`p95_tokens = 502`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`、`total_wall_sec = 455.33s`（7.6 分）。
+- **並列比較の実測確定事項**：
+  - **案 A（既動 FFD-L1 起点 全コード書換え）**：可視制約充足 `3/8 (37.5%)`、可視最良 `+0.00%`、隠蔽 OOD `+0.26%`（採用基準すべて未達 → 却下）。7B 4-bit では動作コードを与えても全コード書換えが 5/8 で破綻することが実測確定。
+  - **案 B（*FunSearch* / *EoH* 型 優先度関数進化）**：可視制約充足 `7/8 (87.5%)`、Gen 0 `+5.97%` → Gen 1 `+8.97%`（`+3.00 pt`）、**隠蔽 OOD 20 問 `+8.08%`（20/20 充足, `42.83ms`）**。外部課金 `agy Frozen v1`（`+6.71%, 2,392ms`）を 56 倍高速・費用 0 円で上回った。
+- **Step 1A 本走への独立監査条件（§1 禁止①の厳格化）**：
+  - 本プローブ（L318-323）に含まれていた人間手書き数式ヒント（Dot-Product / L2 / Residual Balance 等）を Step 1A 本走では **全面削除** し、`search_genome v0` および全プロンプトを 100% 課題非依存・ゼロヒント化する。
+  - 3 課題（`T4B_01..03`）それぞれの最小優先度フックは、デフォルト優先度関数で可視 10 問 `gain_pct == 0.00%`（古典ベースラインと完全一致）であることを事前機械アサートする（フック側への人間ブースト混入防止）。
+  - [RFC_R2I_TWO_TIER_LOCAL_EVOLUTION_RSI.md](file:///D:/AI/AGI/specs/RFC_R2I_TWO_TIER_LOCAL_EVOLUTION_RSI.md) を `FROZEN v1.1` へ改訂。
+
+### 5.30 Phase R2.5 Stage R2-I Step 1A 案 B ゼロヒント本走（全 144 候補・外部 API 0 回）独立監査記録（2026-12-03：衛生・ベースフック 0.00%・ゼロヒント・時間スケール完全解消 `PASS`／因果リフト `Arm L1 -1.19% vs Arm L0 +1.50%` でゲート `NO-GO` → `v0` 初期化バグ 2 点＋型注記修正のクリーン再計測を推奨）
+
+- **不可侵資産・ハッシュ・ゼロヒント・衛生・時間スケール解消：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイルおよび [r2h_dual_probe_arena.py](file:///D:/AI/AGI/envs/r2h_dual_probe_arena.py)（`0245988b5a0b`）無改変。成果物 2 点（[rsi_r2i_local_inner_run.py](file:///D:/AI/AGI/rsi_r2i_local_inner_run.py) `96e3b84032db`、[stage_r2i_1a_planb_local_inner_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2i/stage_r2i_1a_planb_local_inner_seed0.json) `ff09a78e91f0`）の SHA-256 一致を確認。
+  - `search_genome v0`（`864f7818608d`, 304 行）に対する独立禁止語・ヒント走査で検出 `0` 件（100% 課題非依存・ゼロヒント確認）。全 3 課題ベースフックが可視 10 問・隠蔽 OOD 20 問ともに厳密に `0.000000%` 一致（`exact_zero_match == True`）。
+  - 全 144 プロンプト永続化監査 `EvalLeakZero == True`、`external_ai_calls == 0`、`Peak GPU Total = 8,128.0 MiB <= 9,216`、`p95 = 309`（切断 0/144）、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`、隠蔽 OOD 全 60 インスタンスで制約違反 0・タイムアウト 0（最大 `261.6ms << 3,000ms`）。
+- **因果リフト未達（`NO-GO`）の独立監査判定（ルール 2 原因分離）**：
+  - `T4B_03` では完全ゼロヒントのまま `Arm L1` が Gen 0 `-10.07%` → Gen 3 `+5.71%`（隠蔽 OOD `+4.87%`）へ自力進化（`+15.79 pt`）したが、3 問平均では `Arm L1 -1.19%` vs `Arm L0 +1.50%`（`-2.68 pt`）でゲート未達。
+  - 主因は明白な実装／初期化欠陥 3 点：①`search_genome v0` の初期アーカイブへ `0.00%` デフォルト親を入れ忘れたため `T4B_02` で `-8.32%` の負領域トラップに陥った点、②`T4B_01` Gen 2 で負スコア `-0.015%` を他島へ無条件移住させ両島が同一劣化解へ崩壊した点、③`T4B_02` 引数説明の不備による `succ_comms: list[int]` 型混同クラッシュ 15 件。
+- **次段裁定（§1 禁止⑤防止）**：明白な初期化バグを抱えた `v0` のまま Step 1B（Outer Loop）へ進むと「バグ修正だけで `Arm H2 > Arm L1` が出る水増しリフト」になるため、まず外部 API 0 円で上記 3 点を是正した Step 1A クリーン再計測（選択肢 1）で真っ当な基準線 `Arm L1` を確立すべきと判定。
+
+### 5.31 Phase R2.5 Stage R2-I Step 1A（v0fix・完全ローカル 0 円・全 144 候補・ゼロヒント）独立監査記録（2026-12-03：全ゲート `PASS` — 隠蔽 OOD `Arm L1 +3.15%` vs `Arm L0 +1.20%`［`+1.95 pt`］・制約違反 0・タイムアウト 0・差分 3 点のみ完全確認）
+
+- **不可侵資産・ハッシュ・3 点限定差分・衛生監査：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・[r2h_dual_probe_arena.py](file:///D:/AI/AGI/envs/r2h_dual_probe_arena.py)（`0245988b5a0b`）・過去出力 JSON 4 件すべて 1 バイト無改変。成果物 2 点（[rsi_r2i_local_inner_run.py](file:///D:/AI/AGI/rsi_r2i_local_inner_run.py) `f207fafcf981`、[stage_r2i_1a_planb_v0fix_local_inner_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2i/stage_r2i_1a_planb_v0fix_local_inner_seed0.json) `460bdf474411`）の SHA-256 一致を確認。
+  - `search_genome v0`（`864f7818608d -> 35e0f8d26e5b`, 317 行）を全行 `unified_diff` で独立照合し、指示した ①初期 0.00% 親投入、②正スコア非重複移住限定のみの変更であり、禁止語・問題ヒント検出 `0` 件であることを確認。
+  - 全 3 課題ベースフック `0.000000%` 一致（`exact_zero_match == True`）、全 144 プロンプト永続化監査 `EvalLeakZero == True`、`external_ai_calls == 0`、`airgap_guard_active == True`、`Peak GPU Total = 7,846.0 MiB <= 9,216`、`mean_tok/s = 14.64`、`p95 = 304`（切断 0/144）、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+- **Step 1A 定量ゲート結果（`step1a_pass == True`）**：
+  - 全 3 問・隠蔽 OOD 60/60 インスタンスで制約違反 `0`・タイムアウト `0`（最大 `239.63ms << 3,000ms`）。
+  - 隠蔽 OOD 3 問平均：**`Arm L1 (Island v0fix, N=24) = +3.148%`** 対 **`Arm L0 (Flat Bo24) = +1.197%`**（純粋 Inner Loop 因果リフト **`+1.951 pt >= +1.5 pt` PASS**、かつ `> +3.0%` PASS）。`T4B_01` では完全ゼロヒントのまま Gen 0 `-0.36%` → Gen 3 `+7.36%`（隠蔽 OOD `+7.69%`, `42.51ms`）へ自力進化し、`Arm L0`（`-0.38%`）を `+8.07 pt`、外部課金既測 `agy Frozen v1`（`+6.71%, 2,392ms`）を 56 倍高速で上回った。
+- **厳格な留保指摘（過大評価防止）**：
+  - 3 問平均の勝利は `T4B_01`（`+8.07 pt`）に大きく牽引されており、`T4B_02` は可視 `+1.75%` → 隠蔽 `-2.15%` の可視過学習（出次数・通信量による乗算スケール歪み）、`T4B_03` は `L1 +3.90%` vs `L0 +4.87%`（`-0.97 pt`）であった。この「可視過学習の抑止（検証分割・複雑度正則化）」および「未見 6 課題での統計検定」が次段 Step 1B / Step 2 の中心課題となる。
+
+### 5.32 Phase R2.5 Stage R2-I Step 1B（超低頻度 Outer Loop `2/4` 呼出 × ローカル 7B `Arm H2` 因果分離検証）独立監査記録（2026-12-03：`PASS`［仮昇格］ — 純粋 Outer Loop リフト `+2.19 pt`［3 問全勝］・ゼロヒント／ゼロ隠蔽情報完全確認・次段 Step 2 未見 6 課題 0 バイト転移［外部 API 0 回］へ GO）
+
+- **不可侵資産・ハッシュ・ゼロヒント・ゼロリーク・衛生監査：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・`rsi/` コア純度・[r2h_dual_probe_arena.py](file:///D:/AI/AGI/envs/r2h_dual_probe_arena.py)（`0245988b5a0b`）・[rsi_r2i_local_inner_run.py](file:///D:/AI/AGI/rsi_r2i_local_inner_run.py)（`f207fafcf981`）・過去 JSON 5 件すべて 1 バイト無改変。成果物 2 点（[rsi_r2i_step1b_outer_run.py](file:///D:/AI/AGI/rsi_r2i_step1b_outer_run.py) `cd1fd9b76d79`、[stage_r2i_1b_outer_hybrid_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2i/stage_r2i_1b_outer_hybrid_seed0.json) `1b05dc62f1b8`）の SHA-256 一致を確認。
+  - **Outer Loop 実プロンプト 2 件（`47ca2db7577e`, `bad657e6df3b`）の独立直接目視監査**：隠蔽 OOD 情報・過学習示唆・手法誘導（CV/正則化/blend/splice/local_tune/ablation/特定問題名）すべて **0 件**（唯一の `hidden` 出現は親 `v0` の汎用レイテンシヘッダ文言のみ）。昇格判定も可視指標のみ（Gen 1 `+1.92%` 棄却 → Gen 2 `+5.31%` 昇格）で独立実施。
+  - **`search_genome v2`（`df6d06020f07`, 1,100 行）の独立走査**：問題名・タスク ID・固有定数・危険呼出 **0 件**。Outer Loop が自律的に片側負裾ペナルティ・軽量 AST ペナルティ・0-LLM 関数ブレンド交差・部品アブレーション・定数座標探索・自動修復を発明。
+  - 外部 API 消費 **`2/4` 呼出**（99,585 tok、サーキットブレーカー正常）、Inner Loop 外部 API **`0` 回**（`AirGapGuard == True`）、全 74 プロンプト `EvalLeakZero == True`、`Peak GPU Total = 8,203.0 MiB <= 9,216`、`p95 = 344`（切断 0/72）、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+- **4 腕因果分離の実測成果（単調増加・全 3 課題で `H2 > L1`）**：
+  - 隠蔽 OOD 3 問平均（全 60 事例制約違反 0・TO 0）：`Arm L0 (+1.20%)` → `Arm L1 (+3.15%, Inner +1.95 pt)` → **`Arm H2 (+5.34%, 純粋 Outer +2.19 pt, 合計 +4.14 pt)`**。課題別も全 3 問で `H2 > L1`（`T4B_01 +9.07% [+1.38 pt]`, `T4B_02 -0.28% [+1.87 pt]`, `T4B_03 +7.23% [+3.33 pt]`）。
+- **厳格な留保指摘（SPEC_NEURO_RSI.md §2.1 壁⑦・壁⑧の検知）**：
+  1. **壁⑦（コード肥大化）**：プロンプト上限 750 行を超え `v0` 316 行 → `v2` 1,100 行（3.5 倍）へ膨張。次段のさらなる世代進化時は AST 監査で行数上限を物理強制＋MDL 圧縮を導入すること。
+  2. **ルール 13（0-LLM CPU 評価回数）**：`v2` は `eval_visible` を 43〜64 回/問（`v0` 25 回、追加 CPU `< 1.5s/問`、総時間比 `< 0.4%`）使用。安価な決定論評価器の自律活用自体は正当な進歩だが、Step 2 では全腕共通の `eval_visible` 上限と総壁時計時間を明記すること。
+  3. **壁⑧（仮昇格）**：`T4B_01..03` は可視トレース参照元の 3 問であり、真の実証には次段 **Step 2（完全未見 6 最適化課題への `Frozen v2` 0 バイト無改変転移・外部 API 0 回・統計検定）** が必須。
+
+### 5.33 Phase R2.5 Stage R2-I Step 2a（完全未見 6 課題一括凍結＋前半 3 課題 `U4B_01..03` 0 バイト改変転移・外部 API 0 回）独立監査記録（2026-12-03：`PASS` — `Arm H2_unseen +20.58%` > `Arm L0 +18.01%` > `Arm L1 +10.76%`・Part 2 非接触＆216 プロンプトゼロヒント完全確認 → Step 2b 後半 3 課題合算＆統計検定へ GO）
+
+- **不可侵資産・マニフェスト・0 バイト転移・ゼロリーク・衛生監査：`PASS`**
+  - 凍結 39 ファイル差分 `0` 行（`audit/run_all_audits.py --mode frozen` PASS）、不変 3 ファイル・`rsi/` コア純度（違反 0）・[r2h_dual_probe_arena.py](file:///D:/AI/AGI/envs/r2h_dual_probe_arena.py)（`0245988b5a0b`）無改変。新規成果物 4 点（[r2i_unseen6_arena.py](file:///D:/AI/AGI/envs/r2i_unseen6_arena.py) `fb1b564ec37c`、[manifest_r2i_unseen6.json](file:///D:/AI/AGI/data/r2i_unseen6/manifest_r2i_unseen6.json) `b9bdacf0f6cf`、[rsi_r2i_step2a_unseen_transfer_run.py](file:///D:/AI/AGI/rsi_r2i_step2a_unseen_transfer_run.py) `efa774c69aec`、[stage_r2i_2a_unseen_part1_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2i/stage_r2i_2a_unseen_part1_seed0.json) `a45c6e672927`）および全 6 課題凍結データ SHA-256 の完全一致を確認。
+  - 全 6 課題のデフォルトベースフック `0.000000%` 一致（`base_hooks_exact_zero_all_6 == True`）。`Frozen v0`（`35e0f8d26e5b`, 15,070 bytes）・`Frozen v2`（`df6d06020f07`, 49,295 bytes）の 0 バイト改変一致確認。
+  - 全 216 プロンプト独立走査にて Part 2（`U4B_04..06`）漏洩 `0` 件・`U4B_01..03` `fn_spec_text` ゼロヒント確認。`external_ai_calls == 0`、`airgap_guard_active == True`、`unseen_part2_touched == False`、`Peak GPU Total = 8,110.0 MiB <= 9,216`、`p95 = 313`（切断 0/216）、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+- **前半未見 3 課題転移結果（`step2a_pass == True`）と厳格留保**：
+  - 隠蔽 OOD 3 問平均（全 60 事例違反 0・TO 0）：`Arm H2_unseen (+20.582%)` > `Arm L0_unseen (+18.005%)` > `Arm L1_unseen (+10.762%)`（`H2 - L1 = +9.820 pt`, `H2 - L0 = +2.577 pt`）。壁時計時間も `Arm H2 (1,233.3s) < Arm L0 (1,283.8s)`。特に `U4B_01` で `v0` の OOD 崩壊（`-30.57%`）を `v2` が `-1.09%` へ `+29.48 pt` 防御し、過学習抑止機構の未見転移を確認。
+  - 留保：課題別は 2 勝 1 敗（`U4B_03` で `H2 -1.42%` < `L1 +1.43%`）であり、`U4B_02`（`+64.26%`）のスケール寄与が大きい。よって事前凍結済み後半 3 課題（`U4B_04..06`）を合算する **Step 2b（未見 6 問＋通算 9 問の paired Wilcoxon / 置換検定・中央値＆勝率集計・外部 API 0 回）** へ進む。
+
+### 5.34 Phase R2.5 Stage R2-I Step 2b（後半未見 3 課題 `U4B_04..06` 転移＋未見 6 課題／通算 9 課題統合統計検定・外部 API 0 回）独立監査記録（2026-12-04：`PASS`［Phase R2.5 条件付き卒業］ — `Arm H2` 未見 6 問 `+10.32%`・通算 9 問 `+8.66%` で `L0`/`L1` 双方を上回り・壁①②⑧の限界を実測確定）
+
+- **不可侵資産・マニフェスト・0 バイト転移・ゼロヒント・衛生監査：`PASS`（`neuro-rsi-audit/scripts/verify_invariants.py` 一発通過）**
+  - 凍結 39 ファイル差分 `0` 行、不可侵資産 16 件および既存ランナー 3 本すべて SHA-256 完全一致、`rsi/` コア純度 `ok=True`（違反 0 件）。新規成果物 2 点（[rsi_r2i_step2b_unseen_part2_run.py](file:///D:/AI/AGI/rsi_r2i_step2b_unseen_part2_run.py) `b7135d801887`、[stage_r2i_2b_unseen_part2_and_combined_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r2i/stage_r2i_2b_unseen_part2_and_combined_seed0.json) `b13deecbf731`）の SHA-256 一致を確認。
+  - `Frozen v0`（`35e0f8d26e5b`）・`Frozen v2`（`df6d06020f07`）ともに 0 バイト改変、`U4B_04..06` ベースフック `0.000000%` 一致、全 216 プロンプト `EvalLeakZero == True`・`fn_spec_text` ゼロヒント直接目視確認、`external_ai_calls == 0`、`Peak GPU = 7,891.0 MiB <= 9,216`、`p95 = 282`（切断 0/216）、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+  - タスク単位正確符号反転置換 `p` 値を独立再計算し、報告値と小数第 6 位まで完全一致を確認。
+- **実証成果と厳格限界の切り分け（過大評価防止）**：
+  - **実証成果**：全 9 課題・隠蔽 180 事例すべてで制約違反 0・タイムアウト 0。Outer Loop 2 呼出のみで自律進化した `Frozen v2 (Arm H2)` は、0 バイト無改変かつ `Arm L0` より短い壁時計時間（未見 6 問 `2,288.9s < 2,370.3s`、通算 9 問 `3,504.8s < 3,505.7s`）で、未見 6 課題（`+10.32%` vs `L0 +8.94%` vs `L1 +4.81%`）および通算 9 課題（`+8.66%` vs `L0 +6.36%` vs `L1 +4.26%`、非タイ **6 勝 1 敗［85.7%］**、インスタンス中央値 `+0.955%` vs `0.000%`）の双方で `L0`・`L1` を上回った。特に人間設計 `v0 (L1)` が未見で過学習崩壊（`L1 < L0`）したのに対し、自律進化 `v2 (H2)` がそれを逆転した点が最大の知見。
+  - **厳格限界（§2.1 壁①・②・⑧の顕在化）**：①インスタンス単位（$n=120/180$）は `p < 1e-6` だが同一課題内相関があるため、独立単位であるタスク単位では未見 6 問 `p = 0.1875 / 0.3125`・通算 9 問 `p = 0.0391`（H2 vs L1）/`0.0703`（H2 vs L0）に留まり、`p < 0.01` には標本数不足で未達。②`U4B_05`（3 腕とも `-3.31%` 過学習）・`U4B_06`（3 腕とも `0.00%` 停滞）により、固定デコーダ天井（壁①）および凍結ローカル 7B 変異天井（壁②）が実測表面化。
+- **裁定**：Phase R2.5 を条件付き卒業とし、固定デコーダ最適化の延命ではなく、次段の壁（壁①・③：`ARC-AGI-3` 世界モデル帰納［Phase R3］／壁②：Stage II ローカル内面化）へ進むことを推奨。
+
+### 5.35 Phase R3 Stage R3-0（公式オフライン `ARC-AGI-3` 3 腕並列比較：CPU 0 円・28.3s）独立監査記録（2026-12-04：衛生・反チート・世界モデル帰納 `PASS` ／ 昇格ゲート `NO-GO`［1 レベル・平均 RHAE `0.0581` < 3 レベル & `agyRef 0.2548`］→ 1 ステップ運動学＋無目標 BFS の原理限界確定）
+
+- **不可侵資産・反チート・封鎖非接触・衛生監査：`PASS`（`verify_invariants.py` 一発通過）**
+  - 凍結 39 ファイル差分 `0` 行、不可侵資産 17 件・`rsi/` コア純度（違反 0）すべて一致。新規成果物 3 点（[r3_arc3_world_model_proto.py](file:///D:/AI/AGI/envs/r3_arc3_world_model_proto.py) `b132c673a5df`、[rsi_r3_0_arc3_probe_run.py](file:///D:/AI/AGI/rsi_r3_0_arc3_probe_run.py) `01f15ec21bee`、[stage_r3_0_arc3_world_model_probe_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r3/stage_r3_0_arc3_world_model_probe_seed0.json) `7ec7436ab84a`）の SHA-256 一致を確認。
+  - `r3_arc3_world_model_proto.py`（1,320 行）独立走査にてゲーム ID・内部属性・固定色番号ハードコード `0` 件、`arc3_holdout2_touched == False`（`cn04`, `dc22` 非接触）、`external_ai_calls == 0`、`operation_mode == OFFLINE`、`python_gpu_procs == 0`、`ollama_ps_vram_mb == 0.0`。
+- **実測結果と原因 2 分類（ルール 2）**：
+  - `Arm R0`（0 レベル / RHAE `0.0000`）・`Arm W1`（0 レベル / RHAE `0.0000`）に対し、`Arm W2`（オンライン記号世界モデル）は **1 レベル自律クリア（`bp35` Level 1）**・平均 RHAE `0.0581`・全体予測精度 `82.58%`（`ar25` 移動 `98.88%`・`bp35` Level 2 ゼロショット転移 `98.16%`・無駄手削減 `+7.17 pt`）で明確な勝者腕として確定。
+  - 一方、RFC 昇格ゲート（合計 `>= 3` レベルかつ `agyRef 0.3822 / 0.2548` 超え）は未達。未クリア 3 レベルの目視解剖から、1 ステップ運動学遷移＋無目標 BFS では「致死状態の回避」「マクロ行動（選択→移動・直進）」「ゴール／サブゴール述語の意味推論」が欠如している原理・表現力限界を確定。
+- **次段推奨**：ルール 9 に従い、Probe 3 ゲーム（封鎖 2 ゲーム非接触維持・外部 API 0 円）上で **候補 A（`Arm W2+`：非 LLM マクロ行動＋致死回避＋汎用相互作用サブゴール）** 対 **候補 B（`Arm W3`：`Arm W2+` 基盤＋ローカル 7B による軽量 `score_state(objs)` オンライン価値関数合成）** を同条件並列比較し、因果分離と 3 レベル以上突破を検証する。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
