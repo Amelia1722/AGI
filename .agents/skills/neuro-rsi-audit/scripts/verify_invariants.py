@@ -35,6 +35,8 @@ IMMUTABLE_SHA12: dict[str, str] = {
     "sandbox_outputs/rsi_r2i/stage_r2i_1b_outer_hybrid_seed0.json": "1b05dc62f1b8",
     "sandbox_outputs/rsi_r2i/stage_r2i_2a_unseen_part1_seed0.json": "a45c6e672927",
     "sandbox_outputs/rsi_r2i/stage_r2i_2b_unseen_part2_and_combined_seed0.json": "b13deecbf731",
+    "sandbox_outputs/rsi_r3/stage_r3_0_arc3_world_model_probe_seed0.json": "7ec7436ab84a",
+    "sandbox_outputs/rsi_r3/stage_r3_05_arc3_3way_orthogonal_seed0.json": "5227b5acc7be",
 }
 
 SUSPECT_HINT_TERMS: tuple[str, ...] = (

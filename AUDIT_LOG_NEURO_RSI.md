@@ -538,6 +538,16 @@
   - 一方、RFC 昇格ゲート（合計 `>= 3` レベルかつ `agyRef 0.3822 / 0.2548` 超え）は未達。未クリア 3 レベルの目視解剖から、1 ステップ運動学遷移＋無目標 BFS では「致死状態の回避」「マクロ行動（選択→移動・直進）」「ゴール／サブゴール述語の意味推論」が欠如している原理・表現力限界を確定。
 - **次段推奨**：ルール 9 に従い、Probe 3 ゲーム（封鎖 2 ゲーム非接触維持・外部 API 0 円）上で **候補 A（`Arm W2+`：非 LLM マクロ行動＋致死回避＋汎用相互作用サブゴール）** 対 **候補 B（`Arm W3`：`Arm W2+` 基盤＋ローカル 7B による軽量 `score_state(objs)` オンライン価値関数合成）** を同条件並列比較し、因果分離と 3 レベル以上突破を検証する。
 
+### 5.36 Phase R3 Stage R3-0.5（`ARC-AGI-3` 独立 `arc_planner_genome` 3 候補直交比較）独立監査記録および ARC-AGI-3 2D 開発損切り・Phase R3-B 転換裁定（2026-12-04：衛生・反チート・Wall ⑦ 強制 `PASS` ／ 全腕 1 レベル・RHAE `0.0412` で `NO-GO` → 事前合意選択 1 に基づき ARC-AGI-3 深掘りを公式損切りし、R4 直結の Dual-Write 複利スキル蓄積×因果記憶 RSI コアへ転換）
+
+- **不可侵資産・反チート・封鎖非接触・Wall ⑦ 強制・衛生監査：`PASS`（`verify_invariants.py` 一発通過）**
+  - 凍結 39 ファイル差分 `0` 行、不可侵資産 17 件・`rsi/` コア純度（違反 0）・Stage R3-0 成果物 3 点すべて SHA-256 完全一致。新規成果物 3 点（[r3_arc3_planner_genome.py](file:///D:/AI/AGI/envs/r3_arc3_planner_genome.py) `38382aa9123f`、[rsi_r3_05_arc3_3way_run.py](file:///D:/AI/AGI/rsi_r3_05_arc3_3way_run.py) `8a80f090f2fc`、[stage_r3_05_arc3_3way_orthogonal_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r3/stage_r3_05_arc3_3way_orthogonal_seed0.json) `5227b5acc7be`）の SHA-256 一致を確認。
+  - `arc3_holdout2_touched == False`（`cn04`, `dc22` 非接触）、`r2f_holdout_touched == False`、Outer Loop 実プロンプト 2 件のゲーム ID リーク `0` 件、全 14 プロンプトゼロリーク監査 PASS、`Arm W2+`/`W3` 外部 API `0` 回、Outer `2/2` 回（79,337 tok, CB 正常）、`Peak GPU = 7,614.0 MiB <= 9,216`、`python_gpu_procs == 0`、`ollama_ps_vram_mb == 0.0`。
+- **昇格ゲート `NO-GO` 実測結果と損切り裁定（ルール 2・事前合意選択 1）**：
+  - 全腕（`Arm W2+`, `Arm W3`, `Arm H3`）ともクリアレベル `1/23`・公式平均 RHAE `0.0412`（既測 `Arm W2` の `0.0581` より悪化）で昇格ゲート未達。
+  - `Arm W3`（ローカル 7B 価値関数）は AST 通過 6/12 の上、`dist_to_center` 等の無関係な事前仮説へ退化し `W3 - W2+ = 0` レベル。`Arm H3`（Outer 2 試行）は 559 行・527 行で Wall ⑦ `<= 450` 行物理上限により自動棄却。
+  - 2D グリッド専用知覚・マクロの手書き深掘りは §0 北極星および R4 実用コア（自律開発・自律研究）から乖離することが実測確定したため、**ARC-AGI-3 2D 専用開発をここで公式損切り（履歴凍結）** し、外部文献（Dual-Write Memory / *AWM* / *SkillWeaver* / *Skillevolver*, 2025–2026）および未接触資産 `CompositionalSpecArena` を活かした **Phase R3-B（Dual-Write 複利スキル蓄積 `concept_lib` × 因果記憶 `SIM` × 実行反証 RSI コア：`RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md`）** へ正式転換する。
+
 
 
 
