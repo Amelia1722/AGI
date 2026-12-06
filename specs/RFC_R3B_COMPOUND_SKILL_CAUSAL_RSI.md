@@ -1,6 +1,6 @@
 # RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md — Phase R3-B（R4 直結・ドメイン非依存 Dual-Write 複利スキル蓄積 `concept_lib` × 因果記憶 `SIM` × 実行反証 RSI コア）厳密詳細仕様（L2 FROZEN）
 
-**ステータス**: `FROZEN (v1.0)`（2026-12-04 制定 — Stage R3-0.5 独立監査［§5.36：全腕 1 レベル・RHAE `0.0412` で `NO-GO`］および 2D グリッド専用ソルバー化・複利ループ後景化の批判的監査を受け、ユーザー承認［選択 1：ARC-AGI-3 深掘り損切り → R4 直結の複利スキル蓄積×因果記憶 RSI コアへ軸足回帰］により起票）  
+**ステータス**: `FROZEN (v1.1)`（2026-12-04 改訂 — Step 0 事前監査の仕様整合 4 点［7B 4-bit Process VRAM 上限・`reuse >= 2`/`train_regression == 0`・実測所要時間・Step 2 Outer Loop の `agy` 明記］および Step 0 独立監査［§5.37：衛生・ゼロリーク・`C1 > C2 == C0` 純粋因果分離 PASS、`C1 - C0 = +1` で 1 問未達］の 2 欠陥解剖に基づき、Hold-out 24 封鎖継続のまま **Step 0v2 最小是正** を追記凍結）  
 **親仕様**: [SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md)（v3.4、§0 北極星・§1 6 大禁止事項・§2.1 8 大構造的壁） / [ARCH_R2_TO_R4_L1.md](file:///D:/AI/AGI/specs/ARCH_R2_TO_R4_L1.md)
 
 ---
@@ -38,21 +38,26 @@
 
 ## 3. 段階実行プロトコル（ルール 5・9・11 Fail-Fast 厳守）
 
-### 3.1 Step 0：Train 16 課題（Tier 0 → Tier 1）3 腕複利アブレーション・プロトタイプ（Hold-out 24 非接触・外部 API 0 回・所要目安 45〜55 分）
+### 3.1 Step 0（完了・`NO-GO` 記録済）および Step 0v2 最小是正（Hold-out 24 封鎖継続・外部 API 0 回）
 
-新規ファイル：`rsi_r3b_0_compound_skill_ablation_run.py`（既存 `envs/compositional_spec_arena.py` および凍結 `data/r2f_compositional_spec/tasks_r2f_frozen.json` を無改変再利用）。
+- **ハードウェア・VRAM 契約（L2 7B 4-bit 明示上書き）**：
+  - `ARCH_R2_TO_R4_L1` の `5,632 MiB` は 3B モデル前提の基準値であり、Phase R3-B の 7B 4-bit NF4（`Qwen2.5-Coder-7B-Instruct`）では **`Peak Process VRAM <= 6,656 MiB` かつ `Peak GPU Total <= 9,216 MiB`**（`python_gpu_procs == 0`・`ollama ps == 0.0 MiB`）を正規上限とする。
+- **Step 0 実測記録（凍結資産 `stage_r3b_0_compound_skill_ablation_seed0.json` `3793714a400f`、所要 `8,351.94s`［約 139 分］）**：
+  - 不可侵・衛生・ゼロリーク（224/224 プロンプト）・スキル抽出（`6 >= 4` 本、単体回帰 100% PASS）・クロス課題再利用（`an_integer_arr_window` `reuse == 2`）・2 スキル同時合成（`R2F_T1_06` Call #1 通過）・純粋因果分離（`C1 > C2 == C0`：2/8 対 1/8 対 1/8、呼出 `-23.2%` vs C0 / `-18.9%` vs C2）の 4 ゲートを PASS。ただし厳格ゲート `C1 - C0 >= +2` が `+1` で 1 問未達（§5.37）。
+- **Step 0v2 最小是正仕様（新規ファイル `rsi_r3b_0v2_compound_skill_ablation_run.py`・`rsi/` 無改変・過去出力 JSON 不変・所要目安：Tier 0 固定再利用＋Tier 1 3 腕評価で約 55〜75 分、`N = 8`, `bs = 2`）**：
+  - Step 0 で確定した Tier 0 凍結抽出ライブラリ（`module_sha12 = b591420b3475` または同一 Tier 0 再現抽出・6 スキル単体回帰 100% PASS）を起点とし、§5.37 で特定された **2 つのドメイン非依存制御欠陥のみ** を是正する（特定課題 ID・解法ヒント・hidden テスト参照は一切禁止）：
+    1. **負の転移に対する Adaptive Skill-Drop ＋任意利用契約**：
+       - プロンプトのスキル契約見出しを強制調から **「OPTIONAL：入力／出力スキーマと意味が完全一致する場合のみ利用し、構造が異なる（例：要素数・重みの有無・目的関数が異なる）場合は絶対に使わず自前実装せよ」** へ改訂する。
+       - 探索 Wave 1 以降で、前 Wave の候補がスキル呼出付きで停滞（`vis <= 1/4` または `ValueError`/`IndexError`/`TypeError` 発生）した場合、**Candidate 1（新鮮探索枠）からは当該スキルブロックを自動的に外した `skill_block=""` プロンプトを生成** し、負の転移固着を構造的に断ち切る。
+    2. **`vis == 4/4` 到達時の残予算 1 ターン自己境界エッジ検証（Hidden 非接触・ドメイン非依存）**：
+       - `evaluate_visible_only` が `4/4` 通過し、かつ残生成予算が `>= 1` ある場合、即座に打ち切らず **残予算から 1 呼出のみ** を使って、仕様文と現行コードのみから「空入力・ゼロ要素・正規化漏れ（末尾ゼロ等）・初期状態／終了状態の境界・最大サイズ計算量」を自己点検＆必要時のみ修正させる **Self-Audit 候補** を 1 本生成し、可視 4 問＋Z3 性質を再通過した修正案（境界バグを潰した版）を採用する（**Arm C1 と Arm C2 の双方へ同一機構を適用し公平性を完全維持**。`Arm C0` は従来の Flat Best-of-8 とする）。
+    3. **決定論シード修正**：`hash(task_id)` を `zlib.crc32(task_id.encode("utf-8"))` 等のプロセス不変ハッシュへ統一する。
+- **Step 0 / 0v2 厳格 Go / No-Go ゲート（ここで停止し独立監査へ提出）**：
+  1. **不可侵・衛生（必須）**：凍結 39・不変 20（`3793714a400f` 含む）・`rsi/`・全凍結マニフェスト無改変、`r2f_holdout_touched == False`、`external_ai_calls == 0`、`AirGapGuard == True`、`EvalLeakZero == True`（全プロンプト永続化監査）、`Peak Process VRAM <= 6,656 MiB`、`Peak GPU Total <= 9,216 MiB`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
+  2. **実行可能スキル蓄積＆再利用の実証**：Tier 0 抽出スキル **`>= 4` 本**（`ast_nodes >= 15`、単体回帰 100% PASS、`train_regression == 0`）、Tier 1 厳格通過解での実スキル呼出 **`>= 2` 問**（AST＋ランタイム二重検証）、かつ **1 本以上のスキルが `cross_task_reuse >= 2` 問** で再利用通過すること。
+  3. **複利因果分離リフト**：Tier 1（8 問・同一予算 `N = 8`）において **`Arm C1 - Arm C0 >= +2` 問** かつ **`Arm C1 >= Arm C2`**（理想は `Arm C1 > Arm C2` または同正答で消費呼出数を明確削減）を達成すること。
+  4. **出力 JSON**：`sandbox_outputs/rsi_r3b/stage_r3b_0v2_compound_skill_ablation_seed0.json`（SHA-256、3 腕比較表、抽出スキル全文＆単体回帰結果、Tier 1 の実スキル呼出＆`cross_task_reuse` 内訳、`SIM` 因果記憶エントリ全文、失敗実コード 3 例以上の目視解剖［ルール 10］、全プロンプト監査結果）。
 
-- **事前マイクロ・スモーク（ルール 5・11・所要 5〜7 分）**：
-  - 本走前に Tier 0 先頭 2 問のみ（各 2 候補＝計 4 候補）で ①`p95 >= 1280` 切断張り付き、②`tok/s < 10.0`、③`Peak GPU > 9,216 MiB`、④スキル抽出・単体回帰テスト動作を機械検査し、異常時は即停止する。
-- **本比較（`seed=0`、外部 API 0 回、全プロンプト永続化＆`EvalLeakZero` 機械監査）**：
-  - Tier 0（8 問）で `Arm C0` 対 `Arm C1` を計測し、Tier 0 完了時の抽出スキル一覧（関数名・`ast_nodes`・単体回帰 PASS・完全シグネチャ）を凍結記録。
-  - Tier 1（8 問）で `Arm C0` 対 `Arm C2`（スキル剥奪）対 `Arm C1`（Dual-Write 複利コア）の 3 腕を同予算（`<= 8` 呼出/問）で評価。
-- **Step 0 定量 Go / No-Go ゲート（ここで停止し独立監査へ提出）**：
-  1. **不可侵・衛生（必須）**：凍結 39・不変 3・`rsi/`・全凍結マニフェスト無改変、`r2f_holdout_touched == False`、`external_ai_calls == 0`、`AirGapGuard == True`、`EvalLeakZero == True`（全プロンプト永続化監査）、`Peak GPU <= 9,216 MiB`、`python_gpu_procs == 0`、`ollama ps == 0.0 MiB`。
-  2. **実行可能スキル蓄積の実証**：Tier 0 から非自明な検証済み汎用スキル（`ast_nodes >= 15`、単体回帰 100% PASS）が **`>= 4` 本** 自律抽出され、Tier 1 の完全通過解の中で **実際に `concept_lib` 関数を呼び出して通過した課題が `>= 2` 問** あること（ダミー import 排除・AST 呼出検査）。
-  3. **複利因果分離リフト**：Tier 1（8 問）の完全通過数（OOD＋実 Z3 含む）または解決効率（消費生成呼出数）において、**`Arm C1 > Arm C0`（差 `>= +2` 問）** かつ **`Arm C1 >= Arm C2`（理想は `Arm C1 > Arm C2` または同正答で呼出数明確削減）** を達成すること。
-  4. **出力 JSON**：`sandbox_outputs/rsi_r3b/stage_r3b_0_compound_skill_ablation_seed0.json`（SHA-256、3 腕比較表、抽出スキル全文＆単体回帰結果、Tier 1 の実スキル呼出内訳、`SIM` 因果記憶エントリ全文、失敗実コード 3 例以上の目視解剖［ルール 10］、全プロンプト監査結果）。
-
-### 3.2 Step 1・Step 2（Step 0 PASS・独立監査後に展開）
-- **Step 1（Sealed Hold-out 24 への 0 バイト凍結転移＋統計検定）**：Train 16 で自律蓄積された `concept_lib`（Tier 0→1 の 2 段蓄積）＋`SIM`＋制御コアを凍結し、**未接触の Sealed Hold-out 24 課題（Tier 2–3）** で `Arm C1` vs `Arm C2` vs `Arm C0`（同一モデル・同一予算）を評価し、paired McNemar 検定と多段スキル再利用（Tier 0 → Tier 1 → Tier 2/3 の 3 段複利鎖）を実証する。
-- **Step 2（超低頻度 Outer Loop 自己改変＋R4 自律開発コア統合）**：必要に応じて制御コア（スキル検索・抽出・修復戦略）自体を Outer Loop（`<= 4` 呼出）で自己改変し、汎用 `rsi/` コアへ統合して実ソフトウェア開発タスク（SWE / ツール自律開発：Phase R4）へ直結させる。
+### 3.2 Step 1・Step 2（Step 0v2 PASS・独立監査後に展開）
+- **Step 1（Sealed Hold-out 24 への 0 バイト凍結転移＋統計検定・外部 API 0 回）**：Train 16 で自律蓄積された `concept_lib`（Tier 0→1 の 2 段蓄積・`train_regression == 0` 検証済）＋`SIM`＋制御コアを 0 バイト凍結し、**未接触の Sealed Hold-out 24 課題（Tier 2–3）** で `Arm C1` vs `Arm C2` vs `Arm C0`（同一モデル・同一予算）を評価し、paired McNemar 検定と多段スキル再利用（Tier 0 → Tier 1 → Tier 2/3 の 3 段複利鎖）を実証する。
+- **Step 2（超低頻度 Outer Loop 自己改変＋R4 自律開発コア統合）**：必要に応じて制御コア（スキル検索・抽出・修復戦略）自体を Outer Loop（**`agy`［Antigravity CLI / Gemini 3.1 Pro］呼出 `<= 4` 回、2-strike サーキットブレーカ厳守、Ollama 絶対不使用 `ollama ps == 0.0 MiB`**）で自己改変し、汎用 `rsi/` コアへ統合して実ソフトウェア開発タスク（SWE / ツール自律開発：Phase R4）へ直結させる。

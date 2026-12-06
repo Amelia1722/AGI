@@ -548,6 +548,39 @@
   - `Arm W3`（ローカル 7B 価値関数）は AST 通過 6/12 の上、`dist_to_center` 等の無関係な事前仮説へ退化し `W3 - W2+ = 0` レベル。`Arm H3`（Outer 2 試行）は 559 行・527 行で Wall ⑦ `<= 450` 行物理上限により自動棄却。
   - 2D グリッド専用知覚・マクロの手書き深掘りは §0 北極星および R4 実用コア（自律開発・自律研究）から乖離することが実測確定したため、**ARC-AGI-3 2D 専用開発をここで公式損切り（履歴凍結）** し、外部文献（Dual-Write Memory / *AWM* / *SkillWeaver* / *Skillevolver*, 2025–2026）および未接触資産 `CompositionalSpecArena` を活かした **Phase R3-B（Dual-Write 複利スキル蓄積 `concept_lib` × 因果記憶 `SIM` × 実行反証 RSI コア：`RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md`）** へ正式転換する。
 
+### 5.37 Phase R3-B Step 0（Train 16 課題・同一ローカル 7B・3 腕複利アブレーション）独立監査記録および `RFC_R3B v1.1` 是正仕様制定（2026-12-04：不可侵・衛生・ゼロリーク・実行可能スキル蓄積・`C1 > C2 == C0` 純粋因果分離 `PASS` ／ 厳格昇格ゲート `C1 - C0 >= +2` は `+1`［2/8 対 1/8］で 1 問未達 `NO-GO` → Hold-out 24 封鎖継続）
+
+- **不可侵資産・封鎖非接触・ゼロリーク・衛生監査：`PASS`（`verify_invariants.py` 全項目一致）**
+  - 凍結 39 ファイル差分 `0` 行、不変資産 19 件・`rsi/` コア純度（違反 0）・凍結マニフェスト（`tasks_r2f_frozen.json` `82a176c4a3bd`・`manifest_r2f.json` `1e8d602c2952`）すべて完全一致。新規成果物 2 点（[rsi_r3b_0_compound_skill_ablation_run.py](file:///D:/AI/AGI/rsi_r3b_0_compound_skill_ablation_run.py) `241a518f502b`、[stage_r3b_0_compound_skill_ablation_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r3b/stage_r3b_0_compound_skill_ablation_seed0.json) `3793714a400f`、総実行時間 `8,351.94s`）の SHA-256 一致を確認し、`3793714a400f` を不変資産台帳へ追加登録。
+  - `r2f_holdout_touched == False`、`external_ai_calls == 0`、`AirGapGuard == True`、`HF_HUB_OFFLINE == True`、`Peak GPU Total = 8,234.0 MiB <= 9,216 MiB`、`mean_tokens_per_sec = 13.26`、`p95_output_tokens = 732 < 1280`、`python_gpu_procs == 0`、`ollama_ps_vram_mb == 0.0`。
+  - **全 224 プロンプト独立スキャン**：`all_emitted_prompts[*].prompt_text` に `R2F_T0_` / `R2F_T1_` / `R2F_H` / `R2F_T2_` / `R2F_T3_` / `hidden_tests` / `expected_output` / `holdout` はすべて `0` 件（ゼロリーク確定）。また実装 L1146 / L1188 の目視検証により、探索波ループ内は `evaluate_visible_only` のみを呼び、`verify_full`（hidden 12 問＋Z3）は探索終了後に 1 回だけ評価している（hidden 情報漏洩なし）ことを確認。
+- **複利スキル蓄積・純粋因果分離の実証結果（`PASS` 4 ゲート／`FAIL` 1 ゲート）**：
+  - Tier 0 自律抽出スキル：`6` 本（`>= 4`、`ast_nodes` 111–399、単体回帰 `24/24` 100% PASS・旧 80 文字切断を撤廃し完全契約＋入出力例を保持）。
+  - Tier 1（8 問・同一ローカル 7B・同予算 `N = 8`）比較：`Arm C1` **2/8 (25.0%)・43 呼出・1,697.7s** 対 `Arm C2`（スキル実行剥奪）**1/8 (12.5%)・53 呼出・2,179.9s** 対 `Arm C0`（Flat）**1/8 (12.5%)・56 呼出・2,457.4s**。
+  - **純粋因果分離（`C1 > C2 == C0`）**：通過数 `+1`（`C2 - C0 = 0`）、消費呼出数 `-23.2%` vs C0（`-18.9%` vs C2）、実行時間 `-30.9%` vs C0（`-22.1%` vs C2）。
+  - **クロス課題再利用（`reuse >= 2`）および 2 スキル同時合成の実証**：`an_integer_arr_window`（`ast=242`）が `R2F_T1_04`（1 呼出・`51.6s`）と `R2F_T1_06`（1 呼出・`43.0s`）の 2 問で厳格通過（`reuse == 2`）。特に `R2F_T1_06` は `evaluate_reverse_polish_notation`（`ast=399`）との **2 スキル同時合成** により Call #1 で 16/16 完全通過（C0・C2 は全 8 呼出失敗）。
+- **未達原因の 2 分類（ルール 2・ルール 10 実コード＆プロンプト目視解剖）**：
+  - `C1 - C0 = +1` 止まり（基準 `+2` に 1 問未達）は **原理限界ではなく、以下の 2 つの明確な実装／制御機構欠陥** が主因と特定：
+    1. **欠陥①（`vis=4/4` での無検証即時打切り・L1181–1185）**：`R2F_T1_08` は `of_integer_closed_intervals` を呼び Call #1（`63.8s`）で `vis=4/4` へ到達したが、残予算 **7 呼出を丸ごと放棄** して終了し、FST 停止条件の境界ミス 1 行で `hid=8/12` 失敗（C0/C2 は `vis=1/4`）。`R2F_T1_02` も `is_mod_mod_represent` 呼出で Call #8 に `vis=4/4` 到達しながら末尾ゼロ正規化漏れ（`[0,0,0]` 対 `[]`）のみで `hid=7/12` 失敗。
+    2. **欠陥②（負の転移に対するスキーマ非適合＆固着ループ・L935–951, L1116）**：`R2F_T1_05`（3 要素重み付き区間 `[[s,e,w]]`）へ非重み 2 要素スキル `of_integer_closed_intervals` が TF-IDF 注入（`sim=0.1965`）され、Wave 1 以降の `prompt_fresh` にも強制スキル文が残り続けたため **Call #2〜#8 の 7 連続で重み破壊呼出へ固着**（`vis` が C0/C2 の `3/4` から `1/4` へ悪化）。`R2F_T1_07` も `directed_weighted_graph_edges` へ全 8 呼出固着（`vis=1/4`, `ValueError`/`IndexError`）し、スキルなし C2（`vis=4/4, hid=11/12`）を下回った。
+    3. **副次観察**：`SIM` 注入回数は `tier1_c1` で 3 件・`tier1_c2` で 7 件と希薄であり、`C2 - C0 = 0`（呼出 `-3` のみ）。また `R2F_T1_03` は全腕 `TIMEOUT`（関連スキルなし）でありローカル 7B のアルゴリズム計算量天井、`seed` 計算の組み込み `hash()`（L1136）はプロセス間再現性の観点から決定的ハッシュ（`zlib.crc32` 等）へ置換推奨。
+- **仕様整合および裁定**：
+  - 事前監査の 4 点（7B 4-bit Process VRAM 上限 `<= 6,656 MiB` 明記、`train_regression == 0`＋`cross_task_reuse >= 2` ゲート追加、所要時間レンジ現実化、Step 2 Outer Loop の `agy` 明記）と、上記 2 欠陥のドメイン非依存是正（①負の転移時の Adaptive Skill-Drop ＋任意利用ガード、②`vis=4/4` 時の残予算 1 ターン自己境界エッジ検証）を統合し、[RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md](file:///D:/AI/AGI/specs/RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md) を **`FROZEN v1.1`** へ更新。Sealed Hold-out 24 の開封（Step 1）は Step 0v2 での `C1 - C0 >= +2` 達成後とする。
+
+### 5.38 Phase R3-B Step 0v2（Train Tier 1・同一ローカル 7B・Adaptive Skill-Drop＋Self-Audit 検証）独立監査記録および原理限界判定（2026-12-06：不可侵・衛生・ゼロリーク `PASS` ／ `C1 - C0 = +1` 停滞・Self-Audit 0/5 改善で `NO-GO` → ルール 2 により現行小手先修正を打ち切り方針転換へ）
+
+- **不可侵資産・封鎖非接触・ゼロリーク・衛生監査：`PASS`（`verify_invariants.py` 全項目一致）**
+  - 凍結 39 ファイル差分 `0` 行、不変資産 20 件・`rsi/` コア純度（違反 0）完全一致。新規成果物 2 点（[rsi_r3b_0v2_compound_skill_ablation_run.py](file:///D:/AI/AGI/rsi_r3b_0v2_compound_skill_ablation_run.py) `1c418a41286c`、[stage_r3b_0v2_compound_skill_ablation_seed0.json](file:///D:/AI/AGI/sandbox_outputs/rsi_r3b/stage_r3b_0v2_compound_skill_ablation_seed0.json) `f10cb0b41d09`、総実行時間 `7,966.7s`）の SHA-256 を検証し、`f10cb0b41d09` を不変資産台帳へ登録。
+  - `r2f_holdout_touched == False`、`external_ai_calls == 0`、`AirGapGuard == True`、`HF_HUB_OFFLINE == True`、`Peak Process VRAM = 5,912.3 <= 6,656 MiB`、`Peak GPU Total = 8,889.0 <= 9,216 MiB`、`mean_tokens_per_sec = 11.78`、`p95_output_tokens = 852 < 1280`、`python_gpu_procs == 0`、`ollama_ps_vram_mb == 0.0`。全 169 プロンプトの `prompt_text` 独立スキャンで課題 ID・hidden リーク `0` 件、Tier 0 凍結スキル 6 本の単体回帰 100% PASS（`train_regression == 0`）。
+- **実測比較（Tier 1 8 問・同一予算 `N = 8`）**：
+  - `Arm C1` **2/8（25.0%・46 呼出・2,329.7s）** > `Arm C2` **1/8（12.5%・60 呼出・2,848.7s）** == `Arm C0` **1/8（12.5%・59 呼出・2,725.4s）**。
+  - Step 0（`3793714a400f`）と Step 0v2（`f10cb0b41d09`）の 2 回の独立実行で `C1 = 2/8 > C2 = 1/8 == C0 = 1/8`（`C1 - C0 = +1`, 呼出 `-13`）が再現された一方、`gate_c1_gt_c0_ge_2`（`+1 < +2`）・`gate_tier1_real_skill_pass_ge_2`（`1 < 2`）・`gate_cross_task_reuse_ge_2`（`1 < 2`）が未達となり **`step0v2_pass = False`（`NO-GO`）**。
+- **2 分類による根本原因確定（ルール 2・ルール 10 実コード解剖 → 原理限界と判定）**：
+  - 本未達は実装バグではなく、以下の **3 つの原理・検証能力の限界** が実測確定したため、同一設計での微調整を打ち切り（前回比前進なし・`real_skill_pass` は `2 -> 1` へ後退）、ルール 3（外部文献調査＋5 直交軸総点検）に基づく方針転換へ移行する：
+    1. **テスト実行を伴わない自己監査（Self-Audit）の原理的無効性**：C1 4 回・C2 1 回の計 5 回発火し **改善 0/5（0%）**、うち 2 回（`R2F_T1_06`, `R2F_T1_08`）は逆に可視テストを破壊してリバートされた。`R2F_T1_07`（初期値 `% mod` 漏れ 1 行、`hid=11/12`）も `R2F_T1_08`（`halt_states` 事前判定順序、`hid=8/12`）も、**実行反例（失敗する入力）が与えられない限りローカル 7B は自力発見できない**（先行研究：Intrinsic Self-Correction 失敗 / *CodeT*・*S\**・*DiffCodeGen* が実行検証・区別入力生成を必須とする理由と完全一致）。
+    2. **プロンプト文言によるスキル利用制御のトレードオフ**：`OPTIONAL / DO NOT call` の強い警告により `R2F_T1_07` はスキル固着から解放され `vis=1/4 -> 4/4, hid=4/12 -> 11/12` へ躍進したが、引き換えに適合課題 `R2F_T1_04` でも Call #1 が自前実装へ逃げ（`ast=[]`）、`real_skill_used_pass_count` が `2 -> 1`、`cross_task_reuse` が `2 -> 1` へ後退した。スキーマ整合判定は自然言語の注意書きではなく **型・入出力プローブ（決定論的検証）または並列分岐探索（スキル有り群 vs なし群）** で分離すべきである。
+    3. **ローカル 7B（非思考モデル `Qwen2.5-Coder-7B`）の単発アルゴリズム合成天井**：`R2F_T1_01`・`02`・`03`・`05` の 4 問は C0/C2/C1 全腕で `vis=4/4` すら未達であり、複合仕様（区間補集合 RLE・多項式 RPN・FST サイクル・重み付き区間 DP）を 1 パス生成＋単一失敗修復で解くには、モデル推論力（軸①）またはテスト時探索＋区別テスト自動生成（軸②・③）の抜本強化が必要である。
+
 
 
 
