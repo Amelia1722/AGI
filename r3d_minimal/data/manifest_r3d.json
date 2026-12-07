@@ -1,0 +1,64 @@
+{
+  "schema_version": "r3d_arena_v1",
+  "train4": {
+    "path": "r3d_minimal/data/train4.json",
+    "count": 4,
+    "instance_ids": [
+      "TR_F1_00",
+      "TR_F2_00",
+      "TR_F3_00",
+      "TR_F4_00"
+    ],
+    "families": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ],
+    "sha256": "db1c3e539e941553206d24e1db4e47eb4a65f714d0569d83df69984bab4e1786",
+    "sha12": "db1c3e539e94"
+  },
+  "holdout16_sealed": {
+    "path": "r3d_minimal/data/holdout16_sealed.json",
+    "count": 16,
+    "instance_ids": [
+      "HO_F1_01",
+      "HO_F1_02",
+      "HO_F1_03",
+      "HO_F1_04",
+      "HO_F2_01",
+      "HO_F2_02",
+      "HO_F2_03",
+      "HO_F2_04",
+      "HO_F3_01",
+      "HO_F3_02",
+      "HO_F3_03",
+      "HO_F3_04",
+      "HO_F4_01",
+      "HO_F4_02",
+      "HO_F4_03",
+      "HO_F4_04"
+    ],
+    "families": [
+      "F1",
+      "F1",
+      "F1",
+      "F1",
+      "F2",
+      "F2",
+      "F2",
+      "F2",
+      "F3",
+      "F3",
+      "F3",
+      "F3",
+      "F4",
+      "F4",
+      "F4",
+      "F4"
+    ],
+    "sha256": "190eee237453db87aecf3b1f31b865cbcf4de403e3b296481f7ecbd32faa409e",
+    "sha12": "190eee237453",
+    "sealed": true
+  }
+}
