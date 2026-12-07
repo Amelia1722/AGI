@@ -45,6 +45,7 @@ IMMUTABLE_SHA12: dict[str, str] = {
     "r3d_minimal/data/train4.json": "db1c3e539e94",
     "r3d_minimal/data/holdout16_sealed.json": "190eee237453",
     "sandbox_outputs/r3d_evolve/stage_r3d_step01_train_seed0.json": "868efdcff96b",
+    "sandbox_outputs/r3d_evolve/stage_r3d_step2_holdout16_seed012.json": "0c232843f854",
 }
 
 SUSPECT_HINT_TERMS: tuple[str, ...] = (
