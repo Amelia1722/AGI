@@ -1,0 +1,64 @@
+{
+  "schema_version": "r3e_hard_arena_v1",
+  "train4_hard": {
+    "path": "r3e_multigen/data/train4_hard.json",
+    "count": 4,
+    "instance_ids": [
+      "TR_H1_00",
+      "TR_H2_00",
+      "TR_H3_00",
+      "TR_H4_00"
+    ],
+    "families": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ],
+    "sha256": "6419151d5b0dc1f9a0387297f6aa9b8408d7065fe5b668905b86155b98eb54ba",
+    "sha12": "6419151d5b0d"
+  },
+  "holdout16_hard_sealed": {
+    "path": "r3e_multigen/data/holdout16_hard_sealed.json",
+    "count": 16,
+    "instance_ids": [
+      "HO_H1_01",
+      "HO_H1_02",
+      "HO_H1_03",
+      "HO_H1_04",
+      "HO_H2_01",
+      "HO_H2_02",
+      "HO_H2_03",
+      "HO_H2_04",
+      "HO_H3_01",
+      "HO_H3_02",
+      "HO_H3_03",
+      "HO_H3_04",
+      "HO_H4_01",
+      "HO_H4_02",
+      "HO_H4_03",
+      "HO_H4_04"
+    ],
+    "families": [
+      "F1",
+      "F1",
+      "F1",
+      "F1",
+      "F2",
+      "F2",
+      "F2",
+      "F2",
+      "F3",
+      "F3",
+      "F3",
+      "F3",
+      "F4",
+      "F4",
+      "F4",
+      "F4"
+    ],
+    "sha256": "66ec10ca2a550d150580f6e1a1993a3562101e5a3890d04fcef195f1d76f170b",
+    "sha12": "66ec10ca2a55",
+    "sealed": true
+  }
+}

@@ -684,6 +684,70 @@
   - **留保（次フェーズの課題）**：①本昇格ゲノムは 1 世代改変（`v0 -> v1`、Gen 3 の生スコア `74.05` は MDL 棄却）であり、多世代複利積上げ（`v0 < v1 < v2`）は次段課題として残る。②本 20 問は標準 4 族の決定論合成データであり、実外部データ（OR-Library / DIMACS 実ファイル）および日本語仕様変換・非迎合対話（Phase R3.5 / R4）との接続が次の本丸となる。
 - **総合裁定**：**Phase R3-D 正式 `PASS`（KS-4 昇格認定）**。プロジェクト史上初めて、壁①（固定デコーダ 0 行）・壁⑥（外部 API 0 回 Hold-out 評価）・壁⑦（234 行 MDL 制約）・壁⑧（Hold-out 16 問 × 3 シード厳密両側 `p = 0.000488 < 0.01`）を同時突破した。
 
+### 5.45 Phase R3-E Step 0–1（多世代複利進化 `v1 < v2 < v3`・大規模難化 `train4_hard`）独立監査記録（2026-12-08：**Step 2 開封 `NO-GO`［`KS-2` 未達：昇格 1 世代のみ・`Flat-Meta` 差 `+0.34 pt` 拮抗］** — 原因はパッチ行数上限による 6/10 呼出事前棄却と 2 シード分散が主因）
+
+- **不可侵資産・隔離・ゼロヒント・衛生監査：`PASS`**（注：`verify_invariants.py` は直前のユーザー拒否を尊重し未再実行だが、`git status --short` にて追跡ファイル変更 `0` 件［`?? r3e_multigen/` のみ］、および [stage_r3e_step01_train_seed0.json](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/stage_r3e_step01_train_seed0.json) 内の起動時 SHA-12 ロック 4/4 一致・`frozen39_pass == True`・`gpu_python_procs == 0`・`ollama_ps_empty == True` を直接確認）
+  - クリーンルーム 3 ファイル（[r3e_evolve.py](file:///D:/AI/AGI/r3e_multigen/r3e_evolve.py) 1,006 行 `d0d88d223946`、[r3e_hard_arena.py](file:///D:/AI/AGI/r3e_multigen/r3e_hard_arena.py) 375 行 `51546cd32209`、[r3e_patcher.py](file:///D:/AI/AGI/r3e_multigen/r3e_patcher.py) 181 行 `7d7301ba0269`）は禁止 import `0` 件（不変 `r3d_minimal/` のみ読取専用参照）。
+  - データ封鎖確認：[manifest_r3e.json](file:///D:/AI/AGI/r3e_multigen/data/manifest_r3e.json) 記載の `train4_hard.json`（`6419151d5b0d`）・`holdout16_hard_sealed.json`（`66ec10ca2a55`, `sealed: true`）のうち、Hold-out は `r3e_evolve.py`・監査側ともに **完全未接触（`holdout16_hard_touched == False`）**。
+  - モデル・呼出・プロンプト直接目視（ルール 10）：許可モデル `gemini-4-hydrogen-high`・累計厳密 **`10/10` 呼出**（`Flat-Meta` 4 呼出 `287,823 tok`・`RSI-MultiGen` 6 呼出 `501,710 tok`、計 `789,533 tok`、壁時間 `2,787.36s`、タイムアウト `0`・クラッシュ `0`）。全 10 プロンプトの枠文にドメイン名・アルゴリズムヒント・Hold-out 語彙の混入 **`0` 件**。
+- **Step 0 検証：`PASS`（`KS-1 = True`）**
+  - `SEARCH/REPLACE` 破壊テスト **5/5 PASS**、禁止モデル `gemini-4-neon-high` 拒否確認、`train4_hard` 上で `v0`（119 行）`= -10.7036`（可行率 `50%`）< `v1`（234 行 `c209a778f3f3`）`= 21.3284`（可行率 `75%`、全 4 問 `<= 80` かつ `[15, 60]` 帯域内）。
+- **Step 1 実測結果（生 8 ランから 4 桁目まで独立再計算一致）**：
+  - `v1`（234 行 `c209a778f3f3`）：**`21.3284`**（可行 `6/8`、`pp = [50.00, -90.35, 65.83, 59.83]`、旧 `train4` = `72.2727`）
+  - `v_flat_e`（[v_flat_e.py](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/v_flat_e.py), 338 行 `3ebf32cf99c9`・4 呼出中 1 評価）：**`41.6055`**（可行 `7/8`、`pp = [50.00, -10.52, 66.02, 60.92]`、旧 `train4` = **`73.6796`**［`+1.41`］）
+  - `v_rsi_e`（[v_rsi_e.py](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/v_rsi_e.py) = `v3` = `v4`, 333 行 `913aa8914a23`・6 呼出中 3 評価）：**`41.9492`**（可行 `7/8`、`pp = [50.00, -10.31, 66.71, 61.40]`、旧 `train4` = `71.5386`［`-0.73` 軽微退行］）
+  - *参考：Gen 3 Cand 2（393 行 `55b1fac49fd4`, MDL 未達棄却）*：**`42.4471`**（`+0.4979` vs `v3`、要求 `+0.6800` に対し `0.1821 pt` 不足、`pp = [50.00, -8.79, 66.71, 61.87]`）
+- **Kill Switch 判定**：`KS-1 = PASS` / **`KS-2 = FAIL`（`promoted_generations_count == 1 < 2`：`v1 = v2 = 21.33 -> v3 = v4 = 41.95`）** / `KS-3 = 数値上 True だが実質拮抗（+0.3437 pt、RSI は 1.74 倍トークン消費かつ旧 train4 で -0.73 pt 退行）` / `KS-4 = PASS`。
+- **ルール 2 原因 2 分類（実コード・全 10 呼出の直接解剖）**：
+  1. **実装・運用設計欠陥（主因・6/10 呼出＝60% 予算喪失）**：`SEARCH/REPLACE` 構文・一意照合自体は **10/10（100%）完全成功** したが、**棄却 6 件すべてが行数上限超過**（`net_add_exceeded > 120` が 5 件［`+178, +189, +213, +176, +137`］、`max_total_lines_exceeded > 400` が 1 件［`441L`］）であった。原因は ①`v1.py`（234 行）が既にセミコロン圧縮済で通常記述の追加が 120 物理行を容易に超過する点、②失敗履歴が超過実数値を通知しない点、③Gen 3（親 333/400 行・残余 67 行）でもプロンプトが「`net_add <= 120`」と矛盾指示した点である。
+  2. **評価設計・分散限界（副因）**：`train4_hard` の `P0` は全腕が同一局所解（`cost = -2214.188`, `50.0038`）に張り付き進化信号がゼロであり、`P1` は 2 シード中 1 勝 1 敗の二値可行性崖（1 ランで平均 `±18 pt` 変動）が全体平均を支配したため、`P2`・`P3` の堅実な積上げがノイズに埋もれた。
+  3. **原理限界ではない証跡（ルール 10 実コード確認）**：実コード上、Gen 2（`v3`）は `O(1)` 差分テーブル（`qm_sum`/`qe_tab`/`neq_tab`/`neq_wtab`）・`DSATUR` 構築初期化・`Kempe` 鎖反転を自律導入し、さらに Gen 3 Cand 2 はその `v3` の上に **GPX（Greedy Partition Crossover）＋8 個体エリートプール＋貯水池タイブレーク** を上乗せして `41.95 -> 42.45` へ真正に伸長させており、多世代アルゴリズム複利の能力自体は確認された。
+- **最終裁定**：**Phase R3-E Step 2（`holdout16_hard_sealed.json` 開封）は `NO-GO`（封鎖維持）**。`KS-2` 未達かつ `v_flat_e` 差 `+0.34 pt` の状態で貴重資産 `holdout16_hard_sealed.json` を消費すべきではない。
+
+### 5.46 Phase R3-E リトライ 1（即時ラチェット逐次多世代進化・4 シード・AST-MDL・550 行ラッパー）独立監査記録（2026-12-08：**`CONDITIONAL GO`［Step 2 封鎖 Hold-out 16 Hard 開封承認］** — 3 世代連続複利昇格 `21.32 -> 25.14 -> 59.88 -> 64.66` ＆同有効呼出 `Flat-Meta` 比 `+32.00 pt`［トークン `-18.8%` 省消費］）
+
+- **不可侵資産・隔離・ゼロヒント・衛生監査：`PASS`（`KS-4` の自動 `False` は自律生成変数名 `fast_qubo` の誤検出と確定）**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 28・`rsi/` 純度違反 0）。新規不変資産 5 件（[manifest_r3e.json](file:///D:/AI/AGI/r3e_multigen/data/manifest_r3e.json) `62d38c38cfd5`・`train4_hard.json` `6419151d5b0d`・`holdout16_hard_sealed.json` `66ec10ca2a55`・[stage_r3e_step01_train_seed0.json](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/stage_r3e_step01_train_seed0.json) `c10de94f6312`・[stage_r3e_retry1_train_seed0.json](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/stage_r3e_retry1_train_seed0.json) `d843d2a6e95d`）を不変台帳（計 33 件）へ登録。
+  - クリーンルーム 4 ファイル（[r3e_evolve_retry1.py](file:///D:/AI/AGI/r3e_multigen/r3e_evolve_retry1.py) 1,190 行 `5df1ef366a0f` 含む）は禁止 import `0` 件、`r3d_minimal/` 5 ファイル全 SHA-12 一致、`holdout16_hard_touched == False`、`gpu_python_procs == 0`、`ollama_ps_empty == True`。
+  - **`KS-4` 誤検出の原因確定**：JSON 上 `KS4_hygiene_zero_leak = false` となった唯一の原因は、Step 2 でモデル自身が自律命名した局所変数 `fast_qubo`（[v_rsi_r1.py](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/retry1/v_rsi_r1.py#L361)）が Step 3・4 の親コード欄へ転載された際、`BANNED_DOMAIN_NAMES` 検査がコードブロック内まで走査したことによる。独立監査で全 10 プロンプトの枠文（コードブロック外）を再走査し、ドメイン名・アルゴリズムヒント・Hold-out リーク **`0` 件** を確定。また `v_rsi_r1.py` 内の `train4_hard` 固有定数ハードコード **`0` 件** を確認。
+- **Step 0（`KS-1 = PASS`）＆ 呼出対称性**：
+  - パッチ破壊テスト 5/5 ＋ 550 行ラッパー／AST テスト 5/5（`447L` 許可・`560L` 拒否・`import os` 拒否・禁止モデル拒否・セミコロン同値性 `3==3`）全 PASS。4 シード `v0 (-10.95) < v1 (21.32)`、クラッシュ・タイムアウト `0`。
+  - モデル：`gemini-4-hydrogen-high`・累計厳密 **`10/10` 呼出**（PC スリープにより `Flat` 呼出 #3・#4 が中断されたため台帳非リセットで再開し、有効呼出は **`Flat-Meta` 4 回［`389,638 tok`］対 `RSI-MultiGen` 4 回［`316,468 tok`］の厳密 4 対 4 対称**、RSI が `-18.8%` 省トークン）。
+- **Step 1 実測結果（生 16 ラン独立再計算・4 桁目まで完全一致）**：
+  - `v1`（234 行・313 AST 文 `c209a778f3f3`）：**`21.3178`**（可行 `12/16 [75%]`、`pp = [49.65, -89.66, 65.86, 59.42]`）
+  - [v_flat_r1.py](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/retry1/v_flat_r1.py)（344 行・451 文 `db9fe8e27183`・有効 4 呼出/2 評価）：**`32.6569`**（可行 `13/16 [81.3%]`、`pp = [49.83, -47.28, 66.23, 61.85]`、旧 `train4` = `73.9214`［`+1.60`］）
+  - **`Arm RSI-MultiGen` 3 世代連続複利昇格（有効 4 呼出/3 昇格・`KS-2 = PASS`・`KS-3 = PASS`）**：
+    1. `step1`（393 行・510 文 `6a6edeab53b0`）：**`25.1398`**（`+3.8220 >= req 0.9380`、可行 `12/16`）— `O(1)` 差分テーブル・`DSATUR` 初期化・エリートプール・貯水池タイブレークを導入し全 4 問伸長。
+    2. `step2`（499 行・633 文 `2bc3d286e809`）：**`59.8806`**（`+34.7408 >= req 0.6420`、**可行 `16/16 [100%]`**）— `step1` 上に違反プール＋`GPX` 交叉＋高速 `neq`/`qubo` 経路を構築し `P1` を `-78.10 -> +59.85` へ突破、`P2/P3` も伸長。
+    3. *`step3`（call #9）*：`net_add=61 > allowed=51` で自動棄却・ロールバック。
+    4. **`step4` = [v_rsi_r1.py](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/retry1/v_rsi_r1.py)（544 行・705 文 `cb228198ccf9`）**：**`64.6570`**（`+4.7764 >= req 0.4380`、**可行 `16/16 [100%]`**、`pp = [50.00, 79.38, 66.61, 62.63]`）— `step2` の `GPX` を最小線形コスト色割当＋2 次考慮へ高度化し、可行エリート `GPX`・`Kempe` 鎖改善・`Path Relinking` を積上げて `P1` をさらに `+19.53 pt`、`P0` を `4/4` 全シード `50.00` へ到達。
+  - **因果リフト＆逆方向正転移**：`v_rsi_r1 - v_flat_r1 = +32.0001 pt`、`v_rsi_r1 - v1 = +43.3392 pt`。旧 `train4.json` 忘却監視でも **`72.3194 -> 76.2175`（`+3.8981 pt`・`v_flat_r1` 比 `+2.30 pt`）** と忘却ゼロかつ正転移を確認。
+- **誠実な留保・総合裁定**：
+  - **留保**：①本結果は Train 4 問上の実績であり、未見汎化は封鎖中の `holdout16_hard_sealed.json` 評価まで未確定。②`step4` は `544/550` 行（705 AST 文）へ増大し、`P2`（`-0.18`）・`P3`（`-0.41`）で軽微なトレードオフがあるため、Hold-out 16 評価では **全世代（`v0`, `v1`, `v_flat_r1`, `step1`, `step2`, `step4[=v_rsi_r1]`）を一斉 0 バイト凍結評価** し、未見上での多世代単調伸長（`v1 < step1 < step2 < step4`）および F2 除外 12 問感度分析を検証する必要がある。
+  - **裁定**：**`CONDITIONAL GO`（Phase R3-E Step 2：封鎖 `holdout16_hard_sealed.json` 16 問 × 3 シード＋旧 `holdout16_sealed.json` 忘却検証の開封を承認、外部 API 0 回・CPU のみ）**。
+
+### 5.47 Phase R3-E Step 2（完全封鎖 Hold-out 16 Hard 全 6 世代 288 ラン ＋ 旧 Hold-out 16 忘却検証 96 ラン＝384 直列評価・0 バイト凍結転移）独立監査記録（2026-12-08：**全項目 `PASS`［H1–H5 全通過・Phase R3-E 正式昇格認定］** — 完全未見上で 3 世代連続複利単調伸長 `21.91 -> 39.89 -> 59.74 -> 64.89`・`Flat-Meta` 比 `+42.50 pt` `p = 0.000488`・F2 除外 12 問 `p = 0.00781`・旧 Hold-out 16 正転移 `+3.20 pt` `p = 0.00122`）
+
+- **不可侵資産・0 バイト凍結・衛生・独立再計算：`PASS`（完全一致）**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 33・`rsi/` 純度違反 0）。新規評価スクリプト [r3e_step2_holdout_eval.py](file:///D:/AI/AGI/r3e_multigen/r3e_step2_holdout_eval.py)（770 行 `ed91325b3140`）は禁止 import（`r3d_agy` 含む）`0` 件、起動時 12 ファイル SHA-12 ロック全一致。出力 [stage_r3e_step2_holdout16_hard_seed012.json](file:///D:/AI/AGI/sandbox_outputs/r3e_multigen/stage_r3e_step2_holdout16_hard_seed012.json)（`e9f5fc76ade2`, `1,731.89s`）を不変台帳 34 件目へ新規登録。
+  - `external_api_calls == 0`、`gpu_python_procs == 0`、`ollama_ps_empty == True`、全 **384 直列ラン**（Part A 288 ラン＋Part B 96 ラン、腕順巡回ローテーション付）でタイムアウト `0` 件・クラッシュ `0` 件・最大メモリ `22.15 MiB`（上限 1,024 MiB）。
+- **Part A：完全未見 `holdout16_hard_sealed.json`（16 問 × 3 シード＝48 ラン/腕）生 288 ラン独立再計算結果（8 桁目まで完全一致）**：
+  - `v0`（119 行/88 文）：平均 **`-6.9506`**・可行 `26/48 (54.2%)`・`4,542 ms`
+  - `v1`（234 行/313 文・旧 R3-D 王者）：平均 **`21.9108`**・可行 `36/48 (75.0%)`・`4,456 ms`（`F1:49.56 | F2:-86.96 | F3:64.74 | F4:60.30`）
+  - `v_flat_r1`（344 行/451 文・テレメトリなし 4 呼出最良）：平均 **`22.3828`**・可行 `36/48 (75.0%)`・`4,461 ms`（`F1:49.57 | F2:-87.77 | F3:64.83 | F4:62.90`）
+  - **`step1`（RSI Gen 1, 393 行/510 文）**：平均 **`39.8874`**（`+17.98` vs `v1`, `14W-0T-2L`, `p = 0.000366`）・可行 `41/48 (85.4%)`
+  - **`step2`（RSI Gen 2, 499 行/633 文）**：平均 **`59.7377`**（`+19.85` vs `step1`）・**可行 `48/48 (100.0%)`**
+  - **`v_rsi_r1`（=`step4`, RSI Gen 3, 544 行/705 文）**：平均 **`64.8850`**（`+5.15` vs `step2`, `14W-0T-2L`, `p = 0.0129`）・**可行 `48/48 (100.0%)`・平均違反 `0.0000`**・`4,486 ms`（`F1:49.56 | F2:79.81 | F3:65.29 | F4:64.87`）
+- **厳密両側符号反転置換検定（独立再計算一致）**：
+  - **`H1`（`v_rsi_r1` vs `v_flat_r1`, $2^{16}$）**：**`+42.5021 pt`（13 勝 0 分 3 敗）・両側 `p = 0.00048828 < 0.001`** → **`PASS`**（しかも RSI は `Flat-Meta` より `-18.8%` 省トークン）
+  - **`H2`（`v_rsi_r1` vs `v1`, $2^{16}$）**：**`+42.9742 pt`（14 勝 0 分 2 敗）・両側 `p = 0.00027466 < 0.001`** → **`PASS`**（`vs v0` は `+71.84 pt`, 16 戦全勝 `p = 0.0000305`）
+  - **`H3`（多世代連続複利）**：完全未見上で **全 3 区間が厳密単調増加（`21.91 < 39.89 < 59.74 < 64.89`）**、かつ `v_rsi_r1` vs `step1` が **`+24.9976 pt`（12 勝 0 分 4 敗・両側 `p = 0.009003 < 0.01`）** → **`PASS`**
+  - **F2 除外感度分析（残り 3 族 12 問［F1+F3+F4］, $2^{12} = 4,096$）**：`v_rsi_r1` vs `v_flat_r1` **`+0.8082 pt`（9 勝 0 分 3 敗［F3 4 戦全勝・F4 4 戦全勝］・両側 `p = 0.0078125 < 0.01`）**、`v_rsi_r1` vs `v1` **`+1.7093 pt`（10 勝 0 分 2 敗・両側 `p = 0.0043945 < 0.01`）**。1 族偏重ではなく複数族で有意汎化。
+- **Part B：旧 R3-D `holdout16_sealed.json` 忘却・逆転移検証（生 96 ラン独立再計算一致）**：
+  - `v1`：`75.0099`（可行 `48/48`）→ **`v_rsi_r1`：`78.2054`（可行 `48/48`）**、**`+3.1954 pt`（12 勝 2 分 2 敗・両側 `p = 0.0012207 < 0.01`）** → **`H4 PASS`**（破滅的忘却ゼロ、むしろ旧ベンチ上で統計的有意な正転移）。
+- **誠実な留保事項**：①`F1`（無制約 2 値 QUBO）は `49.56` と `v1`・`v_flat_r1` に対し横ばいであり、主リフトは制約付 3 族（特に `F2` と `F3`/`F4`）が牽引した。②`v_rsi_r1` は `544/550` 行（705 AST 文、`v1` 比 `2.25` 倍）まで成長しており、10 世代以上の長期進化へ進む際は定期的な圧縮・リファクタリング工程（壁⑦対策）が必要。③本実証は厳密審判下の合成 4 族離散最適化であり、次段の本丸は実外部データ（OR-Library / DIMACS 実ファイル）・自律課題生成（壁⑤）・曖昧領域反証（Phase R3.5）への接続である。
+- **総合裁定**：**Phase R3-E 正式 `PASS`（H1–H5 全通過）**。完全未見 Hold-out 上での **3 世代連続非パラメトリック自己改善（`v0 < v1 < step1 < step2 < v_rsi_r1`）** と **旧 Hold-out への有意な正転移（忘却ゼロ）** をプロジェクト史上初めて統計的厳密に実証した。
+
 
 
 
