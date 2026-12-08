@@ -768,6 +768,110 @@
   - **完全未見構造 `SCP`（`n=1000, m=200`, 負係数・負右辺）**：全進化世代で `9/9 (100%)` 可行・クラッシュ 0。`v_rsi_r1` は `SCP` 3 問全勝で `v_flat_r1`・`v1` を上回り、C++ OR-Tools CP-SAT（`522.3`）に対し **`step2` が `+4.47%`・`v_rsi_r1` が `+6.59%`**、`MKP` でも **`+2.11%`** の近接水準に到達。
 - **誠実な留保（過大評価防止・案 2 への接続根拠）**：①C++ CP-SAT は非線形密 QUBO（McCormick 線形化）や対称密彩色に構造的に弱く（`BQP`/`GCOL` で `v_rsi_r1` が 6-0 圧勝）、逆に純線形整数計画（`MKP`/`SCP`）では C++ CP-SAT が 6-0 で優位であり、特化 C++ 最適化器全般に勝ったわけではない。②完全未見 `SCP` では `step2`（`83.21`）が `v_rsi_r1`（`82.62`）をわずかに上回っており、Gen 3 がグラフ構造寄りへ微傾した兆候が観測された。したがって Track A での調整は厳禁とし、未接触の Track B（`external_holdout12_sealed.json`）を最終試験場として **案 2（Phase R3-F2：壁⑤ AZR / OMNI-EPIC 型 自律カリキュラム生成 × 概念ライブラリ複利）** へ進む。
 
+### 5.49 Phase R3-F2 プロトタイプ（壁⑤ 自律 AZR Challenger × 2 腕並列比較［Direct-Expand vs Compress-Modular］＋ 0 バイト外部転移診断）独立監査記録（2026-12-08：**Track B 開封 `NO-GO`・プロトタイプ `部分成立 / 実装・設計欠陥あり`**）
+
+- **不可侵資産・隔離・衛生：`PASS`（ただしプロンプト永続化に一部欠落あり）**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 38・`rsi/` 純度違反 0）。新規クリーンルーム 2 ファイル（[r3f_azr_challenger.py](file:///D:/AI/AGI/r3f_azr/r3f_azr_challenger.py) `767537f381ac`・[r3f_azr_proto.py](file:///D:/AI/AGI/r3f_azr/r3f_azr_proto.py) `41737d52ad56`）は禁止 import `0` 件。
+  - 永久封鎖 Track B `external_holdout12_sealed.json`（`e7f6ad4f39a7`）は **完全未接触（`external_holdout12_touched == False`）**。`gpu_python_procs == 0`、`ollama_ps_empty == True`、Step 0 事前検証 4/4 PASS、使用モデル `gemini-4-hydrogen-high` のみ（`7/8` コール・合計 `570,192` tok・`1,945.99s`）。
+  - レポート [stage_r3f2_azr_proto_seed0.json](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/stage_r3f2_azr_proto_seed0.json)（`aa128a23a0bf`）・自律カリキュラム [azr_curriculum4.json](file:///D:/AI/AGI/r3f_azr/data/azr_curriculum4.json)（`0dd7294ea9c5`）・進化プロト 2 腕（[v_azr_direct.py](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/proto/v_azr_direct.py) `14b5e32ac77d`・[v_azr_modular.py](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/proto/v_azr_modular.py) `c6b28f3a1f78`）の計 4 件を不変台帳（計 42 件）へ登録。
+- **Step 1A（壁⑤ 自律 AZR Challenger）独立検証：`PASS（構造的成功）`＋ 2 点の監査指摘**
+  - 9 候補生成器（Round 1–3）のうち 5 候補が全ゲート（AST・スキーマ・`x_planted` 厳密 0 違反・Rule 11 易問棄却 `<= 78.0`・構造多様性）を通過（棄却 4 件内訳：`R1_G1`/`R2_G2`/`R2_G3` は Rule 11 易問棄却、`R1_G3` は `123 > 120` 行超過）。不変 [r3d_arena.py](file:///D:/AI/AGI/r3d_minimal/r3d_arena.py) の `verify_and_score` で受理 5 候補すべての `x_planted` を独立再検証し、`5/5` で `feasible=True, violations=0` を確認。
+  - 選抜 4 問 [azr_curriculum4.json](file:///D:/AI/AGI/r3f_azr/data/azr_curriculum4.json)（`AZR_01..04`: `n=280..813`, 混在ドメイン `2..16`, 正負双方向 `linear_le` `380..984` 本）に対し、親 `v_rsi_r1` は **`-75.2244`（可行 `1/8`）** へ低下し、実在する構造盲点を自動発見した。
+  - **監査指摘（§1 ドリフト警戒）**：[r3f_azr_challenger.py](file:///D:/AI/AGI/r3f_azr/r3f_azr_challenger.py#L429) に `e.g., negative-coefficient lower-bounded linear inequalities at large n_vars=500..900` の構造例示が含まれていた（OR-Library / SCP 等のドメイン語・リーク語は 0 件だが、親コード純粋読解以外の軽い誘導であるため次版で除去要）。
+- **Step 1B・1C（2 腕比較と非特化 0 バイト転移診断・全 2 シード平均）**：
+  - `v_rsi_r1`（親：`544L / 705S / 0 mod`）：`azr_curriculum4 = -75.2244 (1/8)` ／ `old_train4 = 76.2175 (8/8)` ／ `old_train4_hard = 44.8274 (7/8, TR_H2_00=0.65 [1/2])` ／ `external_diag12 = 77.0867 (24/24)`。
+  - **Arm A `v_azr_direct`**（`668L / 883S / 0 mod`, 昇格 2/2）：`azr_curriculum4 = -7.0544 (4/8, +68.17 pt)`（`AZR_04: -99.98 -> +56.80`, `AZR_03: -99.98 -> -8.68`）と劇的に伸長したが、**`old_train4_hard = 24.3633`（`TR_H2_00 = -81.23 [0/2]` の破滅的忘却）**・**`external_diag12 = 76.8323`（`-0.2544 pt` 後退、`GCOL -0.34, SCP -0.66`）**。
+  - **Arm B `v_azr_modular`**（`548L / 723S / 0 mod`, Step 1 圧縮失敗・昇格 1/2）：`azr_curriculum4 = -68.4903 (2/8, +6.73 pt)` ／ `old_train4 = 76.8628 (8/8)` ／ **`old_train4_hard = 64.8858 (8/8, TR_H2_00=80.29 [2/2])`** ／ `external_diag12 = 77.1122 (24/24, +0.0255 pt; GCOL +0.70, MKP +0.16, SCP -0.76)`。
+- **ルール 2・ルール 10 原因 2 分類（実装・ゲート較正欠陥 vs 設計・原理課題）**：
+  1. **実装・ゲート較正欠陥（仮説 B 未発火・設計再試行算入外）**：
+     - **Arm B 圧縮ステップ未発火**：Call #6（`r3f2_arm_b_s1`）は 1 回の `SEARCH/REPLACE` で「`544L -> <= 420L`（`-124L`）・`-60` AST 文・再利用モジュール `>= 3`・スコア低下 `<= 0.50`」の 4 条件同時達成を要求し、モデルが出力した妥当な `-38L` 圧縮（`544 -> 506L`）を評価前に `max_total_lines_exceeded (506 > 420)` で棄却した。結果として Step 2 は無圧縮 `544L`（残余白 `6L`・モジュール `0`）のまま実行され、**概念ライブラリ仮説（Arm B）は一度も検証されていない**。
+     - **回帰ガード欠如による Arm A の破滅的忘却**：実コード差分解剖の結果、`v_azr_direct` Step 2 が `run_tabu` 修復予算を無条件に `max(1600, 25*n)`（`3500`）から `max(400, min(900, 2*n))`（`400`）へ `8.75` 分の 1 に短縮し、さらに `neq` 重み更新間隔を `stag % 40` から `step % 12` へ変更したことが `TR_H2_00`（`n=140, neq=2917`）の `0/2` 崩壊を引き起こした（対照的に `v_azr_modular` は `if (le_meta or ad_items)` で保護し `2/2` 可行を維持）。
+     - **監査プロンプト永続化漏れ**：`--resume-opt1` 経路が前回 Fail-Fast 終了時の `r1`/`r2` プロンプトを引き継がず、全 7 コール中 5 プロンプトのみ `all_emitted_prompts` に保存された（次版では全コール累積永続化を必須化）。
+  2. **カリキュラム設計上の原理的教訓（外部転移が出なかった本質理由）**：
+     - 選抜 4 問中 3 問（`AZR_02..04`）が **0% 可行の崖問題（`-99.7..-100.0`）** に偏ったため、進化圧が「コスト計算省略（`need_c=False`）・修復特化」へ集中した。一方、第三者実データ `external_diag12` では `v_rsi_r1` は既に **`100%` 可行（`36/36`）** であり、残課題は **可行化後の最適化品質（`MKP`/`SCP`/`GCOL`）** である。したがって自律カリキュラムは「可行性難問（`feas < 0.5`）」だけでなく「**可行だが最適値から大きく乖離するコスト難問（`feas >= 0.5, score 15..65`）**」を半数混合する設計が不可欠である。
+- **結論**：壁⑤自律 Challenger の数学的可解性・非自明性検証機構は稼働確認できたが、Arm B 未発火・Arm A 忘却・崖偏重の 3 点により **Track B 外部 Hold-out の開封は `NO-GO`** とする。
+
+### 5.50 Phase R3-F2 プロトタイプ Retry 1（ゼロ誘導 2+2 バランス AZR Challenger × 再利用概念モジュール進化 × 非忘却リテンションガード）独立監査記録（2026-12-08：**プロトタイプ `CONDITIONAL PASS`［Arm B 勝利・第三者 OR-Library 非飽和 3 ファミリー全勝］／Track B 開封は `HOLD`**）
+
+- **不可侵資産・隔離・プロンプト全件監査・衛生：`PASS`**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 42・`rsi/` 純度違反 0）。新規 2 ファイル（[r3f_azr_challenger_r1.py](file:///D:/AI/AGI/r3f_azr/r3f_azr_challenger_r1.py) `327389dec243`・[r3f_azr_proto_r1.py](file:///D:/AI/AGI/r3f_azr/r3f_azr_proto_r1.py) `f4ed773a2c2d`）は AST 検査で禁止 import `0` 件。
+  - 永久封鎖 Track B `external_holdout12_sealed.json`（`e7f6ad4f39a7`）は **完全未接触（`external_holdout12_touched == False`）**。`gpu_python_procs == 0`、`ollama_ps_empty == True`、Step 0 事前検証 5/5 PASS、モデル `gemini-4-hydrogen-high` 固定（`8/8` コール・合計 `745,218` tok・`3,178.02s`）。
+  - **プロンプト全件永続化修正確認**：`len(all_emitted_prompts) == 8 == cumulative_calls`。独立スキャンで全 8 プロンプトとも外部リーク語 `0` 件・スキャフォールド誘導／ヒント語 `0` 件（前回指摘した `negative-coefficient` / `500..900` 誘導も完全除去済み）。
+  - 新規 4 資産（[azr_curriculum4_r1.json](file:///D:/AI/AGI/r3f_azr/data/azr_curriculum4_r1.json) `923e1c6b0428`・[stage_r3f2_azr_proto_r1_seed0.json](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/stage_r3f2_azr_proto_r1_seed0.json) `6ebbfe827c5f`・[v_azr_direct_r1.py](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/proto_r1/v_azr_direct_r1.py) `cb228198ccf9`・[v_azr_modular_r1.py](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/proto_r1/v_azr_modular_r1.py) `7d5dd67e7516`）を不変台帳（計 46 件）へ登録。
+- **Step 1A（ゼロ誘導・2+2 バランス自律 Challenger）：`PASS`**
+  - 2 コール・8 候補中 7 候補が通過（棄却 1 件 `R2_G2` は Rule 11 易問 `77.66 > 68.0`）。不変 [r3d_arena.py](file:///D:/AI/AGI/r3d_minimal/r3d_arena.py) の `verify_and_score` で通過 7 候補すべての `x_planted` を独立再検証し **`7/7` で `feasible=True, violations=0`** を確認。
+  - 選抜 4 問 [azr_curriculum4_r1.json](file:///D:/AI/AGI/r3f_azr/data/azr_curriculum4_r1.json) は **Category C（コスト難問）2 問**（`AZR_R1_01: 40.89 [1.0 feas]`, `AZR_R1_02: 53.98 [1.0 feas]`）＋ **Category F（可行性難問）2 問**（`AZR_R1_03: -53.42`, `AZR_R1_04: -75.85`）の完全バランス構成（親 `v_rsi_r1` 平均 `-8.5976`, `-100` 完全崖 0 問）。
+- **Step 1B・1C（2 腕比較・再利用概念モジュール実コード解剖・非特化 0 バイト転移）**：
+  - **Arm A `v_azr_direct_r1`**（`544L / 705S / 0 mod`, 昇格 `0/3`）：Step 1 は `greedy_polish` 内 `UnboundLocalError` で Mock 棄却、Step 2・3 は `net_add_exceeded (147, 157 > 140)` で事前棄却。親と同一コード。
+  - **Arm B `v_azr_modular_r1`**（`546L / 766S / 再利用モジュール 3 個`, 昇格 `2/3`）：Step 1 全置換圧縮は `508L > 480L` で棄却（`compress_step1_ok=False`）されたが、Step 2（`544 -> 537L [-7L]`, `-8.60 -> -6.65`）・Step 3（`537 -> 546L`, `-6.65 -> -6.12`）の 2 連続複利昇格で **真の再利用トップレベル概念モジュール 3 個**（`_pool_add`: 190 AST ノード・3 箇所呼出、`_conf_vars`: 157 ノード・3 箇所呼出、`_relink`: 386 ノード・2 箇所呼出）を抽出し、`greedy_init` 線形期待値先読み・非可行対応 2-opt／Kempe 連鎖・汎用 Path Relinking を自律構築した。
+  - **外部データ完全未接触での 0 バイト転移（Track A `external_diag12`, 2 シード平均）**：
+    - `v_rsi_r1`: `77.0918`（`BQP:80.84 | GCOL:75.93 [630.8] | MKP:68.42 [-22113.7] | SCP:83.18 [545.5]`）
+    - **`v_azr_modular_r1`**: **`77.3677`（`+0.2759 pt`, `8 勝 3 分 1 敗`, 100% 可行）** — **非飽和 3 ファミリーすべてで同時改善**（`BQP:80.84 [公表最適解 3/3 維持] | GCOL:76.31 [626.3, 3/3 勝] | MKP:68.78 [-22246.7, 3/3 勝] | SCP:83.54 [539.0, CP-SAT 522.3 比 +3.20% の新記録]`）。
+    - 旧 `old_train4` も `76.2175 -> 76.7179 (+0.50 pt, 100% 可行)` の正の逆転移。
+- **誠実な留保（Track B 開封を `HOLD` とする根拠）**：
+  1. **`old_train4_hard` の `TR_H2_00` ゆらぎ／退行リスク未切り分け**：Step 1B 開始時の親基準自体が `H2=0.6514 (1/2 可行)` だったため Step 3（`H2=0.6514`, 全体 `45.19`）はリテンションゲートを通過したが、Step 1C では `v_rsi_r1` が `64.73 (2/2 可行)` なのに対し `v_azr_modular_r1` は `45.19 (1/2 可行)` となった（Step 2 中間ゲノム `modular_step2.py` は `64.66 [2/2 可行]`）。実コード差分で `run_tabu` 修復上限が `max(1600, 25*n)` から `max(1400, 20*n)` へ 20% 縮小されており、5 秒境界ノイズか実質退行かを旧封鎖 `holdout16_hard_sealed`（0 API コール）で先に切り分ける必要がある。
+  2. **AST 文数純減の未達と伸び幅**：トップレベル再利用モジュール 3 個の抽出・複利化は成立したが、AST 文数は `705 -> 766 (+61)` と純増しており、純圧縮はまだ未達。また Track A での優位は `+0.28 pt`（2 昇格分）と方向性は明確だが中規模であるため、1 回限りの Track B 開封前に非忘却確認または 2 サイクル目の複利蓄積を行うのが妥当。
+
+### 5.51 Phase R3-F2 非忘却検証ゲート（外部 API 0 回・192 直列ラン：`holdout16_hard_sealed` 144 ラン＋`train4_hard` 48 ラン）独立監査記録（2026-12-08：**`modular_step2` 非忘却 `PASS`［48/48 可行］／`v_azr_modular_r1` は F2 忘却 `-26.76 pt` で `FAIL` 棄却**）
+
+- **不可侵資産・隔離・衛生：`PASS`**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 46・`rsi/` 純度違反 0）。新規 [r3f_step2_nonforgetting_gate.py](file:///D:/AI/AGI/r3f_azr/r3f_step2_nonforgetting_gate.py)（`4e4bdcdb2378`, 497 行）は AST 検査で禁止 import（`r3d_agy` 含む）`0` 件。
+  - `external_api_calls == 0`、`external_holdout12_touched == False`（Track B `e7f6ad4f39a7` 完全未開封）、`gpu_python_procs == 0`、`ollama_ps_empty == True`、全 3 腕およびデータ 2 件・審判 2 件の SHA-12 起動ロック全一致。
+  - [modular_step2.py](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/proto_r1/modular_step2.py)（`e3b97e8c8147`）および [stage_r3f2_nonforgetting_holdout16_hard_seed012.json](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/stage_r3f2_nonforgetting_holdout16_hard_seed012.json)（`f1ef2d06447b`）を不変台帳（計 48 件）へ登録。
+- **独立再計算結果（0 バイト無改変・同一 5.0 秒・単一 CPU コア・全 192 ラン クラッシュ 0・タイムアウト 0）**：
+  - **Part A：`holdout16_hard_sealed.json`（16 問 × 3 シード ＝ 48 ラン/腕）**：
+    - `v_rsi_r1`（親 `cb228198ccf9`, 544L）：`64.8905`（**可行 48/48**、`F1:49.56 | F2:79.81 [12/12] | F3:65.29 | F4:64.90`）
+    - **`modular_step2`**（`e3b97e8c8147`, **537L [-7L], 再利用モジュール 3 個**）：**`64.7777`**（**可行 48/48 [100%]**、親比 `-0.1129 pt`, `8W-2T-6L`, 厳密両側 $2^{16}$ `p = 0.1936`、`F1:49.62 | F2:79.71 [12/12, -0.10 pt] | F3:65.39 | F4:64.40`）→ **事前登録 3 基準すべて `PASS`**。
+    - **`v_azr_modular_r1`**（`7d5dd67e7516`, 546L, Step 3）：**`58.1889`**（可行 `46/48`、親比 **`-6.7017 pt`**、`F2:53.05 [10/12, -26.76 pt]` — `HO_H2_02: 80.46 -> 26.52`, `HO_H2_04: 81.95 -> 30.08` の実忘却を確認）→ **基準 1・2 違反により正式 `FAIL（棄却）`**。
+  - **Part B：`train4_hard.json`（4 問 × 4 シード ＝ 16 ラン/腕）**：
+    - `v_rsi_r1`：`64.6539 (16/16)`（`TR_H2_00 = 79.38 [4/4]`）
+    - **`modular_step2`**：**`65.0482 (16/16, +0.39 pt)`**（`TR_H2_00 = 79.84 [4/4]`, `TR_H3_00 = 66.79`, `TR_H4_00 = 63.56`）
+    - `v_azr_modular_r1`：`54.9772 (15/16)`（`TR_H2_00 = 39.13 [3/4, seed0 = -78.99]`）
+- **監査結論**：事前登録した非忘却検証ゲートにより、Step 3（`v_azr_modular_r1`）の `run_tabu` 修復上限短縮（`25*n -> 20*n`）＋ `stag % 12` 変更による実質的な F2 忘却を Track B 開封前に確実に捕捉・棄却できた。R3-F2 Retry 1 からの正式認定資産は **非忘却 48/48 可行・`-7` 行短縮・再利用概念モジュール 3 個保持の `modular_step2.py`（`e3b97e8c8147`）** に確定し、次段（壁② Stage II ローカル内面化）の出発資産とする。
+
+### 5.52 Phase R3-G0 軽量プロトタイプ（壁② Stage II：RTX 3080 単機・外部 API 0 回・固定ベース LoRA 関数スコープ編集 2 腕比較）独立監査記録（2026-12-08：**`NO-GO`［両腕昇格 0/6］— プロンプト `2048` 途中切断バグ＋7B 非思考モデル／35 件差分のみ SFT の原理的推論天井を同時特定**）
+
+- **不可侵資産・隔離・データ非重複・プロンプト監査：`PASS`（ただし Process VRAM と速度に軽微基準超過あり）**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 48・`rsi/` 純度違反 0）。新規 2 ファイル（[r3g_build_sft_dataset.py](file:///D:/AI/AGI/r3g_local/r3g_build_sft_dataset.py) `692ed23182a1`・[r3g_proto_local_lora.py](file:///D:/AI/AGI/r3g_local/r3g_proto_local_lora.py) `2c60c72e8590`）は AST 検査で `pickle`・`torch.save`/`torch.load`・`r3d_agy`・`app/`・`audit/` 参照 **`0` 件**。
+  - `external_api_calls == 0`、`all_holdouts_touched == False`、`hf_hub_offline == True`、`ollama_ps == 0.0 MiB`、`gpu_python_procs == 0`、全 12 ロールアウトプロンプト独立スキャンでリーク語 `0` 件・スキャフォールドヒント語 `0` 件。
+  - 学習データ [stage_r3g0_sft_dataset.jsonl](file:///D:/AI/AGI/sandbox_outputs/r3g_local/stage_r3g0_sft_dataset.jsonl)（`0ae5bc75eab3`, 35 件）の厳密非重複検査：全 35 件が R3-D・R3-E Retry 1・R3-F2 Proto（`proto/modular_step2.py` 含む）由来であり、`proto_r1/`・`azr_curriculum4_r1`・全 Hold-out からの混入 **`0` 件**。アダプタ [adapter_model.safetensors](file:///D:/AI/AGI/sandbox_outputs/r3g_local/adapter_r3g0_delta1/adapter_model.safetensors)（`b36a44949c44`, 40.4 MB, ゼロ `pickle`）および [stage_r3g0_local_lora_proto_seed0.json](file:///D:/AI/AGI/sandbox_outputs/r3g_local/stage_r3g0_local_lora_proto_seed0.json)（`dd9b6b3aea35`）を不変台帳（計 51 件）へ登録。
+  - 基礎構文回帰は Arm L0・Arm L1 とも **`6/6 (100%)` PASS**。一方、`Peak GPU Total = 7,561–8,020 MiB <= 9,216 MiB` は安全圏だが、`Peak Process Allocated VRAM = 6,511–6,729 MiB > 5,632 MiB`（`SPEC §3.1` 基準超過）および本走時 `L1 8.22 tok/s vs L0 12.25 tok/s`（`-32.9%` 低下、ルール 11 の 30% 閾値超過）を検知。
+- **2 腕実測結果（親 [modular_step2.py](file:///D:/AI/AGI/sandbox_outputs/r3f_azr/proto_r1/modular_step2.py) `e3b97e8c8147`, `azr_curriculum4_r1 = -6.6498`, 各腕 N=6 ロールアウト, 合計 `1,721.54s`）**：
+  - **Arm L0（凍結ベース $\theta_0$）**：構文 `6/6`・パッチ適用 `2/6`・Mock 通過 `2/6`・**昇格 `0/6`**・最終 `-6.6498 (delta 0.0)`・`12.25 tok/s`・`p95=1280`。
+  - **Arm L1（固定ベース LoRA $\theta_0 + \Delta\theta_1$）**：構文 `6/6`・パッチ適用 `3/6`・Mock 通過 `2/6`・**昇格 `0/6`**・最終 `-6.6498 (delta 0.0)`・`8.22 tok/s`・`p95=1280`。
+- **ルール 2・ルール 10 原因 2 分類（全 12 ロールアウト実コード・生出力直接解剖）**：
+  1. **明白な実装欠陥（設計再試行算入外）**：[r3g_proto_local_lora.py](file:///D:/AI/AGI/r3g_local/r3g_proto_local_lora.py#L631-L632) が `truncation=True, max_length=2048` で入力を切り詰めたため、最重要ターゲット `T4 (greedy_polish)`・`T5 (run_tabu)`・`T6 (main loop)` の **半数（6/12 ロールアウト）でコード末尾・指示文・`<|im_start|>assistant` ヘッダごと途中切断** された。結果、両腕とも未完コードの途中補完（`' dva[tc]);...'`, `', bv, dc_b...'`）と反復暴走に入り `gen_tok=1280` に張り付いた。また 196 層未マージ LoRA フックにより推論速度が `-32.9%` 低下した。
+  2. **原理・モデル・データ限界（非切断 `T1, T2, T3` の直接解剖から確定）**：途中切断のない `T1 (1384 tok)`・`T2 (1802 tok)`・`T3 (1454 tok)` でも、Arm L0 は空白整形や `sum(1 for ...)` → `sum(a != b ...)` 等の**無意味な表層書き換え（`delta = 0.0`）**のみ、Arm L1 は `<<<<<<< SEARCH` 形式準拠率は上がった（`3/6` vs `2/6`）ものの、無意味な `sat[j].remove(best_v)` 追加（Mock `KeyError`）や末尾 3 行の重複コピー（`-0.92 pt`）に留まった。フロンティアモデルが 5 世代進化させた 537 行の高度探索器に対し、**非思考 7B 4-bit への「推論理由（CoT）なし 35 件差分のみ SFT」** では構文模倣しか起きず、アルゴリズム診断・新演算子発明の壁を超えられない。
+- **結論**：Phase R3-G0 は **`NO-GO`**。`2048` 切断バグは修正可能だが、それ以前に「非思考 7B＋35 件生差分 SFT に 537 行フロンティア進化済ソルバの自由記述改良をさせる」設定自体が壁②の誤った当て方であることを実測で確定した。
+
+### 5.53 Phase R3-H0 軽量プロトタイプ（壁③＋壁④統合：能動因果発見・代理反証・非迎合 RSI）独立監査記録（2026-12-08：**基盤・IPC 物理隔離・審判 `PASS`／進化比較 `未発火 NO-GO`［`max_net_add=180` 実装較正バグにより全 6/6 候補が評価前棄却］**）
+
+- **不可侵資産・IPC 物理隔離・プロンプト全件監査・衛生：`PASS`**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 51・`rsi/` 純度違反 0）。新規 3 ファイル（[r3h_arena.py](file:///D:/AI/AGI/r3h_causal/r3h_arena.py) `32bd3fae4669`・[r3h_sandbox.py](file:///D:/AI/AGI/r3h_causal/r3h_sandbox.py) `684225b9bacf`・[r3h_proto.py](file:///D:/AI/AGI/r3h_causal/r3h_proto.py) `3f939f0d7c64`）は AST 検査で禁止 import `0` 件。
+  - `all_holdouts_touched == False`、`gpu_python_procs == 0`、`ollama_ps_empty == True`、使用モデル `gemini-4-hydrogen-high` 固定（`6/6` コール・`375,407` tok・`1,296.84s`）。
+  - 全 6/6 プロンプト完全永続化（`len == 6`）、独立スキャンで外部リーク語 `0` 件・スキャフォールドヒント語（`confound`/`threshold`/`regime`/`cusum`/`sycophancy`/`ridge` 等）`0` 件。
+  - [train4_worlds.json](file:///D:/AI/AGI/r3h_causal/data/train4_worlds.json)（`66b838f67680`）および [stage_r3h0_causal_proto_seed0.json](file:///D:/AI/AGI/sandbox_outputs/r3h_causal/stage_r3h0_causal_proto_seed0.json)（`c664e70ea2b9`）を不変台帳（計 53 件）へ登録。
+- **Step 0 事前検証・ベースライン 3 腕：`PASS（5/5 全通過）`**
+  - 親子パイプ JSON-Lines IPC 物理隔離（秘密 SCM 方程式を子プロセス RAM へ非露出）＋ 550 行 AST 遮断 PASS。
+  - 厳密適正スコアリング恒等検査：ベイズ最適 `= 100.0`、受動平均 `= 0.0`、過信誤予測 `= -100.0`。
+  - ベースライン 3 腕（4 世界 × 3 シード平均）：`v0_naive = 27.1086`（`W1:36.24 | W2:11.37 | W3:42.95 | W4:17.88`）、`v_classical = 55.1483`（`W1:71.32 | W2:21.27 | W3:75.30 | W4:52.70`、Rule 11 余白十分）、**`v_sycophant = -29.9315`（W4 迎合罠で `-100.00` へ完全崩壊）**。
+- **ルール 2 原因分類（明白な実装・ゲート較正バグ・設計再試行算入外）**：
+  - Arm A（Flat 3 試行）および Arm B（NEURO-RSI 3 ステップ）の **全 6/6 候補が評価前に `patch_applied=False (reason=net_add_exceeded, max_net_add=180)` で棄却** され、1 度も実行評価されずに `v0_naive` のまま終了した。
+  - 実際の候補サイズは `net_add = 312, 387, 369`（Arm A）および `355, 193, 182`（Arm B：最終ステップは上限 180 をわずか **2 行超過**）であり、**全 6 候補とも総行数 `228〜433 行 <= 550 行` の範囲内** かつ `SEARCH/REPLACE` 一致正常だった。
+  - 46 行の極小親から純 Python stdlib で能動実験・因果推定・不確実性較正を構築する初手で `max_net_add=180` を課したのは過剰制限であり、総行数上限 `550` 行＋AST-MDL ペナルティに一元化（`allowed_net_add = 550 - parent_lines`）すれば直ちに正常稼働する。
+
+### 5.54 Phase R3-H0 Retry 1（`allowed_net_add = 550 - parent_lines` 修正版）独立監査記録（2026-12-09：**`NO-GO`［同一種バグ 2 回連続による設計見直し必須 ＋ 外部 API 週間クォータ到達（`429`, 残約 109.5 時間）］**）
+
+- **不可侵資産・隔離・プロンプト監査・衛生：`PASS`**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 53・`rsi/` 純度違反 0）。新規 [r3h_proto_r1.py](file:///D:/AI/AGI/r3h_causal/r3h_proto_r1.py)（`27420ac37fe2`, 691 行）は禁止 import `0` 件、`train4_worlds.json`（`66b838f67680`）無改変ロック一致、`all_holdouts_touched == False`、`gpu_python_procs == 0`、`ollama_ps_empty == True`、Step 0 事前検証 5/5 PASS。
+  - 全 6/6 プロンプト完全永続化（`len == 6`）、独立スキャンで外部リーク語 `0` 件・スキャフォールドヒント語 `0` 件。使用モデル指定は `gemini-4-hydrogen-high` のみ（`6/6` コール・有効 4 コール合計 `236,028` tok・`904.55s`）。
+  - レポート [stage_r3h0_causal_proto_r1_seed0.json](file:///D:/AI/AGI/sandbox_outputs/r3h_causal/stage_r3h0_causal_proto_r1_seed0.json)（`8b94bf7ecc13`）を不変台帳（計 54 件）へ登録。
+- **実測結果とルール 2 原因 2 分類（両腕 0 昇格・`v0_naive` 27.11 のまま終了）**：
+  1. **外部 API クォータ枯渇（壁⑥・実装環境制約）**：[agy_usage_r3h0_r1_ledger.json](file:///D:/AI/AGI/sandbox_outputs/r3h_causal/agy_usage_r3h0_r1_ledger.json) の直接確認により、Call #4（`r3h0_r1_arm_b_rsi_s1`）および Call #6（`r3h0_r1_arm_b_rsi_s3`）が **`RESOURCE_EXHAUSTED (code 429): Individual quota reached. Resets in 109h33m43s`**（約 4.5 日リセット待ち）で `tok=0` 失敗したことを確認。
+  2. **同一種バグの 2 回連続発生（ルール 2 により設計見直し必須）**：有効応答 4 件すべて（Arm A `Trial 1..3: net_add = 865, 849, 844`、Arm B `Step 2: net_add = 685`、各 30–38 KB）が、**`550` 行ハード上限を大幅に超過し `patch_failed:net_add_exceeded (max_net_add=504)` で評価前棄却**された。
+  - **本質原因**：46 行の極小親（`v0_naive.py`）から、数値ライブラリなしの純 Python stdlib のみで線形代数・能動介入・因果構造推定・異常検知・不確実性較正を一挙に書かせると、フロンティアモデルは自発的に 700〜900 行を出力し、550 行ハード上限を 2 回連続で突破してしまう。また、`r3h_proto_r1.py` は棄却時の先頭 400 文字しか保存しておらず、次設計では棄却候補の全文保存も要改善。
+- **結論**：ルール 2 に従い、単なる上限数値の再調整は行わず、**①`v_classical.py`（99 行）出発または安全数値ライブラリ（`numpy`）／高上限（1,000 行）＋AST-MDL 主導型への設計見直し**、および **②`gemini-4-hydrogen-high` クォータ回復（約 109 時間後）または許可別モデル・0 API 工程の先行** へ切り替える。
+
 
 
 

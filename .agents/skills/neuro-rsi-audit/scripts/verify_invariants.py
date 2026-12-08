@@ -56,6 +56,22 @@ IMMUTABLE_SHA12: dict[str, str] = {
     "r3f_external/data/external_diag12.json": "868b42643a6b",
     "r3f_external/data/external_holdout12_sealed.json": "e7f6ad4f39a7",
     "sandbox_outputs/r3f_external/stage_r3f1_external_diag12_seed012.json": "3fb71df8cc67",
+    "r3f_azr/data/azr_curriculum4.json": "0dd7294ea9c5",
+    "sandbox_outputs/r3f_azr/stage_r3f2_azr_proto_seed0.json": "aa128a23a0bf",
+    "sandbox_outputs/r3f_azr/proto/v_azr_direct.py": "14b5e32ac77d",
+    "sandbox_outputs/r3f_azr/proto/v_azr_modular.py": "c6b28f3a1f78",
+    "r3f_azr/data/azr_curriculum4_r1.json": "923e1c6b0428",
+    "sandbox_outputs/r3f_azr/stage_r3f2_azr_proto_r1_seed0.json": "6ebbfe827c5f",
+    "sandbox_outputs/r3f_azr/proto_r1/v_azr_direct_r1.py": "cb228198ccf9",
+    "sandbox_outputs/r3f_azr/proto_r1/v_azr_modular_r1.py": "7d5dd67e7516",
+    "sandbox_outputs/r3f_azr/proto_r1/modular_step2.py": "e3b97e8c8147",
+    "sandbox_outputs/r3f_azr/stage_r3f2_nonforgetting_holdout16_hard_seed012.json": "f1ef2d06447b",
+    "sandbox_outputs/r3g_local/stage_r3g0_sft_dataset.jsonl": "0ae5bc75eab3",
+    "sandbox_outputs/r3g_local/adapter_r3g0_delta1/adapter_model.safetensors": "b36a44949c44",
+    "sandbox_outputs/r3g_local/stage_r3g0_local_lora_proto_seed0.json": "dd9b6b3aea35",
+    "r3h_causal/data/train4_worlds.json": "66b838f67680",
+    "sandbox_outputs/r3h_causal/stage_r3h0_causal_proto_seed0.json": "c664e70ea2b9",
+    "sandbox_outputs/r3h_causal/stage_r3h0_causal_proto_r1_seed0.json": "8b94bf7ecc13",
 }
 
 SUSPECT_HINT_TERMS: tuple[str, ...] = (
