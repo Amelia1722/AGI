@@ -748,6 +748,26 @@
 - **誠実な留保事項**：①`F1`（無制約 2 値 QUBO）は `49.56` と `v1`・`v_flat_r1` に対し横ばいであり、主リフトは制約付 3 族（特に `F2` と `F3`/`F4`）が牽引した。②`v_rsi_r1` は `544/550` 行（705 AST 文、`v1` 比 `2.25` 倍）まで成長しており、10 世代以上の長期進化へ進む際は定期的な圧縮・リファクタリング工程（壁⑦対策）が必要。③本実証は厳密審判下の合成 4 族離散最適化であり、次段の本丸は実外部データ（OR-Library / DIMACS 実ファイル）・自律課題生成（壁⑤）・曖昧領域反証（Phase R3.5）への接続である。
 - **総合裁定**：**Phase R3-E 正式 `PASS`（H1–H5 全通過）**。完全未見 Hold-out 上での **3 世代連続非パラメトリック自己改善（`v0 < v1 < step1 < step2 < v_rsi_r1`）** と **旧 Hold-out への有意な正転移（忘却ゼロ）** をプロジェクト史上初めて統計的厳密に実証した。
 
+### 5.48 Phase R3-F1（第三者公開実データ Beasley OR-Library / DIMACS 0 バイト転移 ＋ 実 OR-Tools CP-SAT 絶対対照 ＋ 案 2 用封鎖外部 Hold-out 確立）独立監査記録（2026-12-08：**外部汎化 `PASS`［外部 API 0 回・特化ゼロ］** — 第三者実データ 12 問でも全世代単調伸長 `16.22 -> 65.58 -> 73.75 -> 76.34 -> 76.94`［可行率 `100%`］・未見異種構造 `SCP` で `9/9` 可行かつ C++ CP-SAT 比 `+6.6%` 以内）
+
+- **不可侵資産・生ファイル出所・封鎖隔離・衛生：`PASS`**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 34・`rsi/` 純度違反 0）。新規クリーンルーム 3 ファイル（[r3f_fetch_orlib.py](file:///D:/AI/AGI/r3f_external/r3f_fetch_orlib.py) `ecafc644b5aa`・[r3f_ortools_ref.py](file:///D:/AI/AGI/r3f_external/r3f_ortools_ref.py) `bd1a135cc57f`・[r3f_step1_external_eval.py](file:///D:/AI/AGI/r3f_external/r3f_step1_external_eval.py) `31740608fbc1`）は禁止 import（`r3d_agy` 含む）`0` 件。
+  - 第三者生ファイル出所確認：Beasley OR-Library 公式 URL から取得した生テキスト 14 ファイル（`bqp250.txt`, `gcol1..6.txt`, `mknapcb4.txt`, `scp41..46.txt`）全 14 件が [manifest_r3f.json](file:///D:/AI/AGI/r3f_external/data/manifest_r3f.json)（`ebb27ef4c07e`）の SHA-256・バイト数と完全一致。
+  - 案 2 用永久封鎖外部 Hold-out `external_holdout12_sealed.json`（`e7f6ad4f39a7`, 2,667,684 bytes）は **完全未接触（`external_holdout12_touched == False`）**。新規 4 件（`manifest_r3f.json`・`external_diag12.json` `868b42643a6b`・`external_holdout12_sealed.json` `e7f6ad4f39a7`・[stage_r3f1_external_diag12_seed012.json](file:///D:/AI/AGI/sandbox_outputs/r3f_external/stage_r3f1_external_diag12_seed012.json) `3fb71df8cc67`）を不変台帳（計 38 件）へ登録。
+  - `external_api_calls == 0`、`gpu_python_procs == 0`、`ollama_ps_empty == True`、全 252 直列ラン（`1,175.5s`）でタイムアウト `0` 件・クラッシュ `0` 件。
+- **第三者公開実データ 12 問 × 3 シード（36 ラン/腕）独立再計算結果（0 バイト無改変・同一 5.0 秒・単一 CPU コア）**：
+  - `v0`：`16.2246`（可行 `27/36 [75.0%]`、`BQP:80.32 | GCOL:-75.95 | MKP:59.53 | SCP:1.00 [cost 3368.8]`）
+  - `v1`：`65.5789`（可行 `32/36 [88.9%]`、`BQP:80.84 | GCOL:34.26 [5/9] | MKP:68.00 | SCP:79.21 [cost 624.7]`）
+  - `v_flat_r1`：`68.5418`（可行 `33/36 [91.7%]`、`BQP:80.84 | GCOL:43.18 [6/9] | MKP:68.27 | SCP:81.88 [cost 571.8]`）
+  - `step1`：`73.7495`（可行 `35/36 [97.2%]`、`BQP:80.84 | GCOL:62.68 [8/9] | MKP:68.44 | SCP:83.04 [cost 549.3]`）
+  - `step2`：`76.3375`（**可行 `36/36 [100%]`**、`BQP:80.84 | GCOL:72.85 [9/9] | MKP:68.45 | SCP:83.21 [cost 545.7]`）
+  - **`v_rsi_r1`**：**`76.9410`**（**可行 `36/36 [100%]`**、`BQP:80.84 [公表最適解 -45607/-44810/-49037 9/9 一致] | GCOL:75.80 [9/9, cost 632.3] | MKP:68.51 [cost -22146.1] | SCP:82.62 [9/9, cost 556.8]`）
+  - `ortools_cpsat`（C++ `9.15.6755`, 1 コア 5.0 秒）：`21.8168`（可行 `27/36 [75.0%]`、`BQP:33.13 [-16517.0] | GCOL:-100.00 [0/9] | MKP:69.77 [-22623.4] | SCP:84.36 [522.3]`）
+- **厳密両側 $2^{12} = 4,096$ 置換検定＆完全未見 `SCP` 診断**：
+  - `v_rsi_r1` vs `v0`：`+60.72 pt`（12 勝 0 分 0 敗・`p = 0.000488`）／ vs `v1`：`+11.36 pt`（9 勝 3 分 0 敗・`p = 0.00391`）／ vs `v_flat_r1`：`+8.40 pt`（8 勝 3 分 1 敗［3 分は BQP 公表最適解完全一致、唯一の敗戦は `MKP10_03` `-0.22 pt`］・`p = 0.01172`）。
+  - **完全未見構造 `SCP`（`n=1000, m=200`, 負係数・負右辺）**：全進化世代で `9/9 (100%)` 可行・クラッシュ 0。`v_rsi_r1` は `SCP` 3 問全勝で `v_flat_r1`・`v1` を上回り、C++ OR-Tools CP-SAT（`522.3`）に対し **`step2` が `+4.47%`・`v_rsi_r1` が `+6.59%`**、`MKP` でも **`+2.11%`** の近接水準に到達。
+- **誠実な留保（過大評価防止・案 2 への接続根拠）**：①C++ CP-SAT は非線形密 QUBO（McCormick 線形化）や対称密彩色に構造的に弱く（`BQP`/`GCOL` で `v_rsi_r1` が 6-0 圧勝）、逆に純線形整数計画（`MKP`/`SCP`）では C++ CP-SAT が 6-0 で優位であり、特化 C++ 最適化器全般に勝ったわけではない。②完全未見 `SCP` では `step2`（`83.21`）が `v_rsi_r1`（`82.62`）をわずかに上回っており、Gen 3 がグラフ構造寄りへ微傾した兆候が観測された。したがって Track A での調整は厳禁とし、未接触の Track B（`external_holdout12_sealed.json`）を最終試験場として **案 2（Phase R3-F2：壁⑤ AZR / OMNI-EPIC 型 自律カリキュラム生成 × 概念ライブラリ複利）** へ進む。
+
 
 
 

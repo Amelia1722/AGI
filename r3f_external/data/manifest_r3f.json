@@ -1,0 +1,173 @@
+{
+  "schema_version": "r3f_external_orlib_v1",
+  "source_origin": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/",
+  "raw_orlib_files": {
+    "bqp250.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/bqp250.txt",
+      "path": "r3f_external/data/raw_orlib/bqp250.txt",
+      "bytes": 391387,
+      "sha256": "162d4fb1577a64f999c8e443c727e36c80740bbf3147943e8ff4ac334d4ac6da",
+      "sha12": "162d4fb1577a"
+    },
+    "gcol1.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/gcol1.txt",
+      "path": "r3f_external/data/raw_orlib/gcol1.txt",
+      "bytes": 19515,
+      "sha256": "c05a101b3e5532b3f8567ee27caa10ffe71937976d718dfbe58459f055853f70",
+      "sha12": "c05a101b3e55"
+    },
+    "gcol2.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/gcol2.txt",
+      "path": "r3f_external/data/raw_orlib/gcol2.txt",
+      "bytes": 19523,
+      "sha256": "1716c1b52b247eab0b7453a5472383ba12248a9d00e69724d6ffc76f7afc1c15",
+      "sha12": "1716c1b52b24"
+    },
+    "gcol3.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/gcol3.txt",
+      "path": "r3f_external/data/raw_orlib/gcol3.txt",
+      "bytes": 19480,
+      "sha256": "baa4f4f2ff3ecb4e771d978e251d6f57477a4f37e55ad0b28f2d52fc31e780cb",
+      "sha12": "baa4f4f2ff3e"
+    },
+    "gcol4.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/gcol4.txt",
+      "path": "r3f_external/data/raw_orlib/gcol4.txt",
+      "bytes": 19635,
+      "sha256": "c730f349645968b2bf4afd768181ba02face8b10bacdf5115bc94a37632ff50a",
+      "sha12": "c730f3496459"
+    },
+    "gcol5.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/gcol5.txt",
+      "path": "r3f_external/data/raw_orlib/gcol5.txt",
+      "bytes": 19231,
+      "sha256": "88d8f67890c7d6bf75b41da49b708ed31c39676f62607a46e3659927afe9067a",
+      "sha12": "88d8f67890c7"
+    },
+    "gcol6.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/gcol6.txt",
+      "path": "r3f_external/data/raw_orlib/gcol6.txt",
+      "bytes": 19917,
+      "sha256": "72e82840b78b3b27f918192ef154d6793237f74cc136e624b0a02415958afeaa",
+      "sha12": "72e82840b78b"
+    },
+    "mknapcb4.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/mknapcb4.txt",
+      "path": "r3f_external/data/raw_orlib/mknapcb4.txt",
+      "bytes": 141092,
+      "sha256": "291183198f7842f52a40979283fac2f42e5cccbca500dada05d51fa36797a039",
+      "sha12": "291183198f78"
+    },
+    "scp41.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scp41.txt",
+      "path": "r3f_external/data/raw_orlib/scp41.txt",
+      "bytes": 20562,
+      "sha256": "85788fe18b2af8034fea25619a8ce0e8db1c870935854f73d9be4bb721ae445e",
+      "sha12": "85788fe18b2a"
+    },
+    "scp42.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scp42.txt",
+      "path": "r3f_external/data/raw_orlib/scp42.txt",
+      "bytes": 20428,
+      "sha256": "08094a5dda03cdc4975e5750978131f45462645ff1f44abd0816c05cf706edd7",
+      "sha12": "08094a5dda03"
+    },
+    "scp43.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scp43.txt",
+      "path": "r3f_external/data/raw_orlib/scp43.txt",
+      "bytes": 20401,
+      "sha256": "19e94d9825584b00fb795af2bd3cd17d1e21966ad75c563c8b936da8b83c4105",
+      "sha12": "19e94d982558"
+    },
+    "scp44.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scp44.txt",
+      "path": "r3f_external/data/raw_orlib/scp44.txt",
+      "bytes": 20531,
+      "sha256": "253cc2e40df68757edb97b272d4b844000297b40894532bd85e33e2e045a6c68",
+      "sha12": "253cc2e40df6"
+    },
+    "scp45.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scp45.txt",
+      "path": "r3f_external/data/raw_orlib/scp45.txt",
+      "bytes": 20262,
+      "sha256": "05ddb202c92a26623036486fadd089f73d5ec0ce8cfc262ca44f17a3b9de8863",
+      "sha12": "05ddb202c92a"
+    },
+    "scp46.txt": {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scp46.txt",
+      "path": "r3f_external/data/raw_orlib/scp46.txt",
+      "bytes": 20855,
+      "sha256": "465c0a82beed8789cf0ae6104c035925d4539b6967956428cd8fbafe65a1c316",
+      "sha12": "465c0a82beed"
+    }
+  },
+  "external_diag12": {
+    "path": "r3f_external/data/external_diag12.json",
+    "count": 12,
+    "instance_ids": [
+      "BQP250_01",
+      "BQP250_02",
+      "BQP250_03",
+      "GCOL_01",
+      "GCOL_02",
+      "GCOL_03",
+      "MKP10_01",
+      "MKP10_02",
+      "MKP10_03",
+      "SCP4_01",
+      "SCP4_02",
+      "SCP4_03"
+    ],
+    "families": [
+      "BQP",
+      "BQP",
+      "BQP",
+      "GCOL",
+      "GCOL",
+      "GCOL",
+      "MKP",
+      "MKP",
+      "MKP",
+      "SCP",
+      "SCP",
+      "SCP"
+    ],
+    "sha256": "868b42643a6bd5ac3a78e3cd8e6d262494fb7081213f98ca5c5ad3f18a0b84df",
+    "sha12": "868b42643a6b"
+  },
+  "external_holdout12_sealed": {
+    "path": "r3f_external/data/external_holdout12_sealed.json",
+    "count": 12,
+    "instance_ids": [
+      "BQP250_04",
+      "BQP250_05",
+      "BQP250_06",
+      "GCOL_04",
+      "GCOL_05",
+      "GCOL_06",
+      "MKP10_04",
+      "MKP10_05",
+      "MKP10_06",
+      "SCP4_04",
+      "SCP4_05",
+      "SCP4_06"
+    ],
+    "families": [
+      "BQP",
+      "BQP",
+      "BQP",
+      "GCOL",
+      "GCOL",
+      "GCOL",
+      "MKP",
+      "MKP",
+      "MKP",
+      "SCP",
+      "SCP",
+      "SCP"
+    ],
+    "sha256": "e7f6ad4f39a74006a9872ac9bdd77e5082c16398cddf8db019458269577031ca",
+    "sha12": "e7f6ad4f39a7",
+    "sealed": true
+  }
+}

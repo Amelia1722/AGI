@@ -52,6 +52,10 @@ IMMUTABLE_SHA12: dict[str, str] = {
     "sandbox_outputs/r3e_multigen/stage_r3e_step01_train_seed0.json": "c10de94f6312",
     "sandbox_outputs/r3e_multigen/stage_r3e_retry1_train_seed0.json": "d843d2a6e95d",
     "sandbox_outputs/r3e_multigen/stage_r3e_step2_holdout16_hard_seed012.json": "e9f5fc76ade2",
+    "r3f_external/data/manifest_r3f.json": "ebb27ef4c07e",
+    "r3f_external/data/external_diag12.json": "868b42643a6b",
+    "r3f_external/data/external_holdout12_sealed.json": "e7f6ad4f39a7",
+    "sandbox_outputs/r3f_external/stage_r3f1_external_diag12_seed012.json": "3fb71df8cc67",
 }
 
 SUSPECT_HINT_TERMS: tuple[str, ...] = (
