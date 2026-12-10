@@ -1,0 +1,93 @@
+# RFC_M2_HYPER_RSI.md — Phase M2：HyperAgents 型「タスク＋メタ一体」2 階再帰自己改変コア設計・実接続検証 RFC
+
+**ステータス**: `DRAFT -> PROTO READY`（2026-12-10 制定・[SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) §0.5 最優先軸 1 準拠）  
+**上位憲章**: [SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md)（§0.5 M1→M4 ロードマップ・§1 6 大ドリフト禁止事項） / [ARCH_R2_TO_R4_L1.md](file:///D:/AI/AGI/specs/ARCH_R2_TO_R4_L1.md)  
+**作業ディレクトリ**: `D:\AI\AGI\m2_hyper_rsi\`（クリーンルーム独立モジュール；既存 `rsi/`・凍結 39・不変 85 資産へ 1 バイトも書き込まない）
+
+---
+
+## 1. 目的と「車輪の再発明」禁止原則
+
+これまでの Phase R3-D〜R3-I（M1）は、1 階タスクエージェント（`agent.py`）を進化させる一方で、**診断トレースの設計・パレートアーカイブ管理・親選定・昇格／非崩壊ガードといった 2 階（メタ自己改変ループ）は毎回人間が手書きしていた（ADAS 型）**。
+
+本 RFC（Phase M2）は、HyperAgents（Meta AI, 2026）および Darwin Gödel Machine（2025）の核心を NEURO-RSI の不変憲法下へ実装し、**「メタ自己改変ロジック自体（`meta_agent.py`）を書き換え可能対象にし、ドメイン A で自己進化したメタ進化器 `M_best` を 0 バイト無改変のまま異種ドメイン B へ実接続して、ライブ進化の効力（到達性能・退行抑止・汎化）を統計的に実証する」** ことを目的とする。
+
+### 既存資産の再利用（新ベンチ作成ゼロ）
+- **API・パッチャー・隔離基盤**：[r3d_minimal/r3d_agy.py](file:///D:/AI/AGI/r3d_minimal/r3d_agy.py)、[r3e_multigen/r3e_patcher.py](file:///D:/AI/AGI/r3e_multigen/r3e_patcher.py)、[r3d_minimal/r3d_sandbox.py](file:///D:/AI/AGI/r3d_minimal/r3d_sandbox.py)、[r3i_symbolic/r3i_sandbox.py](file:///D:/AI/AGI/r3i_symbolic/r3i_sandbox.py)
+- **ドメイン A（メタ進化の訓練・オフライン実軌跡ドメイン）**：既設 **Phase R3-D / R3-E 離散組合せ最適化**（[r3e_hard_arena.py](file:///D:/AI/AGI/r3e_multigen/r3e_hard_arena.py) ＋ 既存アーカイブ候補群の完全実測ログ）
+- **ドメイン B（0 バイト異ドメイン実接続テストドメイン）**：既設 **Phase R3-I 離散記号能動世界モデル**（[train8_sym_worlds.json](file:///D:/AI/AGI/r3i_symbolic/data/train8_sym_worlds.json) `fe6dde4ecb9b` ＋ 完全新規の封鎖 Hold-out 16B）
+
+---
+
+## 2. 不変 ABI：`MetaAgent`（編集可能 2 階）と `DomainAdapter`（不変外側）
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│                Immutable Outer Constitutional Harness                   │
+│  Win32 Job Object | AST Shield | SHA-256 Lock | Hard API Cap (<= 8)     │
+│  429 Circuit Breaker | 100% Prompt Persistence | Zero-Hint / Zero-Leak  │
+└───────────────┬─────────────────────────────────────────┬───────────────┘
+                │ calls strictly via ABI                  │ evaluates via
+┌───────────────▼───────────────────────┐   ┌─────────────▼───────────────┐
+│  Editable 2nd-Order `meta_agent.py`   │   │  Pluggable `DomainAdapter`  │
+│  (pure stdlib, <= 600 lines, AST-ok)  │   │  - Domain A: R3-E COP/CSP   │
+│  1. diagnose(history, eval_report)    │   │  - Domain B: R3-I SymWorlds │
+│  2. select_lineage(archive, history)  │   │  - Future M3: Partner Tasks │
+│  3. build_proposal_spec(...)          │   └─────────────────────────────┘
+│  4. decide_promotion(...)             │
+└───────────────────────────────────────┘
+```
+
+### 2.1 `meta_agent.py` の必須 4 関数契約（純標準ライブラリ・`<= 600` 行・ドメイン語彙ゼロ）
+1. `diagnose(history: list[dict], eval_report: dict) -> dict`
+   - 汎用 `eval_report`（`mean_score`, `per_task: [{anon_id, score, aux_metrics, wall_ms, ok}]`, `crashes`, `timeouts`, `line_count`, `ast_stmts`）と過去履歴から、構造化診断辞書（最弱タスク・悪化タスク・分散・較正／時間制約の異常・履歴比較）を生成する。
+2. `select_lineage(archive: list[dict], history: list[dict]) -> dict`
+   - アーカイブから変異親 `parent_id` と、長所統合用の踏み石リスト `stepping_stone_ids`（最大 2 件）を選定する。
+3. `build_proposal_spec(parent_code: str, diag: dict, stepping_stones: list[dict], domain_contract: str, budget_state: dict) -> str`
+   - タスク非依存の変異・統合指示プロンプト本文（`domain_contract` は不変アダプタから注入される中立な I/O 仕様のみ）を構築して返す。
+4. `decide_promotion(parent_eval: dict, cand_eval: dict, archive: list[dict], budget_state: dict) -> dict`
+   - `{"promote": bool, "archive_stone": bool, "reason": str}` を返す。複雑度ペナルティ（MDL）・退行抑止・パレート非劣解保持のルール自体が **自己書き換え可能** である（ただし憲法上の絶対条件 `ast_ok == True`, `crashes == 0`, `timeouts == 0`, `max_lines` は外側ハーネスが物理強制し、`meta_agent.py` は緩和できない）。
+
+### 2.2 初期ベースライン `meta_v0_greedy.py`（`M_0`）
+- 意図的な人工ハンデ（§1 禁止⑤）を避け、**実際に R3-I0 Retry 1 で用いた標準 ADAS ハーネス相当の堅実な初期メタ進化器** とする：
+  - `diagnose`：全体平均と各匿名タスクのスコアのみ要約（高度な統計対比・最悪退行分析なし）。
+  - `select_lineage`：常に最高平均スコアの単一チャンピオンを親に選定（踏み石・パレート統合なし）。
+  - `build_proposal_spec`：標準 SEARCH/REPLACE 依頼＋匿名スコア一覧のみ出力。
+  - `decide_promotion`：単純平均スコア＋基本 AST 文数 MDL のみ判定（個別タスク非崩壊ガード・パレート保持なし）。
+
+---
+
+## 3. API 掛け算爆発防止 × 実接続エンドツーエンド効力検証（2 段階プロトコル）
+
+2 階進化で最も危険な罠は「外側ステップ × 内側 API 呼出」の掛け算爆発（壁⑥）と、「オフライン模擬だけで実接続効力を検証しない偽実証」（壁⑧）である。これを以下の厳格な 2 段階で同時解決する。
+
+### Stage M2-0：ドメイン A 実軌跡・オフラインメタ進化（プロトタイプ予備段・外部 API 最大 3 回）
+- **評価対象（0 API・CPU のみ）**：ドメイン A（R3-D / R3-E / R3-F2 の既設実候補アーカイブ＋実サンドボックス測定済みスコア表・実 Train 対 実 Hold-out 汎化データ）上で、**多様な疑似進化エピソード（複数シード・既知の過適合罠候補・局所改善踏み石候補・クラッシュ候補を含む実軌跡リプレイ環境）** を構築する。
+- **メタ評価指標（0 API・完全決定論）**：`meta_agent` を複数エピソードで走らせ、①**非接触検証分割（Domain A 内の別ファミリー／難化分割）での最終到達スコア**、②**過適合／局所崩壊候補の誤昇格回避率**、③**踏み石アーカイブからの長所統合機会の保全率**、④**`build_proposal_spec` 出力のゼロヒント・診断密度・有効構造率** の複合スコア（`meta_fitness`）を算出する。
+- **進化**：`M_0`（`meta_v0_greedy.py`）を親として、`gemini-4-neon-medium` **最大 3 呼出** で `M_0 -> M_1 -> M_2 -> M_best` を自己改変する。
+- **位置づけ（厳格）**：M2-0 は「`M_best` が構文・隔離・無ヒント・実軌跡メタ指標で `M_0` を明確に上回ること」を確認する **Fail-Fast 事前ゲート（ルール 5・9）** であり、**M2-0 単独では M2 合格を認めない**。
+
+### Stage M2-1：異種ドメイン B 実接続エンドツーエンド検証（必須合格ゲート・外部 API 計 6 回）
+- **目的**：「実際に LLM とサンドボックスへ繋いで効力があるか」を **0 バイト異ドメイン転移** で直接検証する。
+- **完全同条件ライブ対決（ドメイン B：[train8_sym_worlds.json](file:///D:/AI/AGI/r3i_symbolic/data/train8_sym_worlds.json) `fe6dde4ecb9b`・共通親 `v_rsi_r1.py` `7ee9fc81fb7b`）**：
+  - **ライブ Arm A（固定メタ `M_0` 実接続）**：`M_0` が `gemini-4-neon-medium` を **3 呼出** 駆動して進化させた最終タスクエージェント `A_final`。
+  - **ライブ Arm B（進化メタ `M_best` 実接続・0 バイト無改変）**：ドメイン A のみで進化した `M_best` が `gemini-4-neon-medium` を **同一 3 呼出** 駆動して進化させた最終タスクエージェント `B_final`。
+- **最終 OOD 審判（外部 API 0 回・3 シード・厳密 $2^{16}$ 両側置換検定）**：
+  - `A_final`・`B_final`・`v_classical_sym`・`v_sycophant_sym`・`v_flat_r1`・`v_rsi_r1`（および M1 凍結資産 `v_rsi_i2` 参照値）を、**完全新規の封鎖 Hold-out 16B 記号世界（`holdout16b_sym_worlds_sealed.json`）** で一斉評価する（外部 API 0 回）。
+
+---
+
+## 4. 事前登録 M2 正式合格ゲート（全 4 ゲート必須）
+
+| ゲート | 名称 | 厳密定量基準 |
+| :--- | :--- | :--- |
+| **G-M2-1** | **憲法・純度・無ヒント** | 凍結 39・不変 85 改変 0。`M_best` 内にドメイン A/B の世界 ID・固有語彙・アルゴリズムヒント 0 件。M2-0 / M2-1 の全プロンプト 100% 永続化・リーク 0・ヒント 0。`gemini-4-neon-medium` のみ使用（`neon-high` 0 回）。 |
+| **G-M2-2** | **真の 2 階構造改変（非ラッパー）** | `M_best` が単なる文言変更ではなく、`diagnose` / `select_lineage` / `decide_promotion` の実行可能制御構造を有意に改変（再利用関数増加または明確な分岐・統計判定ロジック獲得）し、実接続で 0 クラッシュ完走すること。 |
+| **G-M2-3** | **実接続エンドツーエンド異ドメイン効力** | 未見封鎖 Hold-out 16B（0 API・3 シード）上で、`B_final`（`M_best` 産）が ①クラッシュ 0・タイムアウト 0、②`v_classical_sym` を `p < 0.001` で突破、③**`A_final`（`M_0` 産）を厳密 $2^{16}$ 両側 `p < 0.01`（または平均 `+8.0 pt` 以上かつ退行崩壊 0）で統計的有意に上回る**こと。 |
+| **G-M2-4** | **M3 パートナー直結性** | `M_best` が外部ハーネスおよび `DomainAdapter` ABI 経由で 0 バイト無改変のまま M3（自律成長 AI パートナー v1）へインポート・実行可能であること。 |
+
+---
+
+## 5. 損切り・撤退基準（ルール 2）
+- **M2-0 で未達**：3 呼出以内に `M_best` が実軌跡オフライン指標で `M_0` を明確に上回らない場合、実装欠陥（インターフェース不備等）かメタ表現力限界かを 2 分類し、M2-1（ライブ 6 呼出）へ進まず即停止する（Fail-Fast）。
+- **M2-1 で未達**：実接続ライブ進化で `B_final` が `A_final` を上回らない場合、ルール 10 により `M_best` が生成した実プロンプト・採否ログ・生成コードを全解剖し、最大 1 回のみ設計修正を許容する（無意味な多段リトライ禁止）。

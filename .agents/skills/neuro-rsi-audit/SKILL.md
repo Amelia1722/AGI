@@ -36,9 +36,16 @@ Use this runbook whenever implementation results, JSON reports, or evolved `solv
      2. Actual evolved genome code (`solver_genome` / `search_genome`) and its `unified_diff` from the parent genome (check for hardcoded IDs, constants, domain names, and Wall ⑦ code bloat).
      3. At least 3 failed or low-scoring candidate codes and exception lines.
 
-3. **North-Star & Drift Check (GEMINI.md Rule 4)**:
-   - Re-check `SPEC_NEURO_RSI.md` §0 (North-Star), §1 (Six Prohibited Drifts), and §2.1 (Eight Structural Walls).
-   - Explicitly separate genuine breakthroughs from limitations (e.g., Wall ⑦ code bloat, Wall ⑧ small-sample / single-seed variance, fixed-decoder ceiling). Never overstate gains or understate risks.
+3. **North-Star & M1→M4 Strategic Alignment Audit (Mandatory — Separated from Immediate Task Score, GEMINI.md Rule 4)**:
+   - NEVER certify a run solely because it beat the immediate mini-benchmark or local objective.
+   - In EVERY audit report and EVERY `AUDIT_LOG_NEURO_RSI.md` entry, explicitly write a **「北極星・上位目標乖離監査」** section evaluating all 4 mandatory checkpoints against `SPEC_NEURO_RSI.md` §0.1–§0.5, §1, and §2.1:
+     1. **M1→M4 Milestone Progression (Anti-Local-Optimum Check)**: State concretely which milestone (`M1/M2/M3/M4` in §0.5) was advanced and by how much. Flag `DRIFT WARNING` immediately if work is proliferating detached synthetic mini-benchmarks or repeating already-proven capabilities.
+     2. **Priority Alignment (`1 > 4 > 2 = 3`)**: Verify alignment with the frozen priority hierarchy:
+        - Priority 1 (2nd-order recursiveness): Is the meta-evolution / diagnosis / verification process itself improving, or did it quietly fall back to human-handcrafted static meta-loops (ADAS)?
+        - Priority 4 (Aesthetic / ambiguous domain non-sycophancy): Does the design stay compatible with plugging into the M3 human-aligned non-sycophantic partner without overfitting to narrow toy formats?
+        - Priority 2=3 (Concept compression & local autonomy): Is single-file bloat or unbounded API dependence creeping in?
+     3. **End-to-End Real Efficacy Check**: Separate offline proxy/replay gains from live end-to-end utility (real LLM + real sandbox + unseen cross-domain / real-task transfer). Never overstate proxy gains as real-world superiority.
+     4. **Six Prohibited Drifts (§1 ①–⑥) & Eight Walls (§2.1)**: Explicitly check all 6 drifts; any real drift or unresolved warning triggers `CONDITIONAL / DRIFT WARNING` or `FAIL` even if immediate benchmark scores passed.
 
 4. **Two-Way Root Cause Classification on Failures (GEMINI.md Rule 2)**:
    - Classify any shortfall strictly with measured evidence into:

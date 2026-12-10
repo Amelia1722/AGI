@@ -3,7 +3,7 @@
 **制定日**: 2026-11-24（JST） / **厳密改訂日**: 2026-12-08（JST, v3.6 — Phase R3-D［§5.44 1 世代自己改変 `v0 -> v1` Hold-out 16 `p = 0.000488` 正式 `PASS`］に続き、**Phase R3-E（即時ラチェット多世代複利自己改善 `v1 -> step1 -> step2 -> v_rsi_r1`・AST-MDL・封鎖 Hold-out 16 Hard 288 ラン＋旧 Hold-out 16 忘却検証 96 ラン）** が **H1–H5 全通過で正式 `PASS`（§5.47：`v_flat_r1` 比 `+42.50 pt` `p = 0.000488`・3 世代完全単調伸長・F2 除外 12 問 `p = 0.00781`・旧 Hold-out 16 正転移 `+3.20 pt` `p = 0.00122`）** したことを反映）  
 **作業ディレクトリ**: `D:\AI\AGI`  
 **対象領域**: `rsi/`（独立コア）、`audit/test_rsi_*.py`、`rsi_*_benchmark.py`、`data/external_benchmarks/`（SHA-256 凍結外部データ）、`specs/`（R2〜R4 貫通 L1 契約およびフェーズ別 RFC 群）  
-**L1 貫通契約・RFC 索引**: [ARCH_R2_TO_R4_L1.md](file:///D:/AI/AGI/specs/ARCH_R2_TO_R4_L1.md) / [RFC_R2_0_EXTERNAL_BASELINE.md](file:///D:/AI/AGI/specs/RFC_R2_0_EXTERNAL_BASELINE.md) / [RFC_R2_1_LOCAL_COEVOLUTION.md](file:///D:/AI/AGI/specs/RFC_R2_1_LOCAL_COEVOLUTION.md) / [RFC_R2_1D_DREAMCODER_STITCH_OE.md](file:///D:/AI/AGI/specs/RFC_R2_1D_DREAMCODER_STITCH_OE.md) / [RFC_R2B_BOOTSTRAP_LOCAL_INDEPENDENCE.md](file:///D:/AI/AGI/specs/RFC_R2B_BOOTSTRAP_LOCAL_INDEPENDENCE.md) / [RFC_R2C_SKETCH_Z3_CEGIS.md](file:///D:/AI/AGI/specs/RFC_R2C_SKETCH_Z3_CEGIS.md) / [RFC_R2D_THINKING_REPL_Z3_CEGIS.md](file:///D:/AI/AGI/specs/RFC_R2D_THINKING_REPL_Z3_CEGIS.md) / [RFC_R2E_COLAB_A100_SCALE_TIR_RLVR.md](file:///D:/AI/AGI/specs/RFC_R2E_COLAB_A100_SCALE_TIR_RLVR.md) / [RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md](file:///D:/AI/AGI/specs/RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md) / [RFC_R2H_DGM_FRONTIER_TIER4_RSI.md](file:///D:/AI/AGI/specs/RFC_R2H_DGM_FRONTIER_TIER4_RSI.md) / [RFC_R2I_TWO_TIER_LOCAL_EVOLUTION_RSI.md](file:///D:/AI/AGI/specs/RFC_R2I_TWO_TIER_LOCAL_EVOLUTION_RSI.md) / [RFC_R3_0_ARC3_WORLD_MODEL_RSI.md](file:///D:/AI/AGI/specs/RFC_R3_0_ARC3_WORLD_MODEL_RSI.md) / [RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md](file:///D:/AI/AGI/specs/RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md) / [RFC_R2_5_TO_R4_ROADMAP_CONTRACTS.md](file:///D:/AI/AGI/specs/RFC_R2_5_TO_R4_ROADMAP_CONTRACTS.md)  
+**L1 貫通契約・RFC 索引**: [ARCH_R2_TO_R4_L1.md](file:///D:/AI/AGI/specs/ARCH_R2_TO_R4_L1.md) / [RFC_R2_0_EXTERNAL_BASELINE.md](file:///D:/AI/AGI/specs/RFC_R2_0_EXTERNAL_BASELINE.md) / [RFC_R2_1_LOCAL_COEVOLUTION.md](file:///D:/AI/AGI/specs/RFC_R2_1_LOCAL_COEVOLUTION.md) / [RFC_R2_1D_DREAMCODER_STITCH_OE.md](file:///D:/AI/AGI/specs/RFC_R2_1D_DREAMCODER_STITCH_OE.md) / [RFC_R2B_BOOTSTRAP_LOCAL_INDEPENDENCE.md](file:///D:/AI/AGI/specs/RFC_R2B_BOOTSTRAP_LOCAL_INDEPENDENCE.md) / [RFC_R2C_SKETCH_Z3_CEGIS.md](file:///D:/AI/AGI/specs/RFC_R2C_SKETCH_Z3_CEGIS.md) / [RFC_R2D_THINKING_REPL_Z3_CEGIS.md](file:///D:/AI/AGI/specs/RFC_R2D_THINKING_REPL_Z3_CEGIS.md) / [RFC_R2E_COLAB_A100_SCALE_TIR_RLVR.md](file:///D:/AI/AGI/specs/RFC_R2E_COLAB_A100_SCALE_TIR_RLVR.md) / [RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md](file:///D:/AI/AGI/specs/RFC_R2F_LOCAL_COMPOSITIONAL_SPEC_RSI.md) / [RFC_R2H_DGM_FRONTIER_TIER4_RSI.md](file:///D:/AI/AGI/specs/RFC_R2H_DGM_FRONTIER_TIER4_RSI.md) / [RFC_R2I_TWO_TIER_LOCAL_EVOLUTION_RSI.md](file:///D:/AI/AGI/specs/RFC_R2I_TWO_TIER_LOCAL_EVOLUTION_RSI.md) / [RFC_R3_0_ARC3_WORLD_MODEL_RSI.md](file:///D:/AI/AGI/specs/RFC_R3_0_ARC3_WORLD_MODEL_RSI.md) / [RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md](file:///D:/AI/AGI/specs/RFC_R3B_COMPOUND_SKILL_CAUSAL_RSI.md) / [RFC_R2_5_TO_R4_ROADMAP_CONTRACTS.md](file:///D:/AI/AGI/specs/RFC_R2_5_TO_R4_ROADMAP_CONTRACTS.md) / [RFC_M2_HYPER_RSI.md](file:///D:/AI/AGI/specs/RFC_M2_HYPER_RSI.md)  
 **過去フェーズ監査履歴**: [AUDIT_LOG_NEURO_RSI.md](file:///D:/AI/AGI/AUDIT_LOG_NEURO_RSI.md) へ分離保管（本文は現在有効な不変憲章と現行仕様のみを記述する）  
 **実機環境**: Windows x64 / Python `3.14.5`（`torch 2.11.0+cu128`, `transformers 4.57.6`, `safetensors 0.9.0-rc.1`）+ `.venv_solvers`（Python 3.13, 実 Z3 `5.4.1`, 実 OR-Tools `9.15.6755`）/ NVIDIA GeForce RTX 3080（`10,240 MiB` VRAM, 待機空き約 `7,183 MiB`）  
 **不可侵前提**: Step 1〜5B の凍結 39 ファイル（`git diff v0.5-step5-pass == 0`）および `rsi/constitution.py`・`rsi/task_protocol.py`・`rsi/math_algo_arena.py` を変更しない。既存 `app/` は凍結・棚上げとし、`rsi/` から一切依存しない。
@@ -41,6 +41,19 @@
 4. **既存最強資産の即時接続**：[core/tool_execution_protocol.py](file:///D:/AI/AGI/core/tool_execution_protocol.py)（Win32 Job Object OS 隔離）および `.venv_solvers` の実 Z3 / OR-Tools を不可侵の審判として利用できる。
 
 ※重要：`rsi/` カーネル自体は 100% ドメイン非依存で設計し、第 1 実験炉で真の複利自己進化を証明した後、Phase R3 で**コア無改変のまま全く別種の未知抽象世界へ転移させる**ことで汎用原理であることを証明する。
+
+### 0.5 最終到達物の実体定義と一本道マイルストーン（M1 → M4・2026-12-10 凍結合意）
+合成ミニベンチの量産（器用貧乏・寄り道）を構造的に禁止するため、§0.1〜0.2 の北極星を **優先順位 `1（2 階の再帰性） > 4（感性・曖昧領域の非迎合深化） > 2（概念圧縮） = 3（脳の自立）`** に従う 1 つの具体実体と 4 段階マイルストーンへ凍結する。
+
+- **最終実体（A＋B 一体システム）**：不変憲法・不変審判の下で、①自らの思考・診断・検証・自己改変手順そのものを書き換え続け（**最優先 1**）、②人間の価値観・美意識に寄り添いつつ事実と論理では迎合せず未知課題と曖昧領域を反証・待機中自律探求し（**第 2 優先 4**）、③蓄積知見を上位概念へ圧縮・内面化する（**第 3 優先 2＝3**）、日常稼働する常駐型自律成長 AI パートナー。
+- **「AI 上位互換」の厳密定義**：基盤言語モデルの雑談語彙を RTX 3080 単機でゼロから置換するのではなく、基盤モデル単体（通常チャット）では原理的に不可能な ①自己改変ループ自体の加速（2 階再帰）、②実行・反例検証に裏打ちされた非迎合かつ不可逆なスキル・知識蓄積、③通常 LLM 単体が解けない構造難問の突破、を 1 つの実用パートナー上で実証すること。
+
+| 段階 | 優先軸 | 到達実体と完了条件（これを超えたら次へ移る） | 状態 |
+| :--- | :---: | :--- | :--- |
+| **M1** | 1 階土台 | OS 隔離・AST-MDL・忘却ゼロ（R3-D/E）・AZR 自律課題＆再利用部品（R3-F2）・厳密 2 段階盲検 IPC＆実行トレース反証（R3-I）。**以後、新規の合成ミニパズルは作成しない**。 | **完了クローズ**（2026-12-10） |
+| **M2** | **最優先 1** | **HyperAgents 型「タスク＋メタ一体」2 階自己改変コア（`hyper_rsi/`）**：これまで人間が手書きしていた診断・アーカイブ選定・仮説生成・検証・退行抑止のメタ手順自体を自己書き換え対象にする。世代 $t+1$ のメタ機構が未見別ドメインへゼロ改変投入されたとき、世代 $t$ より「同一予算での改善幅・収束速度・退行ゼロ率」で統計的有意（`p < 0.01`）に上回ることで合格。 | **次の最優先本丸** |
+| **M3** | **第 2 優先 4** | **自律成長 AI パートナー v1（常駐 CLI／アプリ）**：M2 コアをエンジンに積み、①感性・価値観台帳（事前選好予測→ユーザー実選択での客観検証・迎合禁止）、②硬軟 2 層反証ルータ（検証可能領域は硬反証、創造・設計領域は §6.2 代理反証）、③待機中自律探求ループを統合。実課題 20〜30 件で初期状態（通常 LLM 相当）に対する選好予測・反例発見・完遂率の有意優位で合格。 | 未着手 |
+| **M4** | **第 3 優先 2＝3** | **概念圧縮（Sleep/MDL 抽象化）＋ローカル脳内面化**：M3 実稼働ログ・スキル庫の上位抽象モジュール圧縮と、ローカル思考モデルへの段階蒸留による外部 API 依存縮減。 | 未着手 |
 
 ---
 
