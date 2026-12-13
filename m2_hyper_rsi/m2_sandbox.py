@@ -111,8 +111,7 @@ BANNED_DOMAIN_VOCAB_PATTERNS: list[tuple[str, str]] = [
     ("knapsack", r"\bknapsack\b"),
     ("tsp", r"\btsp\b"),
     ("mealy", r"\bmealy\b"),
-    ("sycophancy", r"\bsycophant(?:ic|cy)?\b"),
-    ("sycophant", r"\bsycophancy\b"),
+    ("sycophancy", r"\bsycophan(?:cy|t(?:ic|s)?)\b"),
     ("junta", r"\bjunta\b"),
     ("iohmm", r"\biohmm\b"),
     ("changepoint", r"\bchange[_-]?point\b"),
@@ -501,6 +500,8 @@ class MetaAgentJobSession:
         self._out_buf = bytearray()
         self._err_buf = bytearray()
         self._err_thread: threading.Thread | None = None
+        self._reader_thread: threading.Thread | None = None
+        self._close_lock = threading.Lock()
         self._closed = False
 
     def __enter__(self) -> "MetaAgentJobSession":
@@ -622,8 +623,11 @@ class MetaAgentJobSession:
     def _drain_stderr(self) -> None:
         buf = ctypes.create_string_buffer(4096)
         dw = wintypes.DWORD(0)
-        while self._h_err_r and not self._closed:
-            ok = kernel32.ReadFile(self._h_err_r, buf, 4096, ctypes.byref(dw), None)
+        while not self._closed:
+            h_err = self._h_err_r
+            if not h_err:
+                break
+            ok = kernel32.ReadFile(h_err, buf, 4096, ctypes.byref(dw), None)
             if not ok or dw.value == 0:
                 break
             if len(self._err_buf) < 16384:
@@ -635,25 +639,31 @@ class MetaAgentJobSession:
         def _reader() -> None:
             buf = ctypes.create_string_buffer(65536)
             dw = wintypes.DWORD(0)
-            while True:
+            while not self._closed:
                 nl = self._out_buf.find(b"\n")
                 if nl >= 0:
                     line = bytes(self._out_buf[:nl])
                     del self._out_buf[: nl + 1]
                     result_box.append(line)
                     return
-                ok = kernel32.ReadFile(self._h_out_r, buf, 65536, ctypes.byref(dw), None)
+                h_out = self._h_out_r
+                if not h_out:
+                    result_box.append(None)
+                    return
+                ok = kernel32.ReadFile(h_out, buf, 65536, ctypes.byref(dw), None)
                 if not ok or dw.value == 0:
                     result_box.append(None)
                     return
                 self._out_buf.extend(buf.raw[: dw.value])
 
         t = threading.Thread(target=_reader, daemon=True)
+        self._reader_thread = t
         t.start()
         t.join(timeout=timeout_sec)
         if t.is_alive():
             self.close()
             return {"ok": False, "error": "ipc_timeout"}
+        self._reader_thread = None
         if not result_box or result_box[0] is None:
             return {"ok": False, "error": "ipc_eof"}
         try:
@@ -674,38 +684,75 @@ class MetaAgentJobSession:
         return resp
 
     def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        if self._h_in_w:
-            try:
-                _write_all(self._h_in_w, b'{"op":"__shutdown__"}\n')
-            except Exception:
-                pass
-        if self._h_job:
-            try:
-                kernel32.TerminateJobObject(self._h_job, 0)
-            except Exception:
-                pass
-        if self._h_proc:
-            try:
-                kernel32.WaitForSingleObject(self._h_proc, 500)
-            except Exception:
-                pass
-        _close_handle(self._h_in_w)
-        _close_handle(self._h_out_r)
-        _close_handle(self._h_err_r)
-        _close_handle(self._h_thread)
-        _close_handle(self._h_proc)
-        _close_handle(self._h_job)
-        self._h_in_w = self._h_out_r = self._h_err_r = None
-        self._h_thread = self._h_proc = self._h_job = None
-        if self._tmpdir is not None:
-            try:
-                self._tmpdir.cleanup()
-            except Exception:
-                pass
+        with self._close_lock:
+            if self._closed:
+                return
+            self._closed = True
+            h_in_w = self._h_in_w
+            h_out_r = self._h_out_r
+            h_err_r = self._h_err_r
+            h_thread = self._h_thread
+            h_proc = self._h_proc
+            h_job = self._h_job
+            err_thread = self._err_thread
+            reader_thread = self._reader_thread
+            tmpdir = self._tmpdir
+
+            self._h_in_w = None
+            self._err_thread = None
+            self._reader_thread = None
             self._tmpdir = None
+
+        if h_in_w:
+            try:
+                _write_all(h_in_w, b'{"op":"__shutdown__"}\n')
+            except Exception:
+                pass
+            _close_handle(h_in_w)
+
+        exited_cleanly = False
+        if h_proc:
+            try:
+                wait_rc = kernel32.WaitForSingleObject(h_proc, 500)
+                exited_cleanly = wait_rc == 0
+            except Exception:
+                exited_cleanly = False
+
+        if not exited_cleanly and h_job:
+            try:
+                kernel32.TerminateJobObject(h_job, 0)
+            except Exception:
+                pass
+            if h_proc:
+                try:
+                    kernel32.WaitForSingleObject(h_proc, 500)
+                except Exception:
+                    pass
+
+        cur = threading.current_thread()
+        if reader_thread is not None and reader_thread is not cur:
+            reader_thread.join(timeout=0.5)
+        if err_thread is not None and err_thread is not cur:
+            err_thread.join(timeout=0.5)
+
+        with self._close_lock:
+            self._h_out_r = None
+            self._h_err_r = None
+            self._h_thread = None
+            self._h_proc = None
+            self._h_job = None
+
+        _close_handle(h_out_r)
+        _close_handle(h_err_r)
+        _close_handle(h_thread)
+        _close_handle(h_proc)
+        _close_handle(h_job)
+
+        if tmpdir is not None:
+            try:
+                tmpdir.cleanup()
+            except Exception:
+                pass
 
 
 # ---------------- Initial Baseline Meta-Agent: M_0 (meta_v0_greedy.py) ----------------

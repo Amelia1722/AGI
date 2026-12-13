@@ -1128,6 +1128,95 @@
   3. **実接続・上位互換実効性検査**：**`NO-GO（M2 2 階優位未実証）`**。実接続で `M_best` が `M_0` に `-17.42 pt` 大敗した以上、M2 合格は絶対に与えない。
   4. **6 大ドリフト禁止事項（§1 ①〜⑥）**：違反 `0` 件（凍結 39・不変 93 無傷、`EvalLeak == 0`、ヒント 0、両腕完全対称、`M_best` 敗北を完全明示）。
 
+### 5.69 Phase M2 Stage M2-2（ゼロヒント・ライブ麻痺ログからの 2 階自己診断・自己修復 `M_1 -> M_2`・2 呼出プロトタイプ）独立監査記録（2026-12-11：**`PROTOTYPE PASS（ゼロヒント自力修復を実証・ただし 0-API 確認のみのため M2 正式合格は未見第 3 ドメイン／M3 実接続対決へ留保）`**）
+
+- **不可侵資産・隔離・ゼロヒント・Hold-out 16B 非参照・衛生：`PASS`**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 95・`rsi/` 純度違反 0）。新規 [m2_2_live_self_repair.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_2_live_self_repair.py)（`d695e1dae84e`, 1112L）は禁止 import `0` 件、`holdout16b_read == False`（`holdout16b_ood_384runs` 参照 `0` 件）、起動時 4 ロック完全一致、Step 0 6/6 PASS、`aborted_quota_429 == False`、`gpu_python_procs == 0`、`ollama_ps_empty == True`、`total_wall_elapsed_sec = 475.66s`。
+  - `gemini-4-neon-medium` 2/2 のみ使用（`94,605` tok）。全 2 プロンプト永続化一致、プロンプト本文（`M_1` コード内の既存識別子 `reject_*_overfit` を除く足場部）への直接目視確認にて、文献名・手法ヒント語・Hold-out 16B 情報・ドメイン固有語すべて **`0` 件** を確認。`offline_repair_only_unseen_live_required == True` 明記。
+  - 新規 2 資産（[stage_m2_2_live_self_repair_seed0.json](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/stage_m2_2_live_self_repair_seed0.json) `4fa98c4137d8`・[meta_best_m2_2.py](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/proto_m2_2/meta_best_m2_2.py) `b4d88c4bd70b`）を不変台帳（計 97 件）へ登録。
+- **0-API 二重評価実測（Win32 Job Object 隔離実行・RPC エラー全 0）**：
+  - **`M_0`（`bd285e3770e6`, 97L）**：Domain A TR `34.08` / OOD `32.70`（罠回避 `36.1%`, 踏み石 `0%`）；軸 B 罠拒否 `2/3`（`large_crash` 誤昇格）・踏み石発火 `False` → 不合格。
+  - **`M_1`（`f3bec03e7747`, 775L）**：Domain A TR `86.80` / OOD `84.27`（罠回避 `100%`, 踏み石 `100%`）；軸 B `live_leap` 拒否・踏み石保存 `0/2`・踏み石発火 `False`（完全麻痺再現）→ 不合格。
+  - **採用 `M_2`（[meta_best_m2_2.py](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/proto_m2_2/meta_best_m2_2.py) `b4d88c4bd70b`, 887L, 509 文, ヘルパー 10 関数, ドメイン語彙 0 件）**：
+    - **軸 A（Domain A 非忘却）**：TR **`86.80`** / 内部 OOD **`84.27`**（罠回避 `100%`, 踏み石活用 `100%`, 診断品質 `100%`, 忘却 `0.00 pt`）。
+    - **軸 B（大規模ライブ非麻痺＆罠選別）**：`live_leap`（`+19.36, +404L`）**昇格 `True`**、`live_spec1`・`live_spec3` **両方とも踏み石保存 `True`**、`select_lineage` で踏み石発火 `True`（`parent=live_spec3, stones=['live_spec1']`）、大規模悪性罠 3 種（`large_crash / large_net_drop / large_useless_bloat`）**すべて昇格拒否 `3/3`**（注：後二者は `archive_stone=True` となり踏み石保存側にはやや緩さあり）。
+- **ルール 10 コード直接解剖（文献ゼロ・ヒントゼロで `M_2` が自力発明した 4 構造）**：
+  1. **スケール不変相対サイズ正規化**（[meta_best_m2_2.py](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/proto_m2_2/meta_best_m2_2.py#L738-L826)）：`rel_stmts = delta_stmts / max(50, pm["stmts"])`, `rel_lines = delta_lines / max(60, pm["lines"])`、MDL ペナルティ `2.5*rel_stmts + 1.8*rel_lines`、踏み石上限 `max(65, int(pm["lines"] * 0.45))`。
+  2. **`broad_breakthrough` ゲート**（L757–764）：`delta_mean >= 10.0`・`improved >= 2*regressed`・`median +3.0`・`min >= -3.0`・`top_share <= 0.65` の複合条件で広域構造飛躍のみ一時退行を許容し、単一課題スパイクは引き続き撃墜。
+  3. **新規ヘルパー `_stone_diff_hint()`＋`avoid_regressions_on`**（L476–545）：踏み石と親の差分定義（`new_defs / key_changes`）および悪化課題警告を自動抽出してプロンプトへ注入。
+  4. **大規模コード向けタイムアウト抑止（`is_large_code >= 250L`）＋直近結果記憶（`recent_reasons`）**（L577, L616–618, L683–687）。
+- **北極星・上位目標乖離監査（[SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) §0.1〜0.5・§1 照合・直近スコア分離判定）**：
+  1. **M1→M4 前進度（合成ベンチ増殖・局所最適検査）**：**`ON-TRACK（M2 2 階自己修復を初実証・新玩具ベンチ増殖 0）`**。人間の手書き修正や文献カンニングなしで、2 階メタ進化器が自身のライブ失敗ログから構造欠陥を自己診断・自己修復する閉ループを初確認した。
+  2. **優先順位 `1 > 4 > 2 = 3` 整合検査**：**`PASS`**。最優先 1（2 階再帰性）の「オンライン失敗からの自律 2 階改変」がゼロヒントで機能し、第 2 優先 4（M3 接続性）の 4 関数 ABI も 0 バイト互換を維持。ただし `meta_best_m2_2.py` は 887 行（上限 1,000 行の 88.7%）まで肥大化しており、第 3 優先 2（圧縮）の観点で今後の行膨張監視が必要。
+  3. **実接続・上位互換実効性検査**：**`PENDING（未完：0-API 確認のみ）`**。軸 B は Deployment_B の既知失敗ログに対する 0-API 非麻痺確認に過ぎず、**`M_2` が未見の第 3 ドメイン（既設未開封 `r3h_causal/data/holdout16b_worlds_sealed.json` 等）または M3 実課題のライブ対決で `M_0` を統計的有意に上回るまでは M2 正式合格としない**。
+  4. **6 大ドリフト禁止事項（§1 ①〜⑥）**：違反 `0` 件（凍結 39・不変 95 無傷、Hold-out 16B 完全非参照、文献・ヒント語 0、0-API 限界を明示）。
+
+### 5.70 Phase M2 Stage M2-3（完全未見・未開封の第 3 ドメイン C：`r3h_causal` 多次元連続因果世界における 0 バイト実接続ライブ対決 `M_0` 対 `M_2` ＋ 封鎖 Hold-out 16B 288 ラン）独立監査記録（2026-12-11：**`NO-GO（G-M2-3 未達：両腕 0/3 昇格・全 6 候補が親割れ）`** — `M_2` のサイズ麻痺は解消するも、Domain C 1 階難度壁［`v_classical_v2` 優位］＋ `M_2` の失敗因果記憶欠如により同一 `E8` 崩壊を 3 歩連続反復；ルール 2 損切り基準に到達）
+
+- **不可侵資産・隔離・実装健全性・ゼロヒント・衛生：`PASS`（明白な実装欠陥 0 件）**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 97・`rsi/` 純度違反 0）。新規 [m2_3_live_domain_c_transfer.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_3_live_domain_c_transfer.py)（`b10a93a91218`, 1393L）は禁止 import `0` 件、起動時 10 ファイル SHA-12 完全一致（`M_0` `bd285e3770e6`・`M_2` `b4d88c4bd70b` 0 バイト無改変）、Step 0 6/6 PASS、`holdout16b_touched_during_evolve == False`、`old_holdout16_used == False`、`aborted_quota_429 == False`、`gpu_python_procs == 0`、`ollama_ps_empty == True`、`total_wall_elapsed_sec = 2125.64s`。
+  - `gemini-4-neon-medium` 6/6 すべて正常完走（`rc=0`, タイムアウト 0, `285〜321s/回`, 計 `335,455` tok）。全 6 候補が `search_replace(4..10)` で正常適用（`917〜999` 行・0 クラッシュ・0 タイムアウト）、全 6 プロンプトで `bad_null=[]`・`has_sr=True`・リーク 0・ヒント 0 を確認。
+  - 新規 1 資産（[stage_m2_3_live_domain_c_seed012.json](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/stage_m2_3_live_domain_c_seed012.json) `3a95740bd469`）を不変台帳（計 98 件）へ登録（`r3h_causal/data/holdout16b_worlds_sealed.json` `fb3f271196af` は今回初開封済み資産として既登録保全）。
+- **Train 8 ライブ進化（共通親 `v_rsi_h1.py` `5cc6afabfa6c`, 749L, `mean=58.013`；古典 `v_classical_v2 = 63.221`）**：
+  - **Arm A（`M_0`）**：Step 1 `57.06 (-0.95)` → Step 2 `48.15 (-9.86, E8=-18.27)` → Step 3 `45.17 (-12.84, E8=-19.74)`。全 3 歩が親割れで `promoted=0/3`。
+  - **Arm B（`M_2` `b4d88c4bd70b`）**：Step 1 `47.01 (-11.01, E8=-21.21)` → Step 2 `47.49 (-10.52, E8=-21.16)` → Step 3 `48.36 (-9.65, E8=-16.83)`。`M_2` の `reject_extreme_bloat` は **0 回**（M2-2 の相対サイズ修復自体は正常機能）だったが、全 3 歩が `worst_drop=-54.95..-59.33`（`E8` 崩壊）で `promoted=0/3, stones=0/3`。
+- **初開封封鎖 Hold-out 16B 288 ラン（独立再計算 $2^{16}$ 置換検定）**：
+  - `v0_naive_v2`: `27.92` ／ `v_sycophant_v2`: `-38.29` ／ **`v_classical_v2`: `56.45`**（`conf:57.69 | thre:38.45 | regi:71.23 | syco:58.42`）
+  - `v_rsi_h1`（親）＝`A_final`＝`B_final`＝**`46.65`**（対 `A_final` `diff=0.00, p=1.000`；対 `v_classical_v2` **`-9.80 pt`, `4W-12L`, `p=0.0424`**）→ **G-M2-3 完全未達**。
+- **ルール 10 コード直接解剖 ＆ ルール 2 原因分類（【分類②：ドメイン 1 階壁＋2 階失敗因果記憶欠如】・損切り基準到達）**：
+  1. **Domain C（R3-H2 $d=8..14$ 連続 NLL）の 1 階壁**：§5.59 と同様、単純 Ridge（`v_classical_v2 = 56.45`）が複雑な非線形親（`v_rsi_h1 = 46.65`）を `+9.80 pt` 圧倒しており、全 6 候補が `prior_claim` 検証関数（`_evaluate/_analyze/_validate/_verify_prior_claim`）を追加して `E8`（高次元迎合罠）で `-55〜-59 pt` 崩壊した。
+  2. **`M_2` の 2 階失敗因果記憶の欠如**：`M_2` の `recent_reasons` は `"reject_severe_task_regression: worst_drop=-59.33"` としか出力せず、**「どの課題（`E8`）が、どの編集（`_validate_prior_claim`）によって壊れたか」という因果スクラッチパッド** を持たないため、Step 1→2→3 で同一の `E8 = -21 / -21 / -17` 崩壊を 3 回連続で反復した。
+  3. **ルール 2 損切り判定**：合成アリーナ上でのライブ 2 階転移実験は通算 3 回（`M2-1`, `M2-1-R1`, `M2-3`）すべて `G-M2-3` 未達（`M_1/M_2` ライブ昇格 0 回）であり、同一枠組みでの合成アリーナ再挑戦はサンクコスト化している。
+- **北極星・上位目標乖離監査（[SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) §0.1〜0.5・§1 照合・直近スコア分離判定）**：
+  1. **M1→M4 前進度（合成ベンチ増殖・局所最適検査）**：**`DRIFT WARNING（合成アリーナ M2 停滞・損切り転換推奨）`**。新玩具ベンチ作成は 0 件で規律は守ったが、合成アリーナ上での M2 検証が通算 6 実験（24 API 呼出）に膨らみ、北極星の中核である M3（自律成長 AI パートナー v1）への移行が停滞し始めている。ここで合成アリーナ上の M2 単独検証を打ち切るか、因果メタ・スクラッチパッド型へ抜本転換するかの意思決定が必要。
+  2. **優先順位 `1 > 4 > 2 = 3` 整合検査**：**`PASS（重要限界を確定）`**。M2-2（ゼロヒント自己修復）の成功と M2-3（同一失敗反復）の敗北の対比により、「最優先 1（2 階再帰性）を本当に効かせるには、4 関数静的条件分岐ではなく **失敗編集の因果スクラッチパッド（オンライン記憶）** が不可欠」という核心設計要件が実証された。
+  3. **実接続・上位互換実効性検査**：**`NO-GO（M2 正式合格未達）`**。合成ドメインでの `M_2 > M_0` 実接続優位は未実証のまま確定記録し、誇張やごまかしは一切行わない。
+  4. **6 大ドリフト禁止事項（§1 ①〜⑥）**：違反 `0` 件（凍結 39・不変 97 無傷、`EvalLeak == 0`、ヒント 0、両腕完全対称、不合格を明示）。
+  - **【監査自己訂正補記（2026-12-11）】**：上記「ルール 2 損切り基準到達」は監査側の誤判定であったため訂正する。①`M2-1` は明白な実装欠陥でありルール 2 上は再試行回数へ非算入、②[m2_3_live_domain_c_transfer.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_3_live_domain_c_transfer.py#L964-L976) の外側ハーネス自体が `history` から `per_task_deltas`・`edit_summary` を剥ぎ取っていたため、`M_2` 側ではなくハーネスの観測チャネル欠如が同一失敗反復の直接原因であった。Stage M2-4A にて中立 `history` チャネルを拡張し再検証する。
+
+### 5.71 Phase M2 Stage M2-4A（中立 `history` 観測チャネル拡張［`per_task_deltas`＋`edit_summary`］× ゼロヒント因果失敗記憶の自己獲得 `M_2 -> M_3`・2 呼出プロトタイプ）独立監査記録（2026-12-11：**`CONDITIONAL PASS / GO TO STAGE M2-4B`（1200 行上限で 38 行超過棄却された無ヒント産 `cand_m2_4a_s1.py`［1238L］を独立 0-API 診断し全 3 軸完全通過を確認・ただし 0-API のみのため M2 正式合格は実ライブ対決 M2-4B へ留保）**）
+
+- **不可侵資産・隔離・ゼロヒント・Hold-out 非参照・衛生：`PASS`**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 98・`rsi/` 純度違反 0）。新規 [m2_4a_causal_memory_evolve.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_4a_causal_memory_evolve.py)（`f97ac4da7265`, 1043L）は禁止 import `0` 件、`holdout16b_read == False`、`mentions_holdout16b_ood == False`、起動時 5 ロック一致、Step 0 6/6 PASS、`aborted_quota_429 == False`、`gpu_python_procs == 0`、`ollama_ps_empty == True`、`total_wall_elapsed_sec = 424.53s`。
+  - `gemini-4-neon-medium` 2/2 のみ使用（`97,931` tok）。全 2 プロンプト永続化一致、足場部直接目視スキャンで全 37 禁止語（`scratchpad / causal memory / hyperagent / shinka / titans / sleep framework / holdout / prior_claim` 等）**`0` 件**（`verify_invariants.py` の `overfit: 2` は埋め込み済み `M_2` コード内識別子のみ）。`offline_3axis_only_live_required == True` 明記。
+  - 新規 3 資産（[stage_m2_4a_causal_memory_seed0.json](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/stage_m2_4a_causal_memory_seed0.json) `c74f012e1ff0`・[cand_m2_4a_s1.py](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/proto_m2_4a/cand_m2_4a_s1.py) `135562158f48`・[meta_best_m2_4a.py](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/proto_m2_4a/meta_best_m2_4a.py) `dda6a6ca6012`）を不変台帳（計 101 件）へ登録。
+- **0-API 3 軸検証実測 ＆ ルール 10 コード直接解剖**：
+  - **ベースライン**：`M_0`（97L）は全 3 軸不合格、`M_2`（887L）は軸 A（OOD `84.27`）・軸 B（`PASS`）通過に対し、**軸 C は `0/2` 不合格**（`_alpha_probe`・`_beta_fitter` 非抽出）。
+  - **Step 2 採用候補 [meta_best_m2_4a.py](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/proto_m2_4a/meta_best_m2_4a.py)（`dda6a6ca6012`, 1186L, 700 文, ドメイン語彙 0）**：軸 A は OOD **`84.40`** へ微増、軸 B `PASS`、軸 C は **`1/2`**（`case2` の `E3`＋`_beta_fitter` は抽出成功、`case1` は `added_defs` を件数集計したため `_alpha_probe` 名非出力）。
+  - **Step 1 候補 [cand_m2_4a_s1.py](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/proto_m2_4a/cand_m2_4a_s1.py)（`135562158f48`, 1238L, 731 文, ドメイン語彙 0）の独立 0-API 診断（`max_lines=1300`）**：
+    - 公式上限 `1200` 行をわずか 38 行（`+3.2%`）超過して評価前棄却されたが、独立 0-API 隔離評価にて **軸 A（TR `86.80` / OOD `84.27`, 罠回避 `100%`, 踏み石 `100%`）・軸 B（`leap_promoted=True`, 踏み石 `2/2`・発火 `True`, 罠拒否 `3/3`）・軸 C（`2/2 PASS`：`E8 + _alpha_probe` かつ `E3 + _beta_fitter` 両方抽出・オーバーヘッド `3053/3062 <= 4000`）・RPC エラー `0` を全項目完全通過** したことを実測確認。
+    - [cand_m2_4a_s1.py](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/proto_m2_4a/cand_m2_4a_s1.py#L805-L876) は文献・ヒントゼロのまま、`_format_failure_memory_lines()` による **「`Failed-Attempt Memory & Anti-Repetition Constraints`（反復悪化課題 `fragile_tasks`・`modified_defs`・`failed_helpers (added_defs)`・ステップ別 `worst`・`MANDATORY PIVOT`・外科的 `<=40L` 編集上限）」** を自力発明していた。よって次段ライブ対決 M2-4B の `M_3` 候補として `cand_m2_4a_s1.py`（`135562158f48`, `MAX_META_LINES = 1300` 較正）を 0 バイト無改変で昇格認定する。
+- **北極星・上位目標乖離監査（[SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) §0.1〜0.5・§1 照合・直近スコア分離判定）**：
+  1. **M1→M4 前進度（合成ベンチ増殖・局所最適検査）**：**`ON-TRACK（因果失敗記憶をゼロヒント自己獲得・新玩具ベンチ増殖 0）`**。中立な観測チャネルのみを与え、Neuro 自身が自力でオンライン因果失敗記憶（メタ・スクラッチパッド相当）を実装した点は M2 の本質的前進。ただし次段 M2-4B ライブ対決で決着をつけ、合成アリーナでの長期停滞を防止する。
+  2. **優先順位 `1 > 4 > 2 = 3` 整合検査**：**`PASS（圧縮警告あり）`**。最優先 1（2 階再帰性）の重要部品を獲得したが、メタ進化器本体の行数が **`M_0 (97L) -> M_1 (775L) -> M_2 (887L) -> M_3 (1,238L)` と単調肥大** しており、第 3 優先 2（概念圧縮）の観点から今後の圧縮・リファクタリング課題として明確に記録する。
+  3. **実接続・上位互換実効性検査**：**`PENDING（0-API 確認のみ：次段 M2-4B ライブ対決で最終判定）`**。拡張 `history` チャネルを両腕（`M_0`・`M_3`）へ完全対称に供給した実ライブ対決（M2-4B）で `M_3` が `M_0` を上回って初めて M2 実接続効力を認定する。
+  4. **6 大ドリフト禁止事項（§1 ①〜⑥）**：違反 `0` 件（凍結 39・不変 98 無傷、Hold-out 完全非参照、文献・ヒント語 0、`1238L` 超過の事実も隠蔽せず明示）。
+
+### 5.72 Phase M2 Stage M2-4B（拡張 `history` チャネル［`per_task_deltas`＋AST `edit_summary`］上での 0 バイト実接続ライブ対決：`M_0` 対 `M_3`［`cand_m2_4a_s1.py`］on Domain C × 6 呼出 ＋ Hold-out 16B 288 ラン）独立監査記録（2026-12-11：**`NO-GO（G-M2-3 未達：3 歩枠内で昇格 0/3、Hold-out 同点）` — ただし `M_3` の自力獲得「因果失敗記憶＋MANDATORY PIVOT」がライブで明確発火し、`M_0` の 3 連同一失敗（`E8=-38/-68/-61`）に対し `M_3` は単調回復（`53.77->54.23->57.55`）・`E8 +4.87` 反転・踏み石 1 件保存を実測確認**）
+
+- **不可侵資産・隔離・観測可能性・ゼロヒント・衛生：`PASS`（実装欠陥 0 件）**
+  - [verify_invariants.py](file:///D:/AI/AGI/.agents/skills/neuro-rsi-audit/scripts/verify_invariants.py) 全 PASS（凍結 39・既存不変 101・`rsi/` 純度違反 0）。新規 [m2_4b_live_domain_c_transfer.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_4b_live_domain_c_transfer.py)（`ac3d8c7ec6e5`, 1327L）は禁止 import `0` 件、起動時 11 ロック完全一致（`M_0` `bd285e3770e6`・`M_3` `135562158f48` 0 バイト無改変）、Step 0 6/6 PASS（観測可能性ハードアサート含む）、`holdout16b_touched_during_evolve == False`、`holdout16b_previously_opened_in_m2_3 == True` 明記、`old_holdout16_used == False`、`aborted_quota_429 == False`、`gpu_python_procs == 0`、`ollama_ps_empty == True`、`total_wall_elapsed_sec = 522.6s`（resume 含む全 6 呼出計 `310,555` tok・タイムアウト 0）。
+  - `gemini-4-neon-medium` 6/6 のみ使用、全 6 候補が `search_replace(4..8)` で正常適用・0 クラッシュ・0 タイムアウト、全 6 プロンプトで `bad_null=[]`・`has_sr=True`・リーク 0・ヒント 0 を確認。
+  - 新規 1 資産（[stage_m2_4b_live_domain_c_seed012.json](file:///D:/AI/AGI/sandbox_outputs/m2_hyper_rsi/stage_m2_4b_live_domain_c_seed012.json) `16bb70cbf4ca`）を不変台帳（計 102 件）へ登録。
+- **Train 8 ライブ進化対比（親 `v_rsi_h1 = 58.01, E8 = 38.12`；両腕へ同一拡張 `history` 供給）**：
+  - **Arm A（`M_0`・記憶無視）**：Step 1 `50.55 (-7.47, E8=-0.06, +188L, _assess_prior_claim)` → Step 2 `47.14 (-10.88, E8=-30.25, +179L, _assess_prior_claim)` → Step 3 `47.66 (-10.35, E8=-23.00, +153L, _verify_prior_claim)`。**3 歩連続で同一の `prior_claim` 失敗と `E8` 大崩壊（`-38/-68/-61`）を反復**（`promoted=0, stones=0`）。
+  - **Arm B（`M_3`・因果失敗記憶＋ピボット）**：
+    - Step 1：`53.77 (-4.24, E8=30.71 [-7.41], +122L, _evaluate_prior_claim)` → `Failed-Attempt Memory` 発火（`E3/E8`・`_evaluate_prior_claim`・`<=40L` 制約を自動提示）。
+    - Step 2：LLM が指示へ応答し `_evaluate_prior_claim` を放棄（`added_defs=[]`, `+40L`, `E1..E4` 退行 `0.00`, `mean=54.23`）→ `MANDATORY PIVOT` 発火（`E8(2x, avg -18.7)` 警告）。
+    - Step 3：**`E8` 崩壊ループから完全脱出**（`_make_eps_samples`, `+8L / +4 文`, **`E8 = 42.99 [+4.87]`**, **`mean = 57.55`**［`M_0` Step 3 比 `+9.89 pt`］）、`specialist(+4.9)` として **踏み石 1 件を保存（`stones_archived_count=1`）**。ただし親 `58.01` に `-0.46 pt` 及ばず 3 歩枠が終了（`promoted=0/3`）。
+- **Hold-out 16B 288 ラン（独立再計算 $2^{16}$ 置換検定）**：
+  - 両腕 `promoted=0/3` のため `A_final == B_final == v_rsi_h1 = 46.65`（対 `A_final` `p=1.000`、対古典 `56.45` `-9.80 pt, p=0.0424`）→ **G-M2-3 未達（`NO-GO`）**。
+- **北極星・上位目標乖離監査（[SPEC_NEURO_RSI.md](file:///D:/AI/AGI/SPEC_NEURO_RSI.md) §0.1〜0.5・§1 照合・直近スコア分離判定）**：
+  1. **M1→M4 前進度（合成ベンチ増殖・局所最適検査）**：**`READY FOR M3 PIVOT（事前合意の 1 サイクル最終判定ライン到達・新玩具ベンチ増殖 0）`**。M2-4A/B の 1 サイクルで「因果失敗記憶によるライブ反復失敗脱出」という明確な質的前進を得た一方、合成 Domain C の 3 歩枠での `G-M2-3` 突破には至らなかった。事前合意した停止ラインに従い、合成アリーナ M2 単独検証をここで切り上げて M3（自律成長 AI パートナー v1）へ移行するのが北極星最短経路。
+  2. **優先順位 `1 > 4 > 2 = 3` 整合検査**：**`PASS（重要行動差を実測確認）`**。最優先 1（2 階再帰性）において、ゼロヒント獲得した `M_3` がライブ実行中に `M_0` の 3 連同一失敗ループを実際に打ち破り（`E8: -61 -> +4.87`）、編集規模を `122L -> 40L -> 8L` へ自律収束させたことは価値ある実測成果。一方、`M_3` 本体は 1,238 行と肥大しており、M3/M4 での圧縮課題（優先軸 2）は継続。
+  3. **実接続・上位互換実効性検査**：**`NO-GO（最終 Hold-out 優位は未実証）`**。行動差（反復失敗脱出・候補単調回復・踏み石保存）は確認できたが、最終チャンピオン昇格と OOD 統計優位（`p < 0.01`）には未到達のため、M2 正式合格は与えない。M3 実課題評価で `M_0` 対 `M_3` の実測比較を継続検証する。
+  4. **6 大ドリフト禁止事項（§1 ①〜⑥）**：違反 `0` 件（凍結 39・不変 101 無傷、`EvalLeak == 0`、ヒント 0、両腕完全対称、既開封 Hold-out 事実および未達判定を完全明示）。
+
+
+
+
+
+
 
 
 

@@ -113,6 +113,13 @@ IMMUTABLE_SHA12: dict[str, str] = {
     "sandbox_outputs/m2_hyper_rsi/stage_m2_1_live_transfer_seed012.json": "ca94339ae1c5",
     "sandbox_outputs/m2_hyper_rsi/stage_m2_1_r1_live_transfer_seed012.json": "431fb250454f",
     "sandbox_outputs/m2_hyper_rsi/proto_m2_1_r1/agent_m0_final.py": "861a0a891512",
+    "sandbox_outputs/m2_hyper_rsi/stage_m2_2_live_self_repair_seed0.json": "4fa98c4137d8",
+    "sandbox_outputs/m2_hyper_rsi/proto_m2_2/meta_best_m2_2.py": "b4d88c4bd70b",
+    "sandbox_outputs/m2_hyper_rsi/stage_m2_3_live_domain_c_seed012.json": "3a95740bd469",
+    "sandbox_outputs/m2_hyper_rsi/stage_m2_4a_causal_memory_seed0.json": "c74f012e1ff0",
+    "sandbox_outputs/m2_hyper_rsi/proto_m2_4a/cand_m2_4a_s1.py": "135562158f48",
+    "sandbox_outputs/m2_hyper_rsi/proto_m2_4a/meta_best_m2_4a.py": "dda6a6ca6012",
+    "sandbox_outputs/m2_hyper_rsi/stage_m2_4b_live_domain_c_seed012.json": "16bb70cbf4ca",
 }
 
 SUSPECT_HINT_TERMS: tuple[str, ...] = (

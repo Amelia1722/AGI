@@ -17,6 +17,12 @@ Use this runbook whenever implementation results, JSON reports, or evolved `solv
 
 ## Step-by-Step Audit Procedure
 
+0. **Pre-Run Design, Wiring & Anti-Wrapper Gate (BEFORE Issuing Any Implementation Sheet, GEMINI.md Rule 15)**:
+   - NEVER issue an experiment/implementation instruction sheet without verifying all 3 pre-run gates on actual codebase lines:
+     1. **Exact Wiring & Observability Check**: Verify exact return dict keys of upstream evaluators and exact fields passed into `eval_report`, `history`, `archive`, `domain_contract`, and verifier hooks. Require a Step 0 mechanical assertion proving zero `None`/dummy telemetry and live downstream consumption (`WIRING FAIL` if any signal is stripped or unconsumed).
+     2. **Computational Graph Substance Check (Anti-`if`-Wrapper)**: Reject any design that only formats prompt text and stacks `if-elif` score thresholds around a 1-shot LLM call. Confirm what concrete execution graph (runtime search, automated counterexample/test generation, problem decomposition, external solver/verifier, or verified skill synthesis) is actually executed and mutated.
+     3. **Anti-Inferior-Copy Gate**: State in 1 falsifiable paragraph + quantitative metric how the target system beats a vanilla commercial LLM/IDE (ChatGPT / Claude Code / Cursor) running the same base model. If it cannot beat them in principle, mark `INFERIOR-COPY NO-GO` before spending API calls.
+
 1. **Run the One-Command Invariant Verifier**:
    Execute [verify_invariants.py](./scripts/verify_invariants.py) against the submitted report JSON:
    ```powershell
@@ -30,27 +36,30 @@ Use this runbook whenever implementation results, JSON reports, or evolved `solv
    - `EvalLeakZero == True` with **100% of emitted prompts** (including cached-resume runs) audited
    - `r2f_holdout_touched == False`, `Peak GPU Total <= 9,216 MiB`, `python_gpu_procs == 0`, `ollama ps == 0.0 MiB`
 
-2. **Direct Visual Anatomy (GEMINI.md Rule 10 & Zero-Hint Check)**:
-   - NEVER rely solely on summary tables. Directly inspect:
-     1. Actual emitted prompts (especially Meta-Modifier / Outer Loop prompts and task `fn_spec_text`) to verify ZERO task-specific algorithm hints, ZERO hidden-OOD leakage, and ZERO artificial handicap on baselines (§1 Prohibitions ①, ④, ⑤).
-     2. Actual evolved genome code (`solver_genome` / `search_genome`) and its `unified_diff` from the parent genome (check for hardcoded IDs, constants, domain names, and Wall ⑦ code bloat).
-     3. At least 3 failed or low-scoring candidate codes and exception lines.
+2. **Direct Visual Anatomy, Wiring & Anti-`if`-Wrapper Audit (GEMINI.md Rules 10 & 15)**:
+   - NEVER rely solely on summary tables, and NEVER certify "non-wrapper PASS" merely because AST statement/branch counts increased with 0 crashes. Directly inspect:
+     1. Actual emitted prompts (especially Meta-Modifier / Outer Loop prompts and task `fn_spec_text`) to verify ZERO task-specific algorithm hints, ZERO hidden-OOD leakage, ZERO `None`/missing telemetry, and ZERO artificial handicap on baselines (§1 Prohibitions ①, ④, ⑤).
+     2. Actual end-to-end wiring: verify every claimed signal (e.g., `per_task_deltas`, `edit_summary`, verifier counterexamples, archive stones) is physically transmitted AND measurably alters downstream execution (`WIRING FAIL` if disconnected).
+     3. Actual evolved genome code (`solver_genome` / `search_genome` / `meta_agent`) and its `unified_diff` from the parent: check for hardcoded IDs/constants/domain names, Wall ⑦ code bloat, and **Pseudo-Structural `if` Wrapping** (flag `WRAPPER / BLOAT NO-GO` if changes only stack `if-elif` prompt/threshold heuristics without modifying the execution/search/verification graph or advancing live scores).
+     4. At least 3 failed or low-scoring candidate codes and exception lines.
 
 3. **North-Star & M1→M4 Strategic Alignment Audit (Mandatory — Separated from Immediate Task Score, GEMINI.md Rule 4)**:
    - NEVER certify a run solely because it beat the immediate mini-benchmark or local objective.
-   - In EVERY audit report and EVERY `AUDIT_LOG_NEURO_RSI.md` entry, explicitly write a **「北極星・上位目標乖離監査」** section evaluating all 4 mandatory checkpoints against `SPEC_NEURO_RSI.md` §0.1–§0.5, §1, and §2.1:
+   - In EVERY audit report and EVERY `AUDIT_LOG_NEURO_RSI.md` entry, explicitly write a **「北極星・上位目標乖離監査」** section evaluating all **5 mandatory checkpoints** against `SPEC_NEURO_RSI.md` §0.1–§0.5, §1, and §2.1:
      1. **M1→M4 Milestone Progression (Anti-Local-Optimum Check)**: State concretely which milestone (`M1/M2/M3/M4` in §0.5) was advanced and by how much. Flag `DRIFT WARNING` immediately if work is proliferating detached synthetic mini-benchmarks or repeating already-proven capabilities.
      2. **Priority Alignment (`1 > 4 > 2 = 3`)**: Verify alignment with the frozen priority hierarchy:
-        - Priority 1 (2nd-order recursiveness): Is the meta-evolution / diagnosis / verification process itself improving, or did it quietly fall back to human-handcrafted static meta-loops (ADAS)?
-        - Priority 4 (Aesthetic / ambiguous domain non-sycophancy): Does the design stay compatible with plugging into the M3 human-aligned non-sycophantic partner without overfitting to narrow toy formats?
-        - Priority 2=3 (Concept compression & local autonomy): Is single-file bloat or unbounded API dependence creeping in?
+        - Priority 1 (2nd-order recursiveness): Is the actual search/verification/decomposition/synthesis computation graph improving, or did it regress into human-handcrafted ADAS or a prompt-text `if` wrapper?
+        - Priority 4 (Non-sycophancy / real-task relevance): Does it resist sycophancy via objective falsification rather than subjective approval?
+        - Priority 2=3 (Concept compression & local autonomy): Is single-file `if`-bloat or unbounded API dependence creeping in?
      3. **End-to-End Real Efficacy Check**: Separate offline proxy/replay gains from live end-to-end utility (real LLM + real sandbox + unseen cross-domain / real-task transfer). Never overstate proxy gains as real-world superiority.
      4. **Six Prohibited Drifts (§1 ①–⑥) & Eight Walls (§2.1)**: Explicitly check all 6 drifts; any real drift or unresolved warning triggers `CONDITIONAL / DRIFT WARNING` or `FAIL` even if immediate benchmark scores passed.
+     5. **Anti-Inferior-Copy & Non-`if`-Wrapper Substance Check**: Explicitly state whether this system/component genuinely exceeds a vanilla commercial LLM/IDE on the same base model via verifiable computation/search/falsification, or risks becoming an inferior wrapper (`WRAPPER NO-GO` / `INFERIOR-COPY NO-GO`).
 
-4. **Two-Way Root Cause Classification on Failures (GEMINI.md Rule 2)**:
-   - Classify any shortfall strictly with measured evidence into:
-     - Implementation / instrumentation / crash / initialization bug, OR
-     - Principle / expressivity / model / data limit.
+4. **Three-Layer Root Cause Classification on Failures (GEMINI.md Rule 2)**:
+   - Classify any shortfall strictly with measured evidence and exact code line numbers into:
+     - Layer ①: Implementation / wiring / key-mismatch / crash bug (excluded from design-retry count; fix with mechanical Step 0 assert), OR
+     - Layer ②: Harness observability / environment design gap (stripped history, under-sized budget — never misattribute to agent limit), OR
+     - Layer ③: Architecture / principle / expressivity / data limit (e.g., ceiling of `if`-prompt framework itself → cut sunk costs and pivot computation graph).
 
 5. **Log & Report**:
    - Append the concise audit entry to `AUDIT_LOG_NEURO_RSI.md` with exact SHA-256 (first 12 hex chars) and PASS / CONDITIONAL / NO-GO verdict.
