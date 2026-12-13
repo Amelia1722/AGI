@@ -1,23 +1,24 @@
 # Project State (`.ai/STATE.md`)
 
 - **Branch**: `main` (tracking `origin/main`)
-- **Latest Commit**: `26d471c`
-- **新理論 M2-v2（Outer LLM / Inner 0-API 実行型メタ探索）Phase 1〜2 完了・`auditor` `APPROVED`**:
-  - 新規モジュール（全件 `auditor` `APPROVED`・`.ai/verify.ps1` 1 passed・`tests/test_m2_contract.py` + `tests/test_m2_v2_search.py` 全 20 テスト通過・凍結 39／不変 3 未改変）:
-    - `m2_hyper_rsi/meta_search_abi.py`: 実行型 4 関数 ABI（`init_state`, `propose_step`, `update_state`, `select_final`）・厳格 AST 憲法（<=600 行、別名参照・相対インポート・危険属性・ドメイン語彙禁止）・Win32 Job Object 隔離・`allow_nan=False`・決定論的 0-API ランナー `run_meta_search`。
-    - `m2_hyper_rsi/search_domains_train.py`: 既存公式 Train 資産のみの異種 2 ドメイン（`ListFunctionsDSLSearchAdapter` Train 64 課題 + `R3HCausalModelSearchAdapter` `train8_multidim_worlds.json`、新規ミニパズルゼロ・Hold-out 非接触）。
-    - `m2_hyper_rsi/meta_search_evolver.py`: 静的プロキシを廃止し、Train 2 異種ドメインでの実 0-API 探索成績＋最悪ドメイン重視−AST-MDL で進化する Outer Loop。
-  - **Phase 2 実進化成果（`sandbox_outputs/m2_v2_evolve/m_best_v2.py`）**:
-    - SHA-256: `9d242ebb5cda9354f32122432c14138f0cd3f2ca16197f12d9a998ecc8fb766e`（214 行, 148 AST 文, `mdl=0.0`, 0 クラッシュ, 0 RPC エラー）
-    - Train 2 異種ドメイン（150 評価 × 3 シード、完全 0-API）実測:
-      - `M_0`（40L）: `domain_0 (LF) train=17.50 / val=4.17`、`domain_1 (R3H) train=68.09 / val=13.18` → **`fitness = 18.28`**
-      - **`M_best_v2`（214L）**: `domain_0 train=22.50 / val=8.33 (2.0x)`、`domain_1 train=68.04 / val=20.11 (+6.93 pt)` → **`fitness = 22.58 (+4.30)`**
-  - 未接触のまま保全中の OOD 資産: `data/external_benchmarks/manifest_r2.json`（`1D-ARC` Hold-out 54 課題）、`data/r2f_compositional_spec/`（24 課題）。
+- **Phase M2（2 階自己改変 / Hyper-RSI）公式完了 — 全 4 ゲート PASS・`auditor` `APPROVED`（READY FOR M3）**:
+  - **新理論 M2-v2（Outer LLM / Inner 0-API 実行型メタ探索）**:
+    - クリーンルーム実装一式（全件 `auditor` `APPROVED`・`.ai/verify.ps1` 1 passed・全 22 テスト通過・凍結 39／不変 3／凍結マニフェスト無改変）:
+      `m2_hyper_rsi/{meta_search_abi.py, search_domains_train.py, meta_search_evolver.py, search_domains_ood.py, run_m2_v2_phase3_ood.py, cop_ood_adapter.py, run_m2_v2_cop_gm2_3.py}` + `tests/test_m2_v2_search.py`（および M2-v1 基盤 `m2_sandbox.py`, `domain_adapter.py`, `hyper_loop.py`, `m3_partner_adapter.py`, `meta_evolver.py`, `m2_live_benchmark.py`, `ood_benchmark_adapter.py`, `run_m2_pipeline.py`, `list_functions_adapter.py`, `tests/test_m2_contract.py`）。
+  - **獲得した 2 階メタ探索器 `M_best_v2`（`sandbox_outputs/m2_v2_evolve/m_best_v2.py`）**:
+    - SHA-256: `9d242ebb5cda9354f32122432c14138f0cd3f2ca16197f12d9a998ecc8fb766e`（214 行, 148 AST 文, `mdl=0.0`, ドメイン語彙ゼロ, Win32 隔離）。
+    - Phase 2 Train 2 異種ドメイン（LF Train + R3-H Train, 150 評価 × 3 シード）: `M_0 fit=18.28` → **`M_best_v2 fit=22.58`**（LF Val `4.17->8.33`, R3-H Val `13.18->20.11`）。
+  - **公式 `G-M2-3` 突破証跡（`sandbox_outputs/m2_v2_cop_gm2_3/cop_holdout16_official_report.json`）**:
+    - 完全未見 NP 困難 COP/CSP `r3d_minimal/data/holdout16_sealed.json` 16 問（F1〜F4）、0 バイト無改変・完全 0-API・`budget=200`・3 シード・0 RPC error:
+    - 全 4 系統で `M_best_v2` 全勝（F1 `+2.93`, F2 `+0.33`, F3 `+2.26`, F4 `+11.85`、全体 `M_0=-9.882` → `M_best_v2=-5.540`）。
+    - **厳密 $2^{16}$ 両側符号反転検定**: vs 初期解 **`p = 0.000244 < 0.001`**、vs `M_0` **11 勝 2 敗 3 分・最大退行 `-1.226 pt`・`p = 0.001709 < 0.01` → `G-M2-3 = PASSED`**。
+    - 補助 OOD 記録: `1D-ARC`（54 Hold-out）でも 6 勝 0 敗 48 分（全 5 シード天井 50.0 到達、`p = 0.0313`）。
+  - 監査ログ: `AUDIT_LOG_NEURO_RSI.md` §5.73 追記済み。
 
 ## 決定事項
-- 方針確定後の実装は一括推進し、監査のみ読み取り専用 `auditor` へ委譲する（`GEMINI.md` 永続化済み）。
-- M2-v2 の最終証明（Phase 3: `G-M2-3`）は完全 0-API・0 バイト無改変・複数シードで実行し、LLM 恣意性・人工ハンデを物理的にゼロにする。
+- `GEMINI.md` 永続ルール: 方針確定タスクは一括推進（牛歩禁止）、実装・軽量検証は親スレッド、監査は読み取り専用 `auditor`、Proposer は対話中モデル自身を直接使用（科学規約厳守）。
+- Phase M2 全 4 ゲート（G-M2-1〜G-M2-4）正式達成につき、次フェーズは **Phase M3（自律成長 AI パートナー v1）** へ移行可能。
 
 ## 次の1手
-1. **Phase 3 実行承認**: 未接触 OOD（`1D-ARC` Hold-out 54 課題 ＋ `r3i_symbolic` 記号ワールド）へ `M_0` と `m_best_v2.py`（214 行）を 0 バイト無改変・完全 0-API・5 シードで投入し、`G-M2-3` 厳密統計検定と M3 直結（`G-M2-4`）を一気に完了させる。
-2. 完了後、`AUDIT_LOG_NEURO_RSI.md` 追記およびクリーンルーム M2-v2 資産のコミットを行う。
+1. Phase M3（自律成長 AI パートナー v1）の仕様確認とコア設計・実装に着手する（`m_best_v2.py` を 0 バイト無改変で継続自己改善エンジンとして直結）。
+2. 必要であれば作業ツリーに残る旧 Codex 実験群（`retain_m1/`〜`league_m1/`）の隔離整理を実施する。

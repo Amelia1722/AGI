@@ -140,3 +140,53 @@ def select_final(archive, history, state):
     )
     assert not res["rpc_errors"]
     assert res["archive_size"] <= 2
+
+
+def test_ood_1d_arc_sealed_guard_and_m3_search_adapter() -> None:
+    from m2_hyper_rsi.search_domains_ood import M3PartnerSearchAdapter, OneDARCGridSearchAdapter
+
+    with pytest.raises(PermissionError):
+        OneDARCGridSearchAdapter()
+
+    m3 = M3PartnerSearchAdapter()
+    res = run_meta_search(m3, META_SEARCH_V0_GREEDY_CODE, budget=20, seed=0)
+    assert not res["rpc_errors"]
+    assert res["final_train_score"] >= res["initial_score"]
+    assert res["final_val_score"] is not None
+
+
+def test_cop_ood_adapter_sealed_guard_and_train4_smoke() -> None:
+    import json
+    import tempfile
+    from pathlib import Path
+    from m2_hyper_rsi.cop_ood_adapter import (
+        COPInstanceSearchAdapter,
+        DEFAULT_COP_MANIFEST,
+        load_cop_instances,
+    )
+
+    with pytest.raises(PermissionError):
+        load_cop_instances("holdout16")
+
+    insts, sha = load_cop_instances("train4")
+    manifest = json.loads(DEFAULT_COP_MANIFEST.read_text(encoding="utf-8"))
+    assert len(insts) == 4
+    assert sha == manifest["train4"]["sha256"]
+
+    # Fail-closed on missing manifest and tampered sha256
+    with tempfile.TemporaryDirectory(prefix="m2v2_cop_manifest_") as tdir:
+        missing_path = Path(tdir) / "missing_manifest.json"
+        with pytest.raises(FileNotFoundError):
+            load_cop_instances("train4", manifest_path=missing_path)
+
+        bad_manifest = dict(manifest)
+        bad_manifest["train4"] = dict(manifest["train4"], sha256="0" * 64)
+        bad_path = Path(tdir) / "bad_manifest.json"
+        bad_path.write_text(json.dumps(bad_manifest), encoding="utf-8")
+        with pytest.raises(ValueError):
+            load_cop_instances("train4", manifest_path=bad_path)
+
+    ad = COPInstanceSearchAdapter(insts[0])
+    res = run_meta_search(ad, META_SEARCH_V0_GREEDY_CODE, budget=25, seed=0)
+    assert not res["rpc_errors"]
+    assert res["final_train_score"] >= res["initial_score"]
