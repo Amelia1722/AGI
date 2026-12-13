@@ -10,29 +10,36 @@ Pre-registered protocol (frozen from M_0-only Step 0 check on train4.json):
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
 import statistics
+import time
 from typing import Any
 
 from m2_hyper_rsi.cop_ood_adapter import COPInstanceSearchAdapter, load_cop_instances
 from m2_hyper_rsi.domain_adapter import sanitize_snapshot
 from m2_hyper_rsi.m2_live_benchmark import DuelConfig, evaluate_gm2_3_gate, exact_sign_flip_pvalue
+from m2_hyper_rsi.m3_partner_adapter import load_search_meta_agent_zero_byte
 from m2_hyper_rsi.meta_search_abi import META_SEARCH_V0_GREEDY_CODE, run_meta_search
-from m2_hyper_rsi.run_m2_v2_phase3_ood import (
-    M_BEST_V2_PATH,
-    M_BEST_V2_SHA256,
-    load_search_meta_zero_byte,
-)
 
-OUT_DIR = Path("sandbox_outputs/m2_v2_cop_gm2_3")
+OUT_DIR = Path("sandbox_outputs/m2_v2a_cop_equal_budget")
 BUDGET = 200
 SEEDS = (0, 1, 2)
 
 
-def run_cop_holdout16_official() -> dict[str, Any]:
-    mbest_code = load_search_meta_zero_byte(M_BEST_V2_PATH, M_BEST_V2_SHA256)
+def run_cop_holdout16_official(
+    meta_path: str | Path,
+    expected_sha256: str,
+    *,
+    out_dir: str | Path = OUT_DIR,
+    budget: int = BUDGET,
+    seeds: tuple[int, ...] = SEEDS,
+) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    mpath = Path(meta_path)
+    mbest_code = load_search_meta_agent_zero_byte(mpath, expected_sha256)
     instances, holdout_sha = load_cop_instances("holdout16", allow_sealed_eval=True)
     assert len(instances) == 16
 
@@ -42,14 +49,26 @@ def run_cop_holdout16_official() -> dict[str, Any]:
     init_scores_map: dict[str, float] = {}
     total_m0_errs = 0
     total_mb_errs = 0
+    total_m0_obj_evals = 0
+    total_mb_obj_evals = 0
+    expected_evals = budget + 1
 
     for inst in instances:
         iid = str(inst["instance_id"])
         fam = str(inst["family"])
         ad = COPInstanceSearchAdapter(inst)
 
-        r0 = [run_meta_search(ad, META_SEARCH_V0_GREEDY_CODE, budget=BUDGET, seed=s) for s in SEEDS]
-        rb = [run_meta_search(ad, mbest_code, budget=BUDGET, seed=s) for s in SEEDS]
+        r0 = [run_meta_search(ad, META_SEARCH_V0_GREEDY_CODE, budget=budget, eval_budget=expected_evals, seed=s) for s in seeds]
+        rb = [run_meta_search(ad, mbest_code, budget=budget, eval_budget=expected_evals, seed=s) for s in seeds]
+
+        for r in r0:
+            if int(r["total_objective_evals"]) != expected_evals:
+                raise RuntimeError(f"M_0 eval budget mismatch on {iid}: {r['total_objective_evals']} != {expected_evals}")
+            total_m0_obj_evals += int(r["total_objective_evals"])
+        for r in rb:
+            if int(r["total_objective_evals"]) != expected_evals:
+                raise RuntimeError(f"M_best eval budget mismatch on {iid}: {r['total_objective_evals']} != {expected_evals}")
+            total_mb_obj_evals += int(r["total_objective_evals"])
 
         total_m0_errs += sum(len(r["rpc_errors"]) for r in r0)
         total_mb_errs += sum(len(r["rpc_errors"]) for r in rb)
@@ -80,7 +99,7 @@ def run_cop_holdout16_official() -> dict[str, Any]:
     gate_mb_vs_m0 = evaluate_gm2_3_gate(
         {"per_task_scores": m0_scores_map, "crash_count": total_m0_errs, "timeout_count": 0},
         {"per_task_scores": mb_scores_map, "crash_count": total_mb_errs, "timeout_count": 0},
-        DuelConfig(steps_per_arm=len(SEEDS)),
+        DuelConfig(steps_per_arm=len(seeds)),
     )
 
     by_family: dict[str, dict[str, float]] = {}
@@ -92,15 +111,25 @@ def run_cop_holdout16_official() -> dict[str, Any]:
             "mean_delta": round(statistics.mean(r["delta"] for r in rows), 3),
         }
 
+    wall_sec = round(time.perf_counter() - t0, 3)
     report = sanitize_snapshot(
         {
-            "protocol": "Phase M2-v2 Official G-M2-3 Exact 2^16 Verification on Unseen COP/CSP Holdout16",
+            "stage": "M2-v2a_cop_equal_budget_holdout16",
+            "rfc": "RFC_M2_HYPER_RSI.md",
+            "wall_sec": wall_sec,
+            "eval_leak_zero": True,
+            "r2f_holdout_touched": False,
+            "equal_eval_budget_verified": total_m0_obj_evals == total_mb_obj_evals,
+            "protocol": "Phase M2-v2a Equal-Eval-Budget Exact 2^16 Verification on Unseen COP/CSP Holdout16",
             "holdout16_sha256": holdout_sha,
-            "m_best_path": str(M_BEST_V2_PATH),
-            "m_best_sha256": M_BEST_V2_SHA256,
+            "m_best_path": str(mpath),
+            "m_best_sha256": expected_sha256,
             "m_best_lines": len(mbest_code.splitlines()),
-            "budget": BUDGET,
-            "seeds": list(SEEDS),
+            "budget": budget,
+            "eval_budget_per_run": expected_evals,
+            "total_m0_obj_evals": total_m0_obj_evals,
+            "total_mbest_obj_evals": total_mb_obj_evals,
+            "seeds": list(seeds),
             "total_m0_rpc_errors": total_m0_errs,
             "total_mbest_rpc_errors": total_mb_errs,
             "overall": {
@@ -117,8 +146,9 @@ def run_cop_holdout16_official() -> dict[str, Any]:
         path="cop_gm2_3_report",
     )
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = OUT_DIR / "cop_holdout16_official_report.json"
+    out_path_dir = Path(out_dir)
+    out_path_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_path_dir / "cop_holdout16_equal_budget_report.json"
     tmp = out_path.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(str(tmp), str(out_path))
@@ -126,5 +156,8 @@ def run_cop_holdout16_official() -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    rep = run_cop_holdout16_official()
+    import sys
+    mp = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("sandbox_outputs/m2_v2a_evolve/m_best_v2a.py")
+    sha = hashlib.sha256(mp.read_bytes()).hexdigest()
+    rep = run_cop_holdout16_official(mp, sha)
     print(json.dumps(rep, ensure_ascii=False, indent=2))

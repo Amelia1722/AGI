@@ -169,6 +169,12 @@ class COPInstanceSearchAdapter(SearchDomainAdapter):
         self._inst = instance
         self._n_vars = int(instance["n_vars"])
         self._domains = [int(d) for d in instance["domains"]]
+        self._extra_evals = 0
+
+    def consume_extra_eval_cost(self) -> int:
+        val = self._extra_evals
+        self._extra_evals = 0
+        return val
 
     def domain_meta(self) -> dict[str, Any]:
         return {
@@ -188,30 +194,29 @@ class COPInstanceSearchAdapter(SearchDomainAdapter):
         # Single-instance exact objective evaluation
         return self.evaluate(candidate)
 
-    def _greedy_probe_move(self, x: list[int], rng: random.Random, n_probes: int = 8) -> list[int]:
-        """Try n_probes random single-variable changes and return the best probe."""
-        best_x = list(x)
-        best_sc = -1e18
-        for _ in range(n_probes):
-            cand = list(x)
-            idx = rng.randrange(self._n_vars)
-            dom = self._domains[idx]
-            if dom > 1:
-                cur = cand[idx]
-                nxt = rng.randrange(dom - 1)
-                if nxt >= cur:
-                    nxt += 1
-                cand[idx] = nxt
-            sc = score_cop_assignment(self._inst, cand)["score"]
-            if sc > best_sc:
-                best_sc = sc
-                best_x = cand
-        return best_x
+    def _swap_or_pair_move(self, x: list[int], rng: random.Random) -> list[int]:
+        """Strictly 0-extra-eval structural 2-variable swap or paired value flip."""
+        cand = list(x)
+        if self._n_vars < 2:
+            return cand
+        i, j = rng.sample(range(self._n_vars), k=2)
+        di, dj = self._domains[i], self._domains[j]
+        if cand[i] != cand[j] and cand[j] < di and cand[i] < dj and rng.random() < 0.6:
+            cand[i], cand[j] = cand[j], cand[i]
+        else:
+            for idx, dom in ((i, di), (j, dj)):
+                if dom > 1:
+                    cur = cand[idx]
+                    nxt = rng.randrange(dom - 1)
+                    if nxt >= cur:
+                        nxt += 1
+                    cand[idx] = nxt
+        return cand
 
     def apply_operator(self, candidate: dict[str, Any], op_id: str, rng: random.Random) -> dict[str, Any]:
         x = list(candidate["x"])
         if op_id == "op_0":
-            # Random 1-var flip
+            # Random 1-var flip (strictly 0 extra objective evals)
             idx = rng.randrange(self._n_vars)
             dom = self._domains[idx]
             if dom > 1:
@@ -221,8 +226,8 @@ class COPInstanceSearchAdapter(SearchDomainAdapter):
                     nxt += 1
                 x[idx] = nxt
         elif op_id == "op_1":
-            # Guided 1-var steepest probe (8 random probes)
-            x = self._greedy_probe_move(x, rng, n_probes=8)
+            # Strictly 0-extra-eval 2-var swap / paired flip (fair 1-eval/step cost)
+            x = self._swap_or_pair_move(x, rng)
         elif op_id == "op_2":
             # Medium 3-var simultaneous flip
             for idx in rng.sample(range(self._n_vars), k=min(3, self._n_vars)):

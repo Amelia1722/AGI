@@ -187,6 +187,87 @@ def test_cop_ood_adapter_sealed_guard_and_train4_smoke() -> None:
             load_cop_instances("train4", manifest_path=bad_path)
 
     ad = COPInstanceSearchAdapter(insts[0])
-    res = run_meta_search(ad, META_SEARCH_V0_GREEDY_CODE, budget=25, seed=0)
+    res = run_meta_search(ad, META_SEARCH_V0_GREEDY_CODE, budget=25, eval_budget=26, seed=0)
     assert not res["rpc_errors"]
+    assert res["total_objective_evals"] == 26
     assert res["final_train_score"] >= res["initial_score"]
+
+
+def test_equal_eval_budget_charges_extra_eval_cost_and_m3_bridge() -> None:
+    import hashlib
+    import tempfile
+    from pathlib import Path
+    from m2_hyper_rsi.code_evolution_domain import (
+        ListFunctionsASTCodeAdapter,
+        R3ISymbolicCodeEvolutionAdapter,
+        load_r3i_holdout16b,
+        render_r3i_program_source,
+        score_r3i_world_preds,
+    )
+    from m2_hyper_rsi.m3_partner_adapter import (
+        M3PartnerSearchBridge,
+        load_meta_agent_zero_byte,
+        load_search_meta_agent_zero_byte,
+    )
+    from m2_hyper_rsi.meta_search_abi import SearchDomainAdapter
+
+    # 1. Verify hidden extra evals are strictly charged against eval_budget
+    class _ExtraCostAdapter(SearchDomainAdapter):
+        def __init__(self) -> None:
+            self._extra = 0
+
+        def domain_meta(self) -> dict:
+            return {"n_tasks": 1, "operator_ids": ["op_0"], "supports_crossover": False}
+
+        def initial_candidate(self) -> dict:
+            return {"v": 0}
+
+        def evaluate(self, candidate: dict) -> dict:
+            return {"score": float(candidate["v"]), "per_task_scores": {"t0": float(candidate["v"])}, "crash_count": 0, "timeout_count": 0}
+
+        def apply_operator(self, candidate: dict, op_id: str, rng) -> dict:
+            self._extra += 3  # hidden extra probes must be charged
+            return {"v": int(candidate["v"]) + 1}
+
+        def crossover(self, cand_a: dict, cand_b: dict, rng) -> dict:
+            return dict(cand_a)
+
+        def consume_extra_eval_cost(self) -> int:
+            val = self._extra
+            self._extra = 0
+            return val
+
+    res_ex = run_meta_search(_ExtraCostAdapter(), META_SEARCH_V0_GREEDY_CODE, budget=20, eval_budget=10, seed=0)
+    assert res_ex["steps_executed"] < 20
+    assert res_ex["total_objective_evals"] <= 13  # stops immediately once >= eval_budget
+
+    # 2. Verify M3PartnerSearchBridge and explicit ABI loader work cleanly
+    with tempfile.TemporaryDirectory(prefix="m2v2_bridge_") as tdir:
+        mpath = Path(tdir) / "meta_search.py"
+        mpath.write_bytes(META_SEARCH_V0_GREEDY_CODE.encode("utf-8"))
+        sha = hashlib.sha256(mpath.read_bytes()).hexdigest()
+        assert load_search_meta_agent_zero_byte(mpath, sha) == META_SEARCH_V0_GREEDY_CODE
+        assert load_meta_agent_zero_byte(mpath, sha, abi="auto") == META_SEARCH_V0_GREEDY_CODE
+        with pytest.raises(ValueError):
+            load_meta_agent_zero_byte(mpath, sha, abi="prompt")
+        bridge = M3PartnerSearchBridge(mpath, expected_sha256=sha)
+        lf = ListFunctionsASTCodeAdapter()
+        rlf = bridge.optimize(lf, budget=15, eval_budget=16, seed=0)
+        assert not rlf["rpc_errors"]
+        assert rlf["total_objective_evals"] == 16
+
+    # 3. Verify R3-I Holdout 16B sealed guard and standalone Python source emission
+    with pytest.raises(PermissionError):
+        load_r3i_holdout16b(allow_sealed_eval=False)
+
+    r3i = R3ISymbolicCodeEvolutionAdapter(allow_sealed_eval=False)
+    rr = run_meta_search(r3i, META_SEARCH_V0_GREEDY_CODE, budget=12, eval_budget=13, seed=0)
+    assert not rr["rpc_errors"]
+    assert rr["total_objective_evals"] == 13
+    src = render_r3i_program_source(rr["final_candidate"])
+    assert "m2_hyper_rsi" not in src
+    ns: dict = {}
+    exec(compile(src, "<test_r3i_standalone>", "exec"), ns)
+    w0 = r3i._train_worlds[0]
+    sc = score_r3i_world_preds(w0, ns["solve_world"](w0))
+    assert sc == pytest.approx(rr["final_train_eval"]["per_task_scores"][w0["world_id"]])

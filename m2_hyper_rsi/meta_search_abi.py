@@ -490,6 +490,15 @@ class SearchDomainAdapter(abc.ABC):
         """Optional unseen validation evaluation called ONLY once on the selected final candidate."""
         return None
 
+    def consume_extra_eval_cost(self) -> int:
+        """Return and reset any hidden internal objective evaluations consumed since last check.
+
+        Strict fairness contract: all operators SHOULD cost 0 extra evaluations so every
+        meta-step costs strictly 1 objective evaluation. Any adapter that performs internal
+        probes MUST report them here so run_meta_search charges them against eval_budget.
+        """
+        return 0
+
 
 # ---------------- Baseline M_0: Standard Greedy Hill-Climbing ----------------
 
@@ -551,21 +560,33 @@ def run_meta_search(
     meta_code: str,
     *,
     budget: int = 120,
+    eval_budget: int | None = None,
     seed: int = 0,
     max_archive_size: int = 24,
     rpc_timeout_sec: float = 2.0,
 ) -> dict[str, Any]:
-    """Execute a 100% deterministic, 0-API inner search loop driven by meta_code."""
+    """Execute a 100% deterministic, 0-API inner search loop driven by meta_code.
+
+    Enforces exact objective-evaluation accounting: every candidate evaluation plus any
+    adapter-reported extra evaluations are counted toward total_objective_evals and
+    capped by eval_budget (defaults to budget + 1 when equal-cost, i.e., 1 initial + budget).
+    """
     if not isinstance(budget, int) or isinstance(budget, bool) or budget < 1:
         raise ValueError("budget must be int >= 1")
+    effective_eval_budget = (budget + 1) if eval_budget is None else int(eval_budget)
+    if effective_eval_budget < 2:
+        raise ValueError("eval_budget must be >= 2")
     rng = random.Random(seed)
     dmeta = sanitize_snapshot(adapter.domain_meta(), path="domain_meta")
     valid_ops = list(dmeta.get("operator_ids") or [])
     if not valid_ops:
         raise ValueError("domain_meta.operator_ids must be non-empty")
 
+    adapter.consume_extra_eval_cost()
     init_cand = sanitize_snapshot(adapter.initial_candidate(), path="initial_candidate")
     init_eval = validate_eval_report(adapter.evaluate(copy.deepcopy(init_cand)))
+    total_obj_evals = 1 + max(0, int(adapter.consume_extra_eval_cost()))
+    steps_executed = 0
 
     archive_full: list[dict[str, Any]] = [
         {
@@ -601,7 +622,9 @@ def run_meta_search(
             raise MetaSandboxError(f"init_state invalid payload: {exc}") from exc
 
         for step in range(1, budget + 1):
-            budget_left = budget - step + 1
+            if total_obj_evals >= effective_eval_budget:
+                break
+            budget_left = min(budget - step + 1, effective_eval_budget - total_obj_evals)
             a_view = _archive_view()
             r_prop = sess.rpc(
                 "propose_step",
@@ -642,6 +665,9 @@ def run_meta_search(
 
             cand_clean = sanitize_snapshot(cand_obj, path="candidate")
             cand_eval = validate_eval_report(adapter.evaluate(copy.deepcopy(cand_clean)))
+            step_eval_cost = 1 + max(0, int(adapter.consume_extra_eval_cost()))
+            total_obj_evals += step_eval_cost
+            steps_executed += 1
             hard_safe = cand_eval["crash_count"] == 0 and cand_eval["timeout_count"] == 0
             delta = float(cand_eval["score"] - parent_eval["score"])
             step_info = {
@@ -745,9 +771,13 @@ def run_meta_search(
             "meta_lines": len(meta_code.splitlines()),
             "meta_stmts": count_ast_stmts(meta_code),
             "budget": budget,
+            "eval_budget": effective_eval_budget,
+            "steps_executed": steps_executed,
+            "total_objective_evals": total_obj_evals,
             "seed": seed,
             "initial_score": init_eval["score"],
             "final_candidate_id": final_entry["id"],
+            "final_candidate": final_entry["candidate"],
             "final_train_score": final_entry["eval"]["score"],
             "final_train_eval": final_entry["eval"],
             "final_val_score": val_clean["score"] if val_clean is not None else None,

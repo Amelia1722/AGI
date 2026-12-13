@@ -1944,3 +1944,63 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   - **G-M2-3**: **PASS**（完全未見 NP 困難 COP/CSP 16 問・完全 0-API・0 バイト無改変・厳密 $2^{16}$ `p = 0.001709 < 0.01`・退行崩壊ゼロ）
   - **G-M2-4**: PASS（`M3PartnerSearchAdapter` および `M3PartnerAdapter` 双方へ 0 バイト無改変で直結・0 クラッシュ動作実証）
   - 独立監査（`auditor` / `pro`）: **`APPROVED`**（`.ai/verify.ps1`: 1 passed、`tests/test_m2_contract.py` + `tests/test_m2_v2_search.py`: 22 passed）。**READY FOR M3**。
+
+---
+
+## §5.74 Phase M2-v2（`4d50aa2` / `ac95cc7` / §5.73）独立監査裁定（2026-12-13）— **`NO-GO`（§5.73 合格認定を取り消し・M2 未完了へ差し戻し）**
+
+- **監査対象・SHA-256（先頭 12 桁）**:
+  - `sandbox_outputs/m2_v2_evolve/m_best_v2.py`: `9d242ebb5cda`（214 行 / 148 AST 文）
+  - `sandbox_outputs/m2_v2_cop_gm2_3/cop_holdout16_official_report.json`: `0f7ed3535188`
+  - `sandbox_outputs/m2_v2_ood_phase3/phase3_official_report.json`: `283d89a2f375`
+- **不変資産・衛生検証（PASS）**:
+  - `verify_invariants.py`: 凍結 39 ファイル差分 0、不変 95 資産 SHA-256 一致、`audit_rsi_core_purity == True`（違反 0）、GPU `2078 / 10240 MiB <= 9,216 MiB`、`python.exe` GPU プロセス 0、`ollama ps` 0.0 MiB、`.ai/verify.ps1` 1 passed、`tests/test_m2_contract.py` + `tests/test_m2_v2_search.py` 22 passed。
+  - 進化プロンプト 5 件（`evolver_ckpt.json` 3 件 + `evolver_r2_ckpt.json` 2 件）を直接目視：リーク 0・ヒント 0・禁止語彙 0。ただし `cop_holdout16_official_report.json` は `Stage`/`RFC`/`WallSec`/`EvalLeakZero` 等の標準監査メタデータを欠落。
+- **失格・差し戻し根拠（3 大欠陥・実測再現済）**:
+  1. **【層②・致命的失格 / §1 禁止⑤・壁⑧】公式 `G-M2-3` COP 対決における 9 倍隠し評価予算バイアス**:
+     - `m2_hyper_rsi/cop_ood_adapter.py` L191–225 の `op_1`（`_greedy_probe_move(..., n_probes=8)`）は内部で `score_cop_assignment()` を 8 回呼ぶ（外側評価込みで **1 ステップ 9 評価**）一方、他操作（`op_0/2/3/4`, `crossover`）は **1 ステップ 1 評価**。`meta_search_abi.py` L603 は目的関数評価回数ではなくステップ数 `budget=200` で打ち切るため、Discounted-UCB 型の `M_best_v2` が 9 倍優遇の `op_1` を高頻度選択して実評価回数を大幅に上積みしていた。
+     - `r3d_minimal/data/train4.json`（`seeds=(0,1,2)`）での再現実測：
+       - 原条件（`n_probes=8`, `budget=200`）: `M_0 = -15.478`（平均 **522.0** 評価）vs `M_best_v2 = -9.052`（平均 **779.3** 評価、**+49.3% の隠し計算量優遇**）。
+       - 等評価数条件（`M_0` を `budget=283` = 平均 **741.0** 評価に調整）: `M_0 = -9.597`（`M_best_v2` の `-9.052` とほぼ同等で、見かけ差 `+6.426` の **91.5% が消失**）。
+       - 操作等コスト条件（`n_probes=1`, 両者約 240 評価）: `M_0 = -20.680`（242.0 評価）vs **`M_best_v2 = -23.764`（237.9 評価、`M_best_v2` が `-3.084 pt` 敗北）**。
+  2. **【層②・重大 / §4 即失格②・壁⑧】3 領域 OOD 全敗後の事後ベンチ切替と多重検定未補正**:
+     - 先行実行された `phase3_official_report.json`（`283d89a2f375`）の未見 3 領域は全敗（`1d_arc`: `p=0.0313`, `r3i_symbolic`: `+0.031 pt, p=1.0, worst_reg=-9.858`, `m3_partner`: **0 勝 12 敗, `-0.154 pt`, `p=0.000488`**, Pooled 69 課題: `p=0.0200`）。その後に 9 倍非対称 `op_1` を含む第 4 ベンチ（COP）を追加し、多重比較補正も RFC 改訂もなく `G-M2-3 = PASSED` と認定した。
+  3. **【層①・`WIRING FAIL`】`G-M2-4` の虚偽記載と ABI 不整合**:
+     - §5.73 は「`M3PartnerSearchAdapter` および `M3PartnerAdapter` 双方へ 0 バイト無改変で直結」と記載したが、`m2_hyper_rsi/m3_partner_adapter.py` L33 は旧 ABI（`diagnose`/`select_lineage`/`build_proposal_spec`/`decide_promotion`）の `audit_meta_agent_ast` を呼ぶため、`load_meta_agent_zero_byte('.../m_best_v2.py')` は **4 関数欠落で即例外失敗**する。また `M3PartnerSearchAdapter`（`search_domains_ood.py` L637–742）は新設の 6 次元合成ミニベンチ（§0.5 M1 の「新規合成ミニパズル禁止」に抵触）であり、実測でも `m_best_v2.py` の固定ペナルティ `-0.40 * comp`（L24）が裏目に出て 0 勝 12 敗であった。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗（局所最適チェック）**: Phase M2 は **未合格（`NO-GO`）**。`READY FOR M3` 認定を撤回する。新設 6 次元 `M3PartnerSearchAdapter` は合成ミニパズル増殖に該当（`DRIFT WARNING`）。
+  2. **優先順位整合（`1 > 4 > 2 = 3`）**: `m_best_v2.py` はプロンプト `if`-ラッパーではない実行可能探索制御器だが、人間手書きの固定オペレータ群（`search_domains_train.py`, `search_domains_ood.py`, `cop_ood_adapter.py`）を選ぶバンディットに留まり、RFC_M2 が定める「1 階コード自己改変ループ自体の 2 階自己書き換え」（最優先 1）へ到達していない（壁①・§1 禁止①リスク）。
+  3. **エンドツーエンド実効性**: ライブ LLM＋実サンドボックスでの 2 階優位は未実証。0-API COP でも `M_best_v2` は `-5.540`（F2/F4 ほぼ実行不能）であり M1 `v_rsi`（`+75.02`, 可行率 100%）に遠く及ばず、等評価数下では `M_0` にも勝てていない。
+  4. **6 大ドリフト（§1 ①–⑥）と 8 大壁（§2.1）**: ①固定オペレータカタログ依存（`DRIFT WARNING`）、②非ラッパーだが 1 階コード非改変（`CONDITIONAL`）、③OOD 汎化失敗（`FAIL`）、④リーク 0（`PASS`）、⑤**9 倍隠し評価予算の非対称性（`FAIL`・即失格）**、⑥不変資産保護（`PASS`）。
+  5. **劣化コピー排除・非ラッパー実質判定**: 単純な 40 行貪欲探索 `M_0` に対し等評価数条件で敗北・`m3_partner` で 0 勝 12 敗であり、商用 LLM／標準メタヒューリスティクスを上回る実効優位は未確立（`INFERIOR-COPY NO-GO`）。
+- **失敗 3 層分類**: 層① `m3_partner_adapter.py` L33 の ABI 不整合と §5.73 誤記、層② `cop_ood_adapter.py` L191–225 の 9 倍隠し評価予算設計欠陥および事後ベンチ切替、層③ 固定オペレータ選択バンディット ABI の原理的乖離と `_cvar_score` 固定 `-0.40 * comp` の尺度非不変性。
+- **総合裁定**: **`NO-GO`（`G-M2-1`: CONDITIONAL［メタデータ欠落］ / `G-M2-2`: CONDITIONAL［非ラッパーだが固定演算子選択止まり］ / `G-M2-3`: `FAIL` / `G-M2-4`: `FAIL`）**。Phase M3 への移行は差し止め。
+
+---
+
+## §5.75 Phase M2-v2a（等評価予算公正化）＆ Phase M2-v2b（1 階スタンドアロン Python コード進化・RFC_M2 公式 Domain B Holdout 16B 決戦）公式記録（2026-12-13）— **`NO-GO`（層③原理限界を確定・無意味リトライ停止）**
+
+- **実施した修正（§5.74 指摘 3 大欠陥の完全是正）**:
+  - `m2_hyper_rsi/meta_search_abi.py`: `SearchDomainAdapter.consume_extra_eval_cost()` と `eval_budget` / `total_objective_evals` / `steps_executed` を導入し、隠し内部評価を含めた厳密な実目的関数評価回数会計を機械強制。
+  - `m2_hyper_rsi/cop_ood_adapter.py`: `op_1` の隠し 8 プローブ（`_greedy_probe_move`）を完全廃止し、厳密 0 追加評価の 2 変数スワップ／ペア反転へ置換（全操作 1 評価/歩）。
+  - `m2_hyper_rsi/m3_partner_adapter.py`: `load_search_meta_agent_zero_byte` / `abi="prompt"|"search"|"auto"` / `M3PartnerSearchBridge` を追加し、ABI 不整合を解消（`tests/test_m2_contract.py` + `tests/test_m2_v2_search.py`: **23 passed**、`.ai/verify.ps1`: **1 passed**）。
+  - `m2_hyper_rsi/code_evolution_domain.py`: 既存凍結データのみを用いた 1 階スタンドアロン Python コード進化アダプタ（`ListFunctionsASTCodeAdapter`, `R3ISymbolicCodeEvolutionAdapter`, 0 追加評価・外部インポートゼロの実行可能 Python ソース `render_r3i_program_source`）を実装。
+- **Stage 1（M2-v2a：等評価予算 COP 検証）**:
+  - 成果物: `sandbox_outputs/m2_v2a_evolve/m_best_v2a.py`（SHA-12: `08a44b031963`, 231 行, Train fitness `18.28 -> 20.4365`）、レポート `sandbox_outputs/m2_v2a_cop_equal_budget/cop_holdout16_equal_budget_report.json`（SHA-12: `8d81e6d6448b`）。
+  - 公式等評価数 Holdout 16（`total_m0_obj_evals == total_mbest_obj_evals == 9,648`, `equal_eval_budget_verified == True`）: `M_0 = -17.494` vs `M_best_v2a = -17.640`（**`-0.145 pt`**, 6 勝 7 敗 3 分, 厳密 $2^{16}$ `p = 0.6299`）→ **`NO-GO`**。§5.73 の `p = 0.0017` が 9 倍隠し評価バイアス由来であることを完全実証。
+- **Stage 2（M2-v2b：非崩壊 Empirical-Bayes UCB＋Win-Stay による 1 階コード進化 2 階化・RFC_M2 Domain B Holdout 16B 決戦）**:
+  - 成果物: `sandbox_outputs/m2_v2b_evolve/m_best_v2b.py`（SHA-12: `d37c5f85707f`, 256 行, Domain A で 3 ステップ厳密単調伸長 `18.0716 -> 19.0054 -> 20.1120`, `R3-H` 未見 val `13.18 -> 27.001` へ倍増）。
+  - **公式 RFC_M2 Domain B 決戦**（`r3i_symbolic/data/train8_sym_worlds.json` で 1 階スタンドアロン Python プログラム `A_final_s{0..2}.py` / `B_final_s{0..2}.py` を進化 → 0 バイト無改変で封鎖 `holdout16b_sym_worlds_sealed.json` `156563a22dd0` を評価、レポート `sandbox_outputs/m2_v2b_r3i_holdout16b/r3i_holdout16b_code_duel_report.json`）:
+    - 等評価数検証: `total_m0_obj_evals == total_mbest_obj_evals == 453`（0 クラッシュ・0 RPC エラー、`equal_eval_budget_verified == True`）。
+    - `train8`: `A_final (M_0) = 8.221` vs `B_final (M_best_v2b) = 8.245`。
+    - `holdout16b`（16 未見世界）: `v0 = 4.175`, `A_final = 4.766`, `B_final = 4.679`（**`-0.087 pt`**, 11 勝 5 敗 0 分, 最大退行 `-10.858`, 厳密 $2^{16}$ `p = 0.9070`）→ **`NO-GO`**。
+  - **副次確認（等評価数 COP Holdout 16、`9,648` vs `9,648` 評価）**:
+    - `M_0 = -17.494` vs `M_best_v2b = -16.778`（`+0.717 pt`, 8 勝 5 敗 3 分, F1 `+2.005`, F4 `+2.481`, 厳密 $2^{16}$ `p = 0.5027`）→ **`NO-GO`**。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**: Phase M2 の `G-M2-1`（不変資産・リーク 0・等評価予算会計）・`G-M2-4`（`M3PartnerSearchBridge` 0 バイト直結）のインフラは確立したが、主ゲート **`G-M2-3` は未達（`NO-GO`）**。RFC_M2 §5 の撤退基準に従い、匿名演算子バンディット路線での多段リトライを停止する。
+  2. **優先順位整合（`1 > 4 > 2 = 3`）**: 最優先 1（2 階再帰）の核心は「匿名黒箱 `op_0..op_4` の選択配分」ではなく、**診断・仮説生成・能動反証テスト生成・コード構造合成そのものの書き換え**にあることが実測で確定した。
+  3. **エンドツーエンド実効性**: 厳密な等評価数条件下で `M_best_v2a`/`v2b` ともに `M_0` に対する統計的有意優位（`p < 0.01`）は未成立。また受動 24 観測のみの `R3-I` 推論は ~5–8 点で頭打ちとなり、能動反証ループが不可欠であることを再確認。
+  4. **6 大ドリフト（§1 ①–⑥）と 8 大壁（§2.1）**: §1 禁止④（リーク 0）・⑤（等評価予算厳守）・⑥（凍結 39・不変 95 完全保護）は全 `PASS`。壁①（固定演算子選択の表現力上限）および壁③（受動観測 vs 能動反証の断絶）が明確に顕在化。
+  5. **劣化コピー排除・非ラッパー実質**: 黒箱演算子選択器のままでは単純貪欲探索 `M_0` を有意に超えられず `INFERIOR-COPY NO-GO`。今後の 2 階自己改変または M3 移行には、実行トレース反証・能動テスト生成・構造コード合成を直接書き換える設計が必要。
+- **失敗 3 層分類**: 層①・層②の欠陥はすべて解消済み（機械検証 23/23 PASS・等評価数一致）。未達の主因は **層③（アーキテクチャ・原理限界）**：等コスト匿名 5 演算子選択バンディット ABI 自体の理論的ヘッドルーム不足、および `R3-I` における受動 24 観測推論の表現力天井。
+- **総合裁定**: **`NO-GO`（層③原理限界確定・匿名演算子バンディット M2-v2 路線を公式損切り・等評価予算＆隔離基盤のみ継承）**。
