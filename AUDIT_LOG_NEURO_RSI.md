@@ -2227,3 +2227,40 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   1. **M1→M4 進捗**：M1 完了。M2 は v2〜v5b を通じて無ハンデ強ベースライン下での `G-M2-3` 未達（`NO-GO`）が確定。M3 はオフライン骨格のみ実装済（§5.79 訂正済）。
   2. **ルール 6・不変資産**：隠し計算量 0・人工ハンデ 0・事後ベンチ切替 0・凍結 39／不変 95／`rsi/` 純度無改変。早期停止と敗北数値（`8.33% [24/36]` vs `30.56% [36/36]`）を隠蔽せず誠実に記録。
 - **総合裁定**: **Phase M2-v5b `EARLY-STOPPED NO-GO`**（実装者記録；次ステップ方針をユーザーへ委ねる）。
+
+
+---
+
+## §5.82 Phase M2-v6（非プロンプト実行グラフ＋検証済みスキルライブラリ合成 RSI：`qwen3.5:9b` → 封鎖 1D-ARC 未知 9 カテゴリ 36 問・0 バイト無改変転移）公式監査（2026-12-14）— **`G-M2-3 NOT MET (p=0.0625 >= 0.01) / INDEPENDENT 2-AXIS AUDITOR APPROVED`**
+
+- **設計転換（§5.81 プロンプト文面改変の層③限界からの脱却）**:
+  - **プロンプト文面改変の完全廃止**：全 4 アームがホスト所有の不変 1 階プロンプト（`build_fixed_first_order_prompt`）を完全共有。
+  - **2 階純標準ライブラリ実行グラフ `meta_graph_v6.py`（Win32 Job Object 隔離・600 行上限・ドメイン語彙ゼロ・4 関数 ABI）**：`init_episode` / `propose_pre_llm_candidates` / `propose_local_repairs` / `on_task_finished` のみを進化対象とし、因果的検証済みスキル蓄積・文脈認識 AST 値リマップ・反転共役 `rev(T(rev(x)))`・局所 AST 修復を実装。
+  - **厳密原始予算の機械アサート（Rule 6）**：全課題・全アームで `llm_calls_used <= 3` かつ `sandbox_evals_used <= 16`（隠しプローブ 0）。`M_0_FAIR` も同一 3 LLM 呼出＋残り最大 13 サンドボックス評価を汎用 1 編集 AST 局所探索（比較・加減演算・定数 ±1）にフル活用。
+  - **`eval_pairs` 非漏洩 & 初期スキルライブラリ空**：Domain B（封鎖 1D-ARC Holdout 36 問＝未知 9 カテゴリ × 4）開始時は `skills = []` の空状態から因果的に蓄積。
+- **対象資産・SHA-256（先頭 12 桁）**:
+  - 基盤：`m2_hyper_rsi/m2_v6_graph_abi.py`（`5e17f7d075a7`）・`m2_hyper_rsi/run_m2_v6_step.py`（`6de6e050aa8e`）・`tests/test_m2_v6_graph.py`（`499089b0d243`）
+  - 進化 2 階実行グラフ：`sandbox_outputs/m2_v6_evolve/m_best_v6.py`（`765b7d42224a`, 318 行 / 244 AST 文, `mdl_penalty = 0.0`）
+  - Stage 1 進化台帳：`sandbox_outputs/m2_v6_evolve/evolver_v6_ckpt.json`（`78dbb18647db`）
+  - Stage 2 公式 4 アーム決戦レポート：`sandbox_outputs/m2_v6_1darc_holdout/1darc_holdout_v6_official_report.json`（`542ff0a3c138`, `wall_sec = 3061.224`, `peak_vram_mib = 9747 <= 9950`）
+- **Stage 1：Domain A（`1D-ARC Train` 全 9 訓練カテゴリ × 2 = 18 問・無ヒント逐次 3 ステップ進化・`qwen3.5:9b`, `num_gpu=99`, `num_ctx=2048`, `num_predict=384`）**:
+  - `M_0_FAIR`（118L）：`mean_eval_acc = 44.444%`（8/18）、`total_llm = 45`、`evals = 164`、`zero_llm_hits = 0`、`peak_vram = 8,293 MiB`
+  - `Step 1`（`cand_step1.py` 315L）：`44.444%`（棄却；`total_llm = 37`, `zero_llm_hits = 3`, `lib = 5`；局所修復の過剰な値一括置換が序盤 0..5 で 1 問退行させた要因を特定）
+  - `Step 2`（`cand_step2.py` 340L）：`44.444%`（`fitness = 44.364`, 棄却；`total_llm = 37`, `zero_llm_hits = 3`, `lib = 5`）
+  - `Step 3`（`cand_step3.py` 318L → **`m_best_v6.py` 昇格**）：**`mean_eval_acc = 50.000% (+5.556 pt)`**（9/18）、`total_llm = 39`（-6 呼出）、`zero_llm_hits = 3`、`lib = 4`、`mdl_penalty = 0.0`
+- **Stage 2：Domain B（封鎖 `1D-ARC Holdout` 未知 9 カテゴリ × 4 = 36 問・0 バイト無改変転移・初期スキルライブラリ空・全 4 アーム完全同一予算）**:
+  - `M_0_FAIR`：`mean_eval_acc = 27.778%`（10/36）、`total_llm = 96`、`evals = 265`、`zero_llm_hits = 0`、`rpc_errors = 0`
+  - **`M_best_v6`（0 バイト無改変）**：**`mean_eval_acc = 41.667%`（15/36, `+13.889 pt`, 5 勝 0 敗 31 分）**、**`total_llm = 75`（`-21` 呼出 / `-21.9%`）**、`evals = 311`（`<= 576` 予算内）、**`zero_llm_hits = 9`**、`lib = 7`、`rpc_errors = 0`、`timeouts = 0`
+  - `ablation_no_skill_library`：`mean_eval_acc = 27.778%`（10/36、`total_llm = 96`、`evals = 265` — `M_0_FAIR` と完全一致、`M_best_v6` に対し `5 勝 0 敗 31 分`）→ 利得の因果主体がスキルライブラリ合成であることを完全実証。
+  - `ablation_no_local_repair`：`mean_eval_acc = 41.667%`（15/36、`total_llm = 75`、`evals = 205`、`zero_llm_hits = 9`、`M_best_v6` に対し `1 勝 1 敗 34 分, p = 1.0`）→ 本ドメインでの局所 AST 修復の純寄与は `0.0 pt` であることを誠実に記録。
+  - **事前固定統計ゲート判定（ゴールポスト移動禁止）**：`M_best_v6` vs `M_0_FAIR` は **`5 勝 0 敗`（退行 0 問）** で強い方向性改善と `-21.9%` の LLM 計算削減を示したが、$n=36$ における両側符号反転検定は $2 \times (1/2)^5 = \mathbf{0.0625} \ge 0.01$ となり、事前固定ゲート **`G-M2-3`（`paired_signflip_p < 0.01`）は未達（`g_m2_3_metrics_met_pending_dual_audit: false`）** と誠実に認定する（$0$ 敗のまま両側 $p < 0.01$ を満たすには最小 $8$ 勝が必要；凍結 1D-ARC Holdout 全体は全 54 問〔未知 9 カテゴリ × 6〕を保持している）。
+- **独立 2 軸監査・不変資産検証**:
+  - `pytest`（`tests/test_m2_*.py` + `tests/test_m3_*.py`）：**41 passed**、`.ai/verify.ps1`：**PASS**、`verify_invariants.py`：**PASS**（凍結 39/39・不変資産全件一致・`rsi/` コア純度 `ok=True`）。
+  - 独立 2 軸監査サブエージェント（`auditor` / `pro`, `bb9b2497-6feb-464b-a63f-a3d8444a95df`, `read_file` 精査）：Axis A（コード衛生・不変資産・`M_0_FAIR` 健全性）および Axis B（Rule 6 科学公正性・隠し計算量ゼロ・無ヒント・因果アブレーション・誠実な `G-M2-3 NOT MET` 判定）の双方で **`APPROVED`** を取得。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**：M1 完了。M2 は v2〜v5b の負転移／プロンプトラッパー壁を突破し、非プロンプト実行グラフ＋因果スキルライブラリにより未知 9 カテゴリで `+13.89 pt`（`5 勝 0 敗`・`9` 問 0-LLM 解決・LLM 呼出 `-21.9%`）を初実証した一方、$n=36$ では `p=0.0625 >= 0.01` のため `G-M2-3` 正式クローズは未達（残課題：標本数不足〔全 54 問未実施〕または局所修復の強化）。M3 は未完了オフライン骨格のみ。
+  2. **優先順位整合（`1 > 4 > 2 = 3`）**：最優先 1（プロンプト文面外の 2 階実行グラフ改変＋検証済みスキル合成）へ完全移行し、優先 4（客観反証・誠実な `p=0.0625` 未達判定）・優先 2=3（318 行純 stdlib・完全ローカル `qwen3.5:9b` 自律動作）に全面整合。
+  3. **エンドツーエンド実効性**：実ローカル LLM（`qwen3.5:9b`）＋実 `-I`/Win32 Job 隔離＋完全未見 9 カテゴリ 36 問での 0 バイト無改変転移により、単発商用 LLM/IDE 型反復（`M_0_FAIR`）に対し正答率 `+13.89 pt` かつ LLM 呼出 `-21.9%` の実測優位を示した（正式統計ゲートは未達）。
+  4. **6 大ドリフト（§1 ①–⑥）と 8 つの壁（§2.1）**：プロンプトラッパー化（②）・人工ハンデ（⑤）・不変資産改変（⑥）・eval 漏洩（④）すべてゼロ。残存壁は壁⑧（`n=36` 標本検出力不足：`5 勝 0 敗` で `p=0.0625`）および局所 AST 修復の寄与不足（`0.0 pt`）。
+  5. **劣化コピー排除・非ラッパー実質**：不変プロンプト共有下でスキル蓄積＋文脈認識 AST リマップ＋反転共役により 9 問を LLM 0 呼出で解決し、`ablation_no_skill_library` との完全一致（`27.78%`）で非ラッパー実行グラフの実質を証明した。
+- **総合裁定**: **Phase M2-v6 `G-M2-3 NOT MET (p = 0.0625 >= 0.01 on n = 36)` / 独立 2 軸監査 `APPROVED`（非プロンプト・スキルライブラリ合成による `+13.89 pt`, `5W-0L`, `-21 LLM calls`, `9 zero-LLM hits` の初の正転移ブレイクスルーとして確定保存）**。

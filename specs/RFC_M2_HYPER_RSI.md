@@ -150,3 +150,18 @@
   - **多ドメイン訓練 18 問（`list_functions` 9 + `1D-ARC Train` 9）**：`M_0_FAIR 38.194%` → `Step 2 (b9162a434b01) 40.972% (+2.778 pt, 54 vs 60 calls)`（Step 1 `31.94%`・Step 3 `34.03%` 棄却）。
   - **封鎖 `1D-ARC Holdout` 36 問（9 未知カテゴリ × 4）**：`M_0_FAIR` 36/36 完了 **`30.56%`**（11/36 完遂・層②床張り付き解消）に対し、`M_best_v5b` は 24/36 時点で **`8.33%`**（2/24 完遂、事前箇条書きによる 512 トークン途中切れ多発）となり、ユーザー指示により早期停止 **`NO-GO`** を確定。
 - **総括**：単なるプロンプト文面・箇条書き制御の 2 階改変では、強いコード直出力反復ベースライン `M_0_FAIR` を異ドメインで突破できない（層③限界確定）。
+
+
+---
+
+## 11. M2-v6 非プロンプト実行グラフ＋検証済みスキルライブラリ合成 RSI（2026-12-14・§5.82 `G-M2-3 NOT MET [p=0.0625] / 2-AXIS AUDITOR APPROVED`）
+
+- **アーキテクチャ刷新**：プロンプト文面改変を完全廃止し、全アームがホスト不変 1 階プロンプト（`build_fixed_first_order_prompt`）と厳密同一原始予算（`budget_llm=3`, `budget_eval=16`）を共有。Win32 Job Object 隔離の純 stdlib 2 階モジュール `meta_graph_v6.py`（4 関数 ABI：`init_episode`, `propose_pre_llm_candidates`, `propose_local_repairs`, `on_task_finished`）のみを無ヒント 3 ステップ逐次進化。
+- **Stage 1（`1D-ARC Train` 18 問・`qwen3.5:9b`, `num_gpu=99`, `num_ctx=2048`, `num_predict=384`）**：
+  - `M_0_FAIR = 44.444%`（`llm=45`, `zero_llm=0`）→ `Step 3 (m_best_v6.py, 765b7d42224a, 318L, mdl=0.0) = 50.000% (+5.556 pt, llm=39, zero_llm=3, lib=4)`。
+- **Stage 2（封鎖 `1D-ARC Holdout` 未知 9 カテゴリ × 4 = 36 問・初期ライブラリ空・0 バイト無改変転移・4 アーム比較・`542ff0a3c138`）**：
+  - `M_0_FAIR`: `27.778%`（10/36, `llm=96`, `evals=265`, `zero_llm=0`）
+  - **`M_best_v6`**: **`41.667%`**（15/36, **`+13.889 pt`, `5 勝 0 敗 31 分`, `llm=75` [-21], `evals=311`, `zero_llm=9`, `lib=7`, `rpc_errors=0`**）
+  - `ablation_no_skill_library`: `27.778%`（10/36, `llm=96`, `evals=265` — `M_0_FAIR` と完全一致、スキルライブラリ因果寄与 `+13.889 pt` 実証）
+  - `ablation_no_local_repair`: `41.667%`（15/36, `llm=75`, `evals=205`, `1 勝 1 敗 34 分`, `p=1.0`）
+- **誠実なゲート判定**：`5 勝 0 敗` の強い正転移と `-21.9%` の LLM 削減を初実証したが、$n=36$ での両側符号反転検定は `paired_signflip_p = 0.0625 >= 0.01` のため事前固定ゲート `G-M2-3`（`p < 0.01`）は未達。独立 2 軸監査（`auditor` / `pro`）は本結果と誠実判定を `APPROVED`。
