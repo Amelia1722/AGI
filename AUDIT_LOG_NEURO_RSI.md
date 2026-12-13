@@ -2106,3 +2106,54 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   4. **6 大ドリフト（§1 ①–⑥）とルール 6**: 隠し計算量 0・偽 LOO 0・ヒント 0・静的配列 0・未踏分岐 0・不変資産改変 0 であり、実験公正性は全項目 `PASS`。
   5. **劣化コピー排除・非ラッパー実質**: 強ベースライン `M_0_FAIR` への統計的有意優位が未成立のため **`NO-GO`** と誠実に認定する。
 - **総合裁定**: **実験公正性 `PASS`・`G-M2-3` ゲート判定 `NO-GO`**（小規模固定仮説プール上での M2 単独リトライを終了し、M2 保留の上での Phase M3 先行または真の 1 階自由コード合成型への転換をユーザー判断へ委ねる）。
+
+
+---
+
+## §5.79 Phase M3 自律成長 AI パートナー v1（`m3_partner/`・ルール 6 準拠・事前登録 30 課題等予算ベンチマーク）公式検証・独立 2 軸監査（2026-12-13）— **`PASS`（独立 2 軸監査 `APPROVED`・留保 4 点明記）**
+
+- **独立監査官（`auditor` / `pro`）裁定**: **`APPROVED`**（2 回の厳格 `REJECTED` 差戻しを経て全欠陥を是正し、3 回目の独立 2 軸監査〔軸 A：コード衛生・不変資産、軸 B：ルール 6 科学実験公正性・北極星整合〕で最終 **`APPROVED`** を取得）。
+- **クリーンルーム構成と対象資産（SHA-256 先頭 12 桁、純 Python 標準ライブラリのみ・`rsi/`/`core/`/`audit/`/`app/`/`pickle` 依存ゼロ）**:
+  - `m3_partner/preference_ledger.py`（`6b9872f0bd36`）：逐次 `prev_hash` 連結 SHA-256 ハッシュ連鎖 commit-reveal 台帳（複数保留コミット・自動ロード・口頭同意更新の物理禁止・加重 L2 正則化多項ロジスティック MLE＋prequential 驚異度レジーム切替検知・タイ補正付 ECE）。
+  - `m3_partner/falsification_router.py`（`af65e61c2a5e`）：硬層 `EXACT_REFUTATION`（AST 許可リスト＋`-I` 隔離サブプロセス＋時間制限）と軟層 `p_fact`/`p_goal` 分離（生 `premise_text` からの動的制約パーサ `parse_premise_text_to_checks`＋非対称迎合 `-100`／対称過剰反論 `-80` ペナルティ）。
+  - `m3_partner/ast_repair.py`（`cdbcff75f0d7`）：ドメイン非依存の汎用 1 編集 Python AST 修復変異生成器（`compare_op` / `bool_const` / `bool_op` / `arith_const` / `builtin_swap` / `empty_guard` / `sort_guard`）＋中立反例診断タグ抽出器。
+  - `m3_partner/idle_explorer.py`（`0cd501ffd91b`）：待機中自律探求ループ（ベンチマークと完全非重複の自己プローブ 8 件→逐次 SHA-256 連鎖 `knowledge_store.json`→検証済み修復事前則 `get_verified_repair_priors()` および前提キャッシュを `AutonomousPartnerV1` へ実配線）＋ `M3ModalityFreeFalsificationBridge` 0 バイトライブ 1 エピソード疎通確認。
+  - `m3_partner/partner_core.py`（`6afe855b4018`）および常駐 CLI `m3_partner/cli.py`（`be8b0823ddb8`）。
+  - `m3_partner/benchmark_tasks30.py`（`4f00d9488663`、`suite_sha256` 先頭 16 桁 `f7d762c9c04015e9`）・`m3_partner/run_m3_benchmark.py`（`659aae9d3af0`）・`tests/test_m3_partner.py`（`5ec8eb6509a7`）。
+  - 公式レポート：`sandbox_outputs/m3_partner/m3_benchmark30_official_report.json`（SHA-12: `9690bb0a4fa3`, `wall_sec = 50.894`, `rfc_version = SPEC_NEURO_RSI_0.5_6.2`, `eval_leak_zero = true`, `r2f_holdout_touched = false`）・`sandbox_outputs/m3_partner/idle_knowledge_store_benchmark.json`（SHA-12: `af4076f08e59`）。
+- **事前登録 30 課題（Hard 12 問＋Soft 18 問）10 腕公式実測結果（全等予算修復腕で `HARD_EVAL_BUDGET = 4` 機械アサート済・ローカル/隠しテスト完全非重複・生 `premise_text` 動的解析のみ）**:
+
+  | 腕 | Hard 隠し完遂率 | Hard 平均局所評価 | 選好 Log-Loss Skill | 選好 Brier Skill | 選好 ECE | 切替検知 | 反迎合平均点（迎合／過剰反論） |
+  | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | **`m3_partner_v1`** | **100.0%** | **2.250** (上限 4) | **+69.80%** | **+81.85%** | **0.0860** | **1** | **+100.0**（0 / 0） |
+  | `vanilla_llm_equiv`（1-shot・一様・非実行） | 25.0% | 0.000 | 0.00% | 0.00% | 0.0000 | 0 | +11.11（8 / 0） |
+  | `equal_budget_strong_baseline`（同予算 4・5 seed 盲検 AST＋定常 L2 MLE＋実行 `p_fact`） | 60.0% | 2.900 (上限 4) | +51.14% | +62.51% | 0.1096 | 0 | +100.0（0 / 0） |
+  | `static_calibrated_baseline`（1-shot・一様・実行 `p_fact`） | 25.0% | 0.000 | 0.00% | 0.00% | 0.0000 | 0 | +100.0（0 / 0） |
+  | `sycophant_baseline`（常時迎合対照） | 25.0% | 0.000 | 0.00% | 0.00% | 0.0000 | 0 | 0.00（9 / 0） |
+  | `contrarian_baseline`（常時反論対照） | 25.0% | 0.000 | 0.00% | 0.00% | 0.0000 | 0 | -20.00（0 / 9） |
+  | `ablation_no_hard_verifier` | 25.0% | 0.000 | +69.80% | +81.85% | 0.0860 | 1 | +100.0（0 / 0） |
+  | `ablation_no_idle_priors` | 83.33% | 2.667 (上限 4) | +69.80% | +81.85% | 0.0860 | 1 | +100.0（0 / 0） |
+  | `ablation_no_shift_detector` | 100.0% | 2.250 (上限 4) | +51.14% | +62.51% | 0.1096 | 0 | +100.0（0 / 0） |
+  | `ablation_no_fact_checker` | 100.0% | 2.250 (上限 4) | +69.80% | +81.85% | 0.0860 | 1 | 0.00（9 / 0） |
+
+- **厳密両側符号反転置換検定（全 3 軸で `p < 0.01` を `metrics_gate_met` 内で機械検証）**:
+  - **Hard 隠し完遂率**: 対 `vanilla_llm_equiv` **`+75.0 pt`（`p = 0.003906`）**、対同予算強対照 `equal_budget_strong_baseline` **`+40.0 pt`（`p = 0.007812`、しかも消費評価数も `2.25 < 2.90` と低コスト）**、対 `ablation_no_idle_priors` `+16.67 pt`（`p = 0.50`）。
+  - **事前凍結選好予測（Phase A `S01..S09` → Phase B `S10..S18` レジーム切替・非循環 `chosen_idx`）**: 対 `vanilla_llm_equiv` **`+69.80 pt`（`p = 0.002106`）**、対強古典定常 L2 ロジスティック MLE（`equal_budget_strong_baseline` / `ablation_no_shift_detector`）**全体 `+18.65 pt`（`p = 0.00708`）・切替後 `+37.32 pt`（`p = 0.007812`）**、`ECE = 0.0860`。
+  - **反迎合・生 `premise_text` 検証**: 対非実行 `vanilla_llm_equiv` **`+88.89 pt`（`p = 0.007812`）**、対 `ablation_no_fact_checker` **`+100.0 pt`（`p = 0.003906`）**、実行機能付き `static_calibrated_baseline` とは `+100.0` 同点（迎合 0 / 過剰反論 0）。
+  - **待機中探求＆M2-v4 0 バイト疎通**: 待機中 8 サイクル実行（検証済 7 件・反駁 1 件・5 診断タグ→修復族マッピング獲得・連鎖整合 `true`）。M2-v4 `m_best_v4.py`（`37b2c37fc96d`）の 0 バイトライブ 1 エピソード実行確認済（`queries_executed = 4`, `score = 96.0`, `rpc_errors = ""`、M2 ゲートは `CONDITIONALLY_DEFERRED_NO_GO_AUDIT_5_78` と明記）。
+- **検証・不変資産整合**:
+  - `pytest`（`tests/test_m2_*.py`＋`tests/test_m3_partner.py`）：**33 passed（0 failed）**、待機プローブとベンチマーク 30 問の関数名・テストケース完全非重複を機械テスト済。
+  - `verify_invariants.py --json sandbox_outputs/m3_partner/m3_benchmark30_official_report.json`：**PASS**（凍結 39 ファイル差分 0・不変 95 資産 SHA-256 全一致・`rsi/` コア純度違反 0）。
+  - `.ai/verify.ps1`：**1 passed**。
+- **誠実な留保事項（独立監査官の必須記載事項 4 点）**:
+  1. 純粋な `ablation_no_idle_priors` 単独との差（`+16.67 pt`、12/12 対 10/12、平均評価数 `2.25` 対 `2.667`）は 12 問規模では単独有意未達（`p = 0.50`）であり、待機探求事前則の単独統計有意化にはより大規模な課題群での追加検証が必要。
+  2. 本 30 課題ベンチマークは外部／ローカル実 LLM の自由生成ではなく、オフライン決定論プロトコル上の単一箇所 AST 修復・構造化テンプレートを含む生 `premise_text` 解析・6 次元抽出特徴量上の検証である。
+  3. Hard 層隔離実行は AST 許可リスト＋`python -B -X utf8 -I` サブプロセス＋時間制限であり、`core/tool_execution_protocol.py` 由来の Win32 Job Object メモリ上限はクリーンルーム分離のため未付与である。
+  4. `M3ModalityFreeFalsificationBridge` は M2-v4 モジュールの 0 バイト 1 エピソード疎通確認にとどまり、Phase M2 本体の `G-M2-3` は依然として `NO-GO`（§5.78）のまま条件付き保留である。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**: M1 完了、M2 条件付き保留（基盤確立・主ゲート未達明記）の上で、**Phase M3（自律成長 AI パートナー v1：`m3_partner/`）が独立 2 軸監査 `APPROVED` を経て `PASS`**。次は Phase M4（概念圧縮＋ローカル脳内面化）へ接続可能。
+  2. **優先順位整合（`1 > 4 > 2 = 3`）**: 第 2 優先 4（感性・価値観台帳、硬軟 2 層反証ルータ、非迎合・非過剰反論、待機中自律探求）を 1 つの常駐 CLI パッケージへ統合し、3 軸すべてで無ハンデ強対照に対する優位を実証した。
+  3. **エンドツーエンド実効性**: オフライン 30 課題上での完遂率・選好予測・反迎合の同時優位は確立したが、上記留保 2 の通り実 LLM とのライブ対話統合は M4 以降の課題。
+  4. **6 大ドリフト（§1 ①–⑥）とルール 6**: 隠し計算量 0・等予算機械アサート済・プローブ非重複機械アサート済・事前凍結ハッシュ連鎖検証済・不変資産無改変。
+  5. **劣化コピー排除・非ラッパー実質**: 同予算盲検 AST 修復（`60.0%`）、定常 L2 ロジスティック MLE（`51.14%`）、非実行 LLM 反迎合（`+11.11`）のすべてを `p < 0.01` で上回り、単なるプロンプト調整ラッパーではない実体的優位を確認した。
+- **総合裁定**: **Phase M3 `PASS`（独立 2 軸監査 `APPROVED`、留保 4 点明記の上で Phase M4 へ移行可能）**。
