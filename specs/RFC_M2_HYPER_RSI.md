@@ -108,14 +108,12 @@
 
 ---
 
-## 7. M2-v3 正式完了記録（2026-12-13・§5.76 独立監査 `PASS`）
+## 7. M2-v3 独立監査裁定（2026-12-13・§5.77 `REJECTED / NO-GO` により §5.76 撤回）
 
-- **ステータス更新**: `BLOCKED / NO-GO -> PASSED / CLOSED (READY FOR M3)`
-- **設計転換（能動反証・実行トレース解析・MDL ベイズ統合型 2 階 ABI）**:
-  - `m2_hyper_rsi/m2_v3_falsification_abi.py`（4 関数 `init_meta`, `diagnose_and_focus`, `select_active_query`, `aggregate_posterior`・Win32 Job Object 隔離・600 行憲法・純標準ライブラリ・ドメイン語彙ゼロ）。
-  - 連続因果 SCM（`r3h_causal/data/train8_multidim_worlds.json`）のみで 2 階進化した `sandbox_outputs/m2_v3_evolve/m_best_v3.py`（SHA-12: `a6640179f004`, 196 行）を、**0 バイト無改変**のまま公式 Domain B（離散記号 `r3i_symbolic/data/holdout16b_sym_worlds_sealed.json` `156563a22dd0`、16 未見世界 × 3 シード、完全 0-API）へ転移。
-- **公式ゲート達成状況（全 4 ゲート `PASS`）**:
-  - **G-M2-1**: PASS（凍結 39・不変 95・`rsi/` 純度無改変、ドメイン語彙ゼロ、全プロンプト永続化、完全等予算 `2,304` vs `2,304` クエリ・`1,248` vs `1,248` 合成回数）
-  - **G-M2-2**: PASS（BALD / Epistemic MI 能動クエリ選定・時系列トレース分割検出・MDL-BMA＋Student-t 較正の実行可能 2 階制御グラフを獲得、0 クラッシュ）
-  - **G-M2-3**: **PASS**（全 4 系統 HB1〜HB4 全勝、`M_0 = -8.405` → `M_best_v3 = +17.269` [`+25.674 pt`, 13 勝 3 敗, 最大退行 `-18.677`, 厳密 $2^{16}$ `p = 0.004517 < 0.01`]、対受動 `0.0` でも `+17.269 pt` [15 勝 1 敗, `p = 0.002075 < 0.01`]）
-  - **G-M2-4**: PASS（`M3ActiveFalsificationBridge` 経由で 0 バイト無改変ロード・実行を `tests/test_m2_v3_falsification.py` で機械実証）
+- **ステータス更新**: `PASSED / CLOSED -> REJECTED / NO-GO（§5.77 独立監査により §5.76 PASS 撤回・M3 移行差し止め）`
+- **§5.76 の記録（撤回対象）**:
+  - `m2_hyper_rsi/m2_v3_falsification_abi.py` および `sandbox_outputs/m2_v3_evolve/m_best_v3.py`（`a6640179f004`）が対 `M_0`（無正則化インサンプル MLE）で `+25.674 pt` (`p = 0.004517`) を記録したが、独立監査（§5.77）により以下 4 欠陥が確定し `NO-GO` 差し戻しとなった：
+    1. `_loo_ll_trace` が実態インサンプル評価であり、無正則化 MLE の `M_0` に `-10.05 pt` の構造ハンデを与えていた（公平な `M_0_BIC` 対照に対し `M_best_v3` は `+15.622 pt`, `worst=-20.80`, `p = 0.0585 > 0.01` で不合格；純 BALD 効果は `+1.315 pt`, `p = 0.6761`）。
+    2. `build_falsifier_meta_prompt` に 4 手法の明示レシピヒントが混入していた。
+    3. `run_m2_v3_active_rsi.py` の `_proposer` が `_prompt` を読まず事前手書き 3 候補を順出ししており、`discrete` 分岐も連続 Domain A 進化で未実行だった。
+    4. 1 階仮説集合が固定手書きカタログであり、RFC §3 の 1 階コード自己改変ループの 2 階化に未到達。
