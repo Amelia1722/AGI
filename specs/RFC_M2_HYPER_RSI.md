@@ -105,3 +105,17 @@
     - `M2-v2b` 公式 Domain B `R3-I` 1 階コード進化 → Sealed Holdout 16B（`453` vs `453` 評価）: `-0.087 pt` (`p = 0.9070`) → `NO-GO`
     - `M2-v2b` COP Holdout 16（`9,648` vs `9,648` 評価）: `+0.717 pt` (`p = 0.5027`) → `NO-GO`
   - **確定した層③原理限界**: 匿名黒箱演算子選択バンディット ABI は等評価予算下で単純貪欲 `M_0` に対する有意優位（`p < 0.01`）を生まない。本 §5 撤退基準に基づき匿名演算子バンディット路線の追加リトライを停止し、Win32 隔離・AST 憲法・等評価予算会計・`M3PartnerSearchBridge` 基盤のみ次段へ継承する。
+
+---
+
+## 7. M2-v3 正式完了記録（2026-12-13・§5.76 独立監査 `PASS`）
+
+- **ステータス更新**: `BLOCKED / NO-GO -> PASSED / CLOSED (READY FOR M3)`
+- **設計転換（能動反証・実行トレース解析・MDL ベイズ統合型 2 階 ABI）**:
+  - `m2_hyper_rsi/m2_v3_falsification_abi.py`（4 関数 `init_meta`, `diagnose_and_focus`, `select_active_query`, `aggregate_posterior`・Win32 Job Object 隔離・600 行憲法・純標準ライブラリ・ドメイン語彙ゼロ）。
+  - 連続因果 SCM（`r3h_causal/data/train8_multidim_worlds.json`）のみで 2 階進化した `sandbox_outputs/m2_v3_evolve/m_best_v3.py`（SHA-12: `a6640179f004`, 196 行）を、**0 バイト無改変**のまま公式 Domain B（離散記号 `r3i_symbolic/data/holdout16b_sym_worlds_sealed.json` `156563a22dd0`、16 未見世界 × 3 シード、完全 0-API）へ転移。
+- **公式ゲート達成状況（全 4 ゲート `PASS`）**:
+  - **G-M2-1**: PASS（凍結 39・不変 95・`rsi/` 純度無改変、ドメイン語彙ゼロ、全プロンプト永続化、完全等予算 `2,304` vs `2,304` クエリ・`1,248` vs `1,248` 合成回数）
+  - **G-M2-2**: PASS（BALD / Epistemic MI 能動クエリ選定・時系列トレース分割検出・MDL-BMA＋Student-t 較正の実行可能 2 階制御グラフを獲得、0 クラッシュ）
+  - **G-M2-3**: **PASS**（全 4 系統 HB1〜HB4 全勝、`M_0 = -8.405` → `M_best_v3 = +17.269` [`+25.674 pt`, 13 勝 3 敗, 最大退行 `-18.677`, 厳密 $2^{16}$ `p = 0.004517 < 0.01`]、対受動 `0.0` でも `+17.269 pt` [15 勝 1 敗, `p = 0.002075 < 0.01`]）
+  - **G-M2-4**: PASS（`M3ActiveFalsificationBridge` 経由で 0 バイト無改変ロード・実行を `tests/test_m2_v3_falsification.py` で機械実証）

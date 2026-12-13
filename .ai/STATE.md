@@ -1,20 +1,23 @@
 # Project State (`.ai/STATE.md`)
 
-- **Branch**: `main` (tracking `origin/main`, HEAD `ac95cc7` + 未コミット修正あり)
-- **現在地（§5.74 独立監査 `NO-GO` → §5.75 M2-v2a/v2b 等評価予算＆コード進化検証 `NO-GO` 確定）**:
-  - §5.74 独立監査により、§5.73（`ac95cc7`）の COP `G-M2-3` 合格（`p=0.0017`）が `cop_ood_adapter.py` `op_1` の 8 内部プローブによる **9 倍隠し評価予算バイアス（§1 禁止⑤違反）**、および `m3_partner_adapter.py` の ABI 不整合による誤記であることを検出し、`NO-GO` へ差し戻し。
-  - ユーザー指示「1 → 2 一括実行」に基づき、以下を完全修正・1 回限り検証完了（[AUDIT_LOG_NEURO_RSI.md](file:///D:/AI/AGI/AUDIT_LOG_NEURO_RSI.md) §5.74–§5.75、[RFC_M2_HYPER_RSI.md](file:///D:/AI/AGI/specs/RFC_M2_HYPER_RSI.md) §6 記録済）：
-    - **公正化修正**: `meta_search_abi.py` に厳密 `eval_budget` / `total_objective_evals` / `consume_extra_eval_cost()` 会計を導入、`cop_ood_adapter.py` の隠し 8 プローブを廃止、`m3_partner_adapter.py` に `load_search_meta_agent_zero_byte` / `M3PartnerSearchBridge` を追加、`code_evolution_domain.py` で 1 階スタンドアロン Python コード進化（0 追加評価・外部 import ゼロ）を実装。
-    - **Stage 1（M2-v2a 等評価数 COP Holdout 16, `9,648` vs `9,648` 評価）**: `m_best_v2a.py` (`08a44b031963`) `-0.145 pt` (`p=0.6299`) → `NO-GO`。
-    - **Stage 2（M2-v2b 公式 Domain B `R3-I` 1 階コード進化 → 封鎖 Holdout 16B, `453` vs `453` 評価）**: `m_best_v2b.py` (`d37c5f85707f`) が Domain A で単調伸長（`R3-H val 13.18 -> 27.001`）するも、Holdout 16B では `-0.087 pt` (`p=0.9070`)、等評価 COP でも `+0.717 pt` (`p=0.5027`) → `NO-GO`。
-  - **確定した層③原理限界**: 等評価予算の匿名演算子選択バンディット ABI では `M_0` を `p < 0.01` で超えるヘッドルームが不足。`RFC_M2_HYPER_RSI.md` §5 に基づき同路線の無意味なリトライを公式停止。
-  - **検証・保護**: `.ai/verify.ps1` 1 passed、`tests/test_m2_contract.py` + `tests/test_m2_v2_search.py` 23 passed、凍結 39・不変 95・`rsi/` 純度・GPU 衛生すべて PASS。
+- **Branch**: `main` (tracking `origin/main`, HEAD `03ca476` + M2-v3 完了変更あり)
+- **現在地（Phase M2-v3 全 4 ゲート `PASS`・`READY FOR M3`）**:
+  - 匿名演算子バンディット（M2-v2）の層③限界（§5.74–§5.75 `NO-GO`）を受け、**能動反証・実行トレース解析・MDL ベイズ統合型 2 階 RSI（M2-v3）** へ転換し、厳密等予算・異モダリティ 0 バイト転移で **Phase M2 全 4 ゲート正式 `PASS`**（`AUDIT_LOG_NEURO_RSI.md` §5.76、`RFC_M2_HYPER_RSI.md` §7）。
+  - 獲得資産: `sandbox_outputs/m2_v3_evolve/m_best_v3.py`（SHA-12: `a6640179f004`、196 行 <= 600 行、純標準ライブラリ、ドメイン語彙ゼロ、Win32 Job Object 隔離）。
+  - **Domain A（連続ガウス因果 SCM `R3-H` Train 8 のみで 2 階進化）**: `M_0`（mean `39.541`, worst `-10.909`, fitness `26.928`）→ **`M_best_v3`（mean `55.309`, worst `+37.732`, fitness `50.915`）**。
+  - **公式 `G-M2-3`（0 バイト異モダリティ転移 → 離散記号 `holdout16b_sym_worlds_sealed.json` `156563a22dd0` 16 未見世界 × 3 シード・完全 0-API）**:
+    - 機械等予算証明: `active_queries = 2,304 vs 2,304`、`synth_rounds = 1,248 vs 1,248`、`0` RPC エラー。
+    - 全 4 系統勝利（HB1 `+16.27`, HB2 `+14.98`, HB3 `+69.35`, HB4 `+2.10`）、全体 `M_0 = -8.405` → **`M_best_v3 = +17.269`（`+25.674 pt`, 13 勝 3 敗, 最大退行 `-18.677`, 厳密 $2^{16}$ `p = 0.004517 < 0.01`）**、対受動 `0.0` でも `+17.269 pt`（15 勝 1 敗, `p = 0.002075 < 0.01`）。
+  - **検証・保護**: `verify_invariants.py` PASS（凍結 39・不変 95・`rsi/` 純度無改変）、`.ai/verify.ps1` 1 passed、`tests/test_m2_*.py` 25 passed、`M3ActiveFalsificationBridge` 0 バイト直結検証済。
 
 ## 決定事項
-- 匿名演算子バンディット型 M2-v2 は等評価予算下で層③限界と確定し公式損切り（Win32 隔離・AST 憲法・等評価予算会計・`M3PartnerSearchBridge` 基盤のみ継承）。
-- 次の一手はユーザー判断待ち：
-  1. **真の 2 階能動反証・コード合成アーキテクチャへ転換（M2 再挑戦）**: 匿名演算子選択を捨て、1 階ソルバの「能動反証クエリ生成・実行トレース解析・検証器構成」自体を改変する 2 階ループを設計する。
-  2. **Phase M2 を「条件付き保留（基盤確立・主ゲート未達明記）」とし、Phase M3（自律成長 AI パートナー v1）へ先行移行**: `SPEC_NEURO_RSI.md` §0.5 のゲート順序を明示改訂した上で、`m3_partner/`（感性・価値観台帳、硬軟 2 層反証ルータ、待機中自律探求 CLI）の実装へ進む。
+- Phase M2 は M2-v3 により正式クローズ（匿名演算子バンディット M2-v2 は損切り・履歴凍結）。
+- 次フェーズは **Phase M3（自律成長 AI パートナー v1：`m3_partner/` クリーンルーム新設）** へ進む。
 
-## 次の1手
-- 上記 2 択のユーザー方針決定後に着手し、今回の是正修正・監査記録（§5.74–§5.75）をコミットする。
+## 次の1手（Phase M3 着手）
+1. `SPEC_NEURO_RSI.md` §0.5・§6.2 に基づき、`m_best_v3.py`（`a6640179f004`）を `M3ActiveFalsificationBridge` 経由で 0 バイト直結した `m3_partner/` コア一式を設計・実装・テスト・`auditor` 監査する:
+   - ① 感性・価値観台帳（事前予測分布ハッシュ凍結 → 実選択での適正スコアリング・迎合禁止）
+   - ② 硬軟 2 層反証ルータ（検証可能領域は硬反証、曖昧・設計領域は 3 層代理反証＋誤前提追従・過剰逆張り双方ペナルティ）
+   - ③ 待機中自律探求ループ＋常駐 CLI
+2. 実課題 20〜30 件の事前登録ベンチマークで初期状態（通常 LLM 相当）に対する選好予測・反例発見・完遂率の有意優位を検証する。
+3. 引き継ぎ時の推奨: 再開時は `/ctx-load` で本状態を読み込み、`m3_partner/` 実装完了後に `.ai/verify.ps1` と読み取り専用 `auditor` で最終確認する。
