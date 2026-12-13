@@ -2158,3 +2158,44 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   4. **6 大ドリフト（§1 ①–⑥）とルール 6**: オフラインベンチ内の隠し計算量 0・等予算機械アサート済・プローブ非重複・不変資産無改変は維持。ただしオフライン骨格をもって M3 `PASS` とした初版記載は過大評価であり本訂正で撤回した。
   5. **劣化コピー排除・非ラッパー実質**: 実 LLM 単体とのライブ同条件比較が未実施のため、M3 完了判定は **保留（未完了）** とする。
 - **総合裁定**: **Phase M3 未完了（オフライン骨格実装済・ライブ実課題検証＆最終独立監査待ち、M4 移行不可）**。
+
+
+---
+
+## §5.80 Phase M2-v5（1 階自由 Python コード生成 × 2 階自己改変メタ合成器・ライブローカル `qwen3.5:4b`・ルール 6 準拠）公式検証（2026-12-14）— **`NO-GO`（Domain A `+30.47 pt` 改善・Domain B 封鎖 1D-ARC 0 バイト転移 `-5.56 pt / p = 1.0` 未達）**
+
+- **設計とルール 6 遵守事項（固定仮説カタログ完全廃止・ライブ自由 Python 生成）**:
+  - **1 階実体**: ローカル `qwen3.5:4b`（Ollama `think=False`, `num_ctx=2048`, `num_predict=320`, ピーク VRAM 監視 `<= 5,632 MiB`）が自由生成する Python 関数 `def transform(x: list[int]) -> list[int]`（AST 監査＋`-I` 隔離実行）。
+  - **2 階編集対象**: Win32 Job Object 隔離＋`<= 600` 行憲法＋ドメイン語彙禁止の `meta_synthesizer_v5.py`（`init_meta` / `plan_next_attempt` / `select_final_program`）。
+  - **強ベースライン `M_0_FAIR`**: 反復実行フィードバック山登り（最良親保持・失敗例提示・AST 文数タイブレーク、人工ハンデゼロ）。
+  - **厳密等予算機械検証**: 全腕で `llm_calls_used <= 4` かつ `sandbox_evals_used == llm_calls_used`（隠しプローブ 0）。
+- **対象資産・SHA-256（先頭 12 桁）**:
+  - 基盤：`m2_hyper_rsi/m2_v5_synth_abi.py`（`471a461320ca`）・`m2_v5_domains.py`（`c32d5d557559`）・`m2_v5_local_llm.py`（`b71e7ab84339`）・`run_m2_v5_step.py`（`0e49268931b6`）・`tests/test_m2_v5_synthesis.py`（`2e85e94b6dee`）
+  - 進化 2 階メタ合成器：`sandbox_outputs/m2_v5_evolve/m_best_v5.py`（`125503828aad`, 244 行 / 164 AST 文, `mdl=0.0`）
+  - 進化台帳：`sandbox_outputs/m2_v5_evolve/evolver_v5_ckpt.json`（`9b6c14041083`）
+  - 公式 1D-ARC 封鎖決戦レポート：`sandbox_outputs/m2_v5_1darc_holdout/1darc_holdout_v5_official_report.json`（`c642de6c7a29`, `wall_sec = 732.393`, `peak_vram_mib = 5319 <= 5632`）
+- **Stage 1：Domain A（BIG-Bench `list_functions` Train 16 問 × 予算 4・無ヒント逐次進化・`num_gpu=22`, ピーク VRAM `4,731 MiB`）**:
+  - *(注：下記履歴実測値は独立監査で検出された ①`M_0_FAIR.plan_next_attempt` の `ast_ok` 欠落バグ修正前、および ②旧メトリクス名 `syntax_fail_rate`＝実態 `zero_pass_rate`〔訓練・評価とも 0% の課題率〕改名前の採取値であり、コード側は監査指摘に基づき即時修正・単体テスト追加済み。)*
+  - `M_0_FAIR`（85L）：`mean_eval_acc = 21.875%`, `exact_solve = 12.50%`, `zero_pass_rate = 37.50%`（旧 JSON キー名 `syntax_fail_rate`）, `avg_calls = 3.625`, `fitness = 21.875`
+  - `Step 1`（`cand_step1.py` 244L → `m_best_v5.py`）：**`mean_eval_acc = 52.344% (+30.469 pt)`, `exact_solve = 37.50%`, `zero_pass_rate = 12.50%`（`total_crashes = 0`・AST 構文失敗 0%）, `avg_calls = 3.000`, `fitness = 52.344`（昇格）**
+  - `Step 2`（`cand_step2.py` 296L）：`fitness = 44.531`（退行ガードにより棄却）
+  - `Step 3`（`cand_step3.py`）：`fitness = 47.656`（退行ガードにより棄却）
+- **Stage 2：Domain B（完全未見・封鎖 1D-ARC 全 9 未知カテゴリ × 各 2 問 = 18 問 × 予算 4・0 バイト無改変転移・`num_gpu=32`, ピーク VRAM `5,319 MiB <= 5,632 MiB`）**:
+  - **完全等予算検証（`equal_budget_verified == True`）**: 全 4 腕で `total_llm_calls = 72`, `total_sandbox_evals = 72`, `total_rpc_errors = 0`, `total_timeouts = 0` 完全一致。
+  - **全 4 腕比較（18 問 Held-out `eval_pairs` 正答率；`M_0_FAIR` の `ast_ok` 修正前実測であり、修正後は `M_0_FAIR` が同等以上になる方向のため `NO-GO` 結論は不変）**:
+    - `M_0_FAIR`: **`5.5556%`**（1/18 完遂、`zero_pass_rate = 77.78%`〔旧キー `syntax_fail_rate`〕）
+    - `M_best_v5`（0 バイト無改変）：**`0.0000%`**（0/18 完遂、`zero_pass_rate = 94.44%`、`total_crashes = 0`）
+    - `ablation_m0_plan_v5_select`（`M_0` 計画＋`M_best` 選択）：`5.5556%`
+    - `ablation_v5_plan_m0_select`（`M_best` 計画＋`M_0` 選択）：`0.0000%`
+  - **統計検定**：`M_best_v5` vs `M_0_FAIR` = **`-5.5556 pt`（0 勝 1 敗 17 分、`p = 1.0000`）→ `G-M2-3 = NO-GO`**（ルール 6 遵守により事後ベンチ切替は一切行わず `NO-GO` を確定）。
+- **3 層原因解剖（SKILL.md Step 4）**:
+  1. **層①（実装・配線）**：RPC エラー 0・タイムアウト 0・`72 == 72` 等予算・0 バイト SHA-256 一致・`verify_invariants.py` PASS・`pytest` 11 passed。配線欠陥なし。
+  2. **層②（1 階ベースモデル床張り付き）**：`qwen3.5:4b`（`think=False`, `num_predict=320`, `num_ctx=2048`）は 1D-ARC 空間推論で `M_0_FAIR` ですら `5.56%`（1/18、77.8% が 0%）と完全な床に張り付いており、4B 非思考モードでは 1 階空間プログラム合成能力そのものが不足している。
+  3. **層③（異ドメイン過適合）**：`M_best_v5` は Domain A（`list_functions`）で `+30.47 pt`（`21.88% -> 52.34%`）と劇的に伸びたが、その主要因である列代数不変量要約＋「0% 一致時の即時ピボット」戦略が、反復修正を要する 1D-ARC（`1d_move_3p_0` は `M_0_FAIR` が 4 回目の修正で解決）では逆に近傍解を捨てて `0.0%` へ悪化させた。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**：M1 完了、**Phase M2（M2-v5）は 1 階自由 Python 生成 × 2 階メタ進化のライブ基盤確立および Domain A `+30.47 pt` 改善を達成した一方、異種 1D-ARC 封鎖 OOD 転移 `G-M2-3` は `NO-GO`**。
+  2. **優先順位整合（`1 > 4 > 2 = 3`）**：固定仮説カタログを廃止し最優先 1 の本丸である自由 Python 生成 × 2 階自己改変へ正面挑戦し、4B 非思考モデル下での床張り付きと Domain A→B 過適合の限界を誠実に実証した。
+  3. **エンドツーエンド実効性**：Domain A では実 LLM＋実サンドボックスで `+30.47 pt` を実測したが、未見異ドメイン Domain B では未達（`0.0%` vs `5.56%`）のため実効汎化は未確立。
+  4. **6 大ドリフト（§1 ①–⑥）とルール 6**：隠し計算量 0・人工ハンデ 0・静的配列 0・ヒント 0・事後ベンチ切替 0・VRAM 上限（`5,319 <= 5,632 MiB`）厳守・不変資産無改変。
+  5. **劣化コピー排除・非ラッパー実質**：Domain B で `M_0_FAIR` を下回ったため **`NO-GO`** と誠実に認定する。
+- **総合裁定**: **Phase M2-v5 `G-M2-3 = NO-GO`**（独立 2 軸監査へ提出し、記録公正性の承認を取得する）。
