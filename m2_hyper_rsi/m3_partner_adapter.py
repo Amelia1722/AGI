@@ -151,6 +151,55 @@ class M3ActiveFalsificationBridge:
         )
 
 
+def load_falsifier_v4_zero_byte(
+    path: str | Path,
+    expected_sha256: str | None = None,
+) -> str:
+    """Explicit zero-byte loader for modality-free M2-v4 MetaFalsifier modules."""
+    from m2_hyper_rsi.m2_v4_falsification_abi import audit_falsifier_v4_ast
+
+    file_path = Path(path)
+    raw_bytes = file_path.read_bytes()
+    actual_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    if expected_sha256 is not None and actual_sha256 != expected_sha256:
+        raise ValueError(
+            f"Zero-byte integrity mismatch for {file_path}: "
+            f"expected={expected_sha256}, actual={actual_sha256}"
+        )
+    code = raw_bytes.decode("utf-8")
+    ok_ast, errs = audit_falsifier_v4_ast(code)
+    if not ok_ast:
+        raise ValueError(f"meta_falsifier_v4 failed constitutional AST audit: {errs}")
+    return code
+
+
+class M3ModalityFreeFalsificationBridge:
+    """Zero-byte bridge executing any M2-v4 modality-free MetaFalsifier on a ModalityFreeActiveEnv."""
+
+    def __init__(self, meta_path: str | Path, expected_sha256: str | None = None) -> None:
+        self.meta_path = Path(meta_path)
+        self.meta_code = load_falsifier_v4_zero_byte(self.meta_path, expected_sha256=expected_sha256)
+        self.sha256 = hashlib.sha256(self.meta_path.read_bytes()).hexdigest()
+
+    def run_episode(
+        self,
+        env: Any,
+        *,
+        seed: int = 0,
+        n_candidates_per_step: int = 24,
+        refit_interval: int = 4,
+    ) -> dict[str, Any]:
+        from m2_hyper_rsi.m2_v4_falsification_abi import run_v4_episode
+
+        return run_v4_episode(
+            env,
+            self.meta_code,
+            seed=seed,
+            n_candidates_per_step=n_candidates_per_step,
+            refit_interval=refit_interval,
+        )
+
+
 class M3PartnerAdapter(DomainAdapter):
     """Minimal DomainAdapter bridging M2 hyper_loop to M3 partner metrics."""
 
