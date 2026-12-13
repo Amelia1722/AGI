@@ -91,9 +91,13 @@ class LocalOllamaProposer:
         if self.num_gpu is not None:
             options["num_gpu"] = int(self.num_gpu)
 
+        clean_prompt = str(prompt).encode("utf-8", errors="ignore").decode("utf-8")
+        if len(clean_prompt) > 8500:
+            clean_prompt = clean_prompt[:8500]
+
         payload: dict[str, Any] = {
             "model": self.model,
-            "prompt": str(prompt),
+            "prompt": clean_prompt,
             "stream": False,
             "think": self.think,
             "keep_alive": self.keep_alive,
@@ -105,8 +109,30 @@ class LocalOllamaProposer:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
+        body: dict[str, Any] = {}
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                err_txt = ""
+                try:
+                    err_txt = exc.read().decode("utf-8", errors="replace")[:200]
+                except Exception:
+                    pass
+                if attempt == 0 and len(clean_prompt) > 4000:
+                    clean_prompt = clean_prompt[:4000]
+                    payload["prompt"] = clean_prompt
+                    req = urllib.request.Request(
+                        self.endpoint,
+                        data=json.dumps(payload).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    continue
+                if attempt == 1:
+                    body = {"response": f"# http_error:{exc.code}:{err_txt}"}
         self.total_calls += 1
         self._check_vram("post_call")
         return str(body.get("response", ""))

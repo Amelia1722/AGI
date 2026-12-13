@@ -270,12 +270,35 @@ def _atomic_write_json(path: Path, obj: Any) -> None:
     os.replace(str(tmp), str(path))
 
 
+def _load_train_suite(train_suite: str, n_train_tasks: int) -> list[dict[str, Any]]:
+    if train_suite == "list_functions":
+        return load_list_functions_tasks(split="train", limit=n_train_tasks)
+    if train_suite == "multidomain":
+        n_a = n_train_tasks // 2
+        n_b = n_train_tasks - n_a
+        t_lf = load_list_functions_tasks(split="train", limit=n_a)
+        t_arc = load_1d_arc_tasks(split="train", limit=n_b)
+        # Interleave both domains deterministically
+        mixed: list[dict[str, Any]] = []
+        for i in range(max(len(t_lf), len(t_arc))):
+            if i < len(t_lf):
+                mixed.append(t_lf[i])
+            if i < len(t_arc):
+                mixed.append(t_arc[i])
+        return mixed
+    raise ValueError(f"Unsupported train_suite: {train_suite!r}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Phase M2-v5 Free Python Synthesis x 2nd-Order Evolution Runner")
     parser.add_argument("--mode", choices=("init", "step", "duel-1d-arc"), required=True)
     parser.add_argument("--out-dir", type=str, default=str(DEFAULT_OUT_DIR))
+    parser.add_argument("--train-suite", choices=("list_functions", "multidomain"), default="list_functions")
     parser.add_argument("--model", type=str, default="qwen3.5:4b")
-    parser.add_argument("--num-gpu", type=int, default=22, help="GPU layers to keep peak VRAM <= 5632 MiB")
+    parser.add_argument("--num-gpu", type=int, default=22, help="GPU layers for Ollama")
+    parser.add_argument("--num-ctx", type=int, default=2048)
+    parser.add_argument("--num-predict", type=int, default=320)
+    parser.add_argument("--vram-cap-mib", type=int, default=VRAM_CAP_MIB)
     parser.add_argument("--budget", type=int, default=4)
     parser.add_argument("--n-train-tasks", type=int, default=16)
     parser.add_argument("--n-holdout-tasks", type=int, default=36)
@@ -288,20 +311,36 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_dir / "evolver_v5_ckpt.json"
-    proposer = LocalOllamaProposer(model=args.model, num_gpu=args.num_gpu, vram_cap_mib=VRAM_CAP_MIB)
+    proposer = LocalOllamaProposer(
+        model=args.model,
+        num_gpu=args.num_gpu,
+        num_ctx=args.num_ctx,
+        num_predict=args.num_predict,
+        vram_cap_mib=args.vram_cap_mib,
+    )
 
     if args.mode == "init":
         t0 = time.perf_counter()
-        tasks = load_list_functions_tasks(split="train", limit=args.n_train_tasks)
-        m0_metrics = evaluate_meta_on_tasks(META_SYNTH_V5_FAIR_BASELINE_CODE, tasks, proposer, budget=args.budget)
+        tasks = _load_train_suite(args.train_suite, args.n_train_tasks)
+        m0_metrics = evaluate_meta_on_tasks(
+            META_SYNTH_V5_FAIR_BASELINE_CODE,
+            tasks,
+            proposer,
+            budget=args.budget,
+            progress_label="init_M_0_FAIR",
+        )
         m_best_path = out_dir / "m_best_v5.py"
         m_best_path.write_bytes(META_SYNTH_V5_FAIR_BASELINE_CODE.encode("utf-8"))
         next_prompt = build_v5_zero_hint_prompt(META_SYNTH_V5_FAIR_BASELINE_CODE, m0_metrics, [], 1, args.max_steps)
         (out_dir / "next_outer_prompt.txt").write_text(next_prompt, encoding="utf-8")
         ckpt = {
             "stage": "M2_V5_DOMAIN_A_EVOLVE",
+            "train_suite": args.train_suite,
             "model": args.model,
             "num_gpu": args.num_gpu,
+            "num_ctx": args.num_ctx,
+            "num_predict": args.num_predict,
+            "vram_cap_mib": args.vram_cap_mib,
             "budget": args.budget,
             "n_train_tasks": len(tasks),
             "peak_vram_mib": proposer.peak_vram_mib,
@@ -314,15 +353,21 @@ def main(argv: list[str] | None = None) -> int:
             "history": [],
         }
         _atomic_write_json(ckpt_path, ckpt)
-        print(json.dumps({"mode": "init", "fitness": m0_metrics["fitness"], "mean_eval_acc": m0_metrics["mean_eval_acc"], "peak_vram_mib": proposer.peak_vram_mib}, indent=2))
+        print(json.dumps({"mode": "init", "train_suite": args.train_suite, "fitness": m0_metrics["fitness"], "mean_eval_acc": m0_metrics["mean_eval_acc"], "peak_vram_mib": proposer.peak_vram_mib}, indent=2))
         return 0
 
     if args.mode == "step":
         ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
         cand_path = Path(args.candidate_file)
         cand_code = cand_path.read_bytes().decode("utf-8")
-        tasks = load_list_functions_tasks(split="train", limit=int(ckpt["n_train_tasks"]))
-        cand_metrics = evaluate_meta_on_tasks(cand_code, tasks, proposer, budget=int(ckpt["budget"]))
+        tasks = _load_train_suite(str(ckpt.get("train_suite", "list_functions")), int(ckpt["n_train_tasks"]))
+        cand_metrics = evaluate_meta_on_tasks(
+            cand_code,
+            tasks,
+            proposer,
+            budget=int(ckpt["budget"]),
+            progress_label=f"step{args.step}",
+        )
         best_fit = float(ckpt["best_metrics"]["fitness"])
         promoted = bool(cand_metrics["fitness"] > best_fit + 0.25 and cand_metrics["total_rpc_errors"] == 0)
         if promoted:
@@ -422,8 +467,10 @@ def main(argv: list[str] | None = None) -> int:
         "equal_budget_verified": True,
         "model": args.model,
         "num_gpu": args.num_gpu,
+        "num_ctx": args.num_ctx,
+        "num_predict": args.num_predict,
         "peak_vram_mib": proposer.peak_vram_mib,
-        "vram_cap_mib": VRAM_CAP_MIB,
+        "vram_cap_mib": args.vram_cap_mib,
         "n_holdout_tasks": len(holdout_tasks),
         "budget_per_task": budget,
         "m_best_v5_sha256": actual_sha256,
