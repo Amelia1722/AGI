@@ -2365,3 +2365,43 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   4. **6 大ドリフト（§1 ①–⑥）と 8 つの壁（§2.1）**：6 大ドリフト 0 件。壁⑧（ベンチ飽和による検出力枯渇）と公開テスト希薄性（1 例検証の偽陽性）を実証。
   5. **劣化コピー排除**：`M_best_v9 < M_0_FAIR` のため誠実に **`NO-GO`** と認定。
 - **総合裁定**: **Phase M2-v9 `G-M2-3 = NO-GO`（ベンチ飽和 91.15%＋1 例スキル偽陽性衝突 `-4.42 pt` 確定） / 独立 2 軸監査 `APPROVED`**。
+
+
+---
+
+## §5.86 Phase M2-v10（4 要因直交 $2^4=16$ 完全要因実験 on 封印時系列 OOD `newfacade/LeetCodeDataset` 純標準ライブラリ `Medium` 60 課題・0 バイト無改変転移）公式監査（2026-12-14）— **`G-M2-3 = NO-GO (1111 31.67% vs 0001 30.00%, +1.67 pt, p = 1.0; 主効果 C=+2.50pt, A=-0.83pt, B=0.00pt[未発火], D=0.00pt) / INDEPENDENT 2-AXIS AUDITOR APPROVED`**
+
+- **目的と理論基盤（M2 内在 4 課題の一括解決と 16 パターン直交検証）**:
+  - §5.85（M2-v9）で確定した 9B 飽和と 1 例偽陽性を脱却するため、先行研究（`CodeT` / `MBR-Exec` / `S*`, `Stitch` / `ReGAL` / `TroVE`, `LATS` / `FunSearch` / `AlphaEvolve`）に基づく 4 直交非プロンプト 2 階機構（**Factor A**: 差分境界プローブ＋MBR 二重合意、**Factor B**: 純粋部分関数ヘルパー抽出・構造化 ID 参照、**Factor C**: 幅/深さハイブリッド UCB 探索木制御、**Factor D**: 汎用 Python AST 局所修復）を [m2_v10_factorial_abi.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v10_factorial_abi.py)（6 関数 ABI・Win32 Job Object 隔離）へ実装し、純 JSON・純標準ライブラリ・時系列 OOD 分割（2023〜2024 Train → カットオフ後封印 Holdout、AST 非重複 2 公開アサート／残り隠れテスト分割）を [m2_v10_benchmarks.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v10_benchmarks.py) で凍結。
+  - 全 16 アーム（`0000`〜`1111`）で同一モデル（`qwen3.5:9b`, `num_gpu=99`, `num_ctx=4096`, `num_predict=768`, `temp=0.0`, `explore_temp=0.45`, `stop_fence=True`）、同一不変 1 階プロンプト、同一コード抽出器 `_extract_v10_code`、厳密同一原始予算（`budget_llm = 5`, `budget_eval = 20`）を機械アサートし、事前登録 [experiment_prereg.json](file:///D:/AI/AGI/sandbox_outputs/m2_v10_evolve/experiment_prereg.json)（`fed40af62088`）で固定。
+- **対象資産・SHA-256（先頭 12 桁）**:
+  - 基盤：`m2_hyper_rsi/m2_v10_benchmarks.py`（`ea620133a770`）・`m2_hyper_rsi/m2_v10_factorial_abi.py`（`55cca29ca03c`）・`m2_hyper_rsi/run_m2_v10_step.py`（`50ba2597d8a5`）・`tests/test_m2_v10_factorial.py`（`0d87369e463b`）
+  - 凍結ベンチマニフェスト：`data/external_benchmarks/m2_v10_algo/manifest_m2_v10_algo.json`（`bd9249e51fc4`）
+  - 進化 2 階実行グラフ：`sandbox_outputs/m2_v10_evolve/m_best_v10.py`（`5a6751eb6f1b`, 338 行 / 283 AST 文, `mdl_penalty = 0.23`, 0 バイト SHA-256 三点一致：`ckpt == disk == report`）
+  - Stage 2 封印 60 課題 × 16 パターン公式レポート：`sandbox_outputs/m2_v10_factorial16/m2_v10_factorial16_official_report.json`（`af9079fe98f6`, `wall_sec = 5,374.772`〔1 時間 29 分 35 秒〕, `peak_vram_mib = 8,690 <= 9,950`）
+- **Stage 1：Train（2023–2024 `Medium` 20 課題・無ヒント逐次 4 ステップ進化）**:
+  - `M_0_FAIR`（`0001`）：`55.00%`（11/20, `fitness = 55.000`, `llm = 43`, `evals = 108`）— 非飽和 45% の明確なヘッドルームを確認。
+  - **`Step 1`（`m_best_v10.py` 昇格）**：**`60.00% (+5.00 pt)`**（12/20, `fitness = 59.770`, `llm = 74`, `evals = 182`, `diff_evals = 36`, `helpers = 0`；`lc_number-of-adjacent-elements-with-the-same-color` で `M_0_FAIR` の `m0_cmp_flip` 偽陽性を逆転解決）。
+  - `Step 2`（`60.00%`, `fitness = 59.670`, `helpers = 1`・MDL 差で非昇格）、`Step 3`（`50.00%`, `fitness = 49.222`, `helpers = 2`・`single`/`sort` プローブ除去と UCB 逆順化で退行棄却）、`Step 4`（`55.00%`, `fitness = 55.000`, `helpers = 2`・未通過 AST 変異体の UCB 除外で 1 問退行し棄却）。
+- **Stage 2：封印時系列 OOD `Medium` 60 課題 × $2^4 = 16$ 完全要因実験（0 バイト転移・独立キャッシュ）**:
+  - 予算・キャッシュ・信頼性：全 960 アーム課題（16 × 60）で予算違反 `0`、`total_rpc_errors = 0`、`total_timeouts = 0`。総予算計上 LLM 呼出 `3,578`＝実推論 `415`＋決定論キャッシュヒット `3,163`（88.40%）。
+  - **全 16 アーム正答率（60 課題）**:
+    - `0000` (`M_0_BASE`): `30.00%` (18/60, llm=202, evals=202) / `0001` (`M_0_FAIR`): `30.00%` (18/60, llm=197, evals=508)
+    - `0010` (`C` のみ): **`33.33%`** (20/60, llm=200, evals=200) / `0011` (`C+D`): **`33.33%`** (20/60, llm=193, evals=594)
+    - `0100`: `30.00%` (18/60) / `0101`: `30.00%` (18/60) / `0110`: **`33.33%`** (20/60) / `0111`: **`33.33%`** (20/60)
+    - `1000`: `30.00%` (18/60, diff=51) / `1001`: `30.00%` (18/60, diff=51) / `1010`: `31.67%` (19/60, diff=62) / `1011`: `31.67%` (19/60, diff=63)
+    - `1100`: `30.00%` (18/60) / `1101`: `30.00%` (18/60) / `1110`: `31.67%` (19/60) / **`1111` (全要因 ON)**: **`31.67%`** (19/60, llm=248, evals=656, diff=63, helpers=0)
+  - **主ゲート判定（事前固定）**: `1111` vs `0001`（`M_0_FAIR`）＝ **`+1.67 pt`（`2W-1L-57T`, `paired_signflip_p = 1.0 >= 0.01`, `llm +51`）**、`1111` vs `0000` ＝ 同一 `+1.67 pt / p = 1.0` → **`G-M2-3 = NO-GO`**。
+  - **4 要因主効果・交互作用・LOO 分解（16 パターン直交実測）**:
+    1. **Factor C（ハイブリッド UCB 探索木制御）**：**`+2.50 pt`**（全 8 対比で一貫して `+1.67〜+3.33 pt`、`0010 vs 0000` および `0011 vs 0001` で `2W-0L`：例 `lc_maximum-points-tourist-can-earn`, `lc_minimum-number-of-seconds-to-make-mountain-height-zero`, `lc_count-substrings-with-k-frequency-characters-i`）。唯一の一貫した正方向寄与要因。
+    2. **Factor A（差分境界プローブ＋MBR 合意）**：**`-0.83 pt`**（`A×C = -0.83 pt`, `drop_A: 0W-1L`, `llm +55`）。単一引数リテラル摂動が引数間不変条件（`s`/`t` の文字列長一致等）を無視したため、`lc_rearrange-k-substrings-to-form-target-string` で正当な `llm_step_0` 解を `llm_step_2` の誤解で上書き退行。
+    3. **Factor B（純粋部分関数ヘルパー庫）**：**`0.00 pt`（全 16 アームで `final_helper_library_size = 0`, `total_helper_injections = 0`・完全未発火）**。`m_best_v10.py` の `_extract_pure_helpers` が `method_name`・`self`・クロージャ・`prelude` 記号（`Counter`, `inf` 等）を厳格除外したため抽出ゼロとなり、寄与検証自体が未成立（ホスト側配線は単体テストで検証済）。
+    4. **Factor D（汎用 Python AST 局所修復）**：**`0.00 pt`（`solved_by_repair_count = 0`, `1W-1L`, `evals` 約 3 倍増 `200→594〜656`）**。修復変異体自体による直接正答は 0 問であり、アーカイブ内変異体経由で `lc_count-substrings-with-k-frequency-characters-i`（1 勝）と `lc_minimum-number-of-seconds-to-make-mountain-height-zero`（1 敗）が相殺。
+  - **失敗構造（`1111` 失敗 41/60 問の内訳）**: `27/60`（45.0%）は公開 2 アサートすら未通過の 1 階アルゴリズム推論失敗、`14/60`（23.3%）は公開 2 アサート通過後に隠れテスト失敗（`AssertionError` 39, `IndexError` 1, `forbidden_import_from:sortedcontainers` 1〔`lc_k-th-nearest-obstacle-queries`〕）。
+- **独立 2 軸監査・不変資産検証・留保事項**:
+  - `pytest`（M2+M3 全単体テスト）：**51 passed**、`.ai/verify.ps1`：**PASS**、`verify_invariants.py`：**PASS**（凍結 39/39・不変資産全一致・`rsi/` 純度 `ok=True`）。
+  - 独立 2 軸監査（`auditor` / `pro`, `d01638d7-cb00-4ad3-8110-d044fd00a3f7`, `read_file` 専用）：コード衛生・科学公正性・誠実な `NO-GO` 判定の双方で **`APPROVED`** を取得。監査留保事項（次回修正対象）：(1) 公式レポートトップレベルへの `difficulty` / `explore_temperature` 出力追記、(2) `m2_v10_factorial_abi.py` L1139 の `pass_idxs` 正規化 AST 重複排除実装、(3) `eval_v10_diff_probes_for_candidate` L423 への禁止 AST 名走査追加、(4) `.ai/SPEC.md`（5,632 MiB）と `.ai/STATE.md`（9,950 MiB 特例）の VRAM 上限記載整合、(5) `m2_v10_benchmarks.py` の `SortedList` フィルタ範囲確認。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**：M1 完了。M2 は非飽和・時系列 OOD 汎用アルゴリズム課題（30% 基準）での $2^4=16$ 完全要因実験基盤を確立し、4 要因個別の真の効き方（`C=+2.50pt` のみ有効、`A=-0.83pt`、`B=未発火`、`D=直接解決0`）を科学的に切り分けたが、**`G-M2-3` は未達（`NO-GO`）** であり M3 移行条件を満たさない。
+  2. **6 大ドリフト（§1 ①–⑥）と過大評価排除**：6 大ドリフト 0 件。`B` の未発火・`A` の退行・`D` の直接解決 0 を隠蔽せず全面開示した。
+- **総合裁定**: **Phase M2-v10 `G-M2-3 = NO-GO`（1111 `31.67%` vs 0001 `30.00%`, `+1.67 pt`, `p = 1.0`; 主効果 `C=+2.50pt`, `A=-0.83pt`, `B=0.00pt[未発火]`, `D=0.00pt`） / 独立 2 軸監査 `APPROVED`**。
