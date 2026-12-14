@@ -53,6 +53,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--num-gpu", type=int, default=99)
     parser.add_argument("--num-ctx", type=int, default=2048)
     parser.add_argument("--num-predict", type=int, default=384)
+    parser.add_argument("--temperature", type=float, default=0.2)
+    parser.add_argument("--stop-fence", action="store_true")
+    parser.add_argument("--cache-path", type=str, default="")
+    parser.add_argument("--vram-check-interval", type=int, default=1)
     parser.add_argument("--vram-cap-mib", type=int, default=9950)
     parser.add_argument("--budget-llm", type=int, default=3)
     parser.add_argument("--budget-eval", type=int, default=16)
@@ -67,12 +71,18 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_dir / "evolver_v6_ckpt.json"
+    stop_seqs = ["\n```\n", "\n```\r\n"] if args.stop_fence else None
+    cache_path = Path(args.cache_path) if args.cache_path else None
     proposer = LocalOllamaProposer(
         model=args.model,
+        temperature=args.temperature,
         num_gpu=args.num_gpu,
         num_ctx=args.num_ctx,
         num_predict=args.num_predict,
         vram_cap_mib=args.vram_cap_mib,
+        stop=stop_seqs,
+        cache_path=cache_path,
+        vram_check_interval=args.vram_check_interval,
     )
 
     if args.mode == "init":
@@ -93,6 +103,9 @@ def main(argv: list[str] | None = None) -> int:
         ckpt = {
             "stage": "M2_V6_TRAIN_EVOLVE",
             "model": args.model,
+            "temperature": args.temperature,
+            "stop_fence": bool(args.stop_fence),
+            "cache_enabled": bool(proposer.cache_enabled),
             "num_gpu": args.num_gpu,
             "num_ctx": args.num_ctx,
             "num_predict": args.num_predict,
@@ -101,6 +114,8 @@ def main(argv: list[str] | None = None) -> int:
             "budget_eval": args.budget_eval,
             "n_train_tasks": len(tasks),
             "peak_vram_mib": proposer.peak_vram_mib,
+            "live_llm_calls": proposer.live_calls,
+            "cache_hits": proposer.cache_hits,
             "wall_sec": round(time.perf_counter() - t0, 3),
             "m0_metrics": m0,
             "best_code_path": str(best_path),
@@ -142,6 +157,8 @@ def main(argv: list[str] | None = None) -> int:
                 "fitness": cand_m["fitness"],
                 "mean_eval_acc": cand_m["mean_eval_acc"],
                 "total_llm_calls": cand_m["total_llm_calls"],
+                "live_llm_calls": proposer.live_calls,
+                "cache_hits": proposer.cache_hits,
                 "total_sandbox_evals": cand_m["total_sandbox_evals"],
                 "solved_zero_llm_count": cand_m["solved_zero_llm_count"],
                 "final_skill_library_size": cand_m["final_skill_library_size"],
@@ -222,6 +239,12 @@ def main(argv: list[str] | None = None) -> int:
         "fixed_immutable_first_order_prompt": True,
         "empty_initial_skill_library_on_domain_b": True,
         "model": args.model,
+        "temperature": args.temperature,
+        "stop_fence": bool(args.stop_fence),
+        "cache_enabled": bool(proposer.cache_enabled),
+        "total_live_llm_calls_across_arms": proposer.live_calls,
+        "total_cache_hits_across_arms": proposer.cache_hits,
+        "total_budgeted_llm_calls_across_arms": proposer.total_calls,
         "num_gpu": args.num_gpu,
         "num_ctx": args.num_ctx,
         "num_predict": args.num_predict,

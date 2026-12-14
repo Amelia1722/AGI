@@ -147,3 +147,78 @@ def test_v6_reflexion_parent_not_poisoned_by_zero_pass_skill() -> None:
     ]
     best = _select_best_parent_for_fixed_prompt(archive)
     assert best is not None and best["source"] == "llm_step_0"
+
+
+def test_local_ollama_deterministic_cache_and_stop_fence(monkeypatch) -> None:
+    """Deterministic prompt cache preserves total_calls accounting and closes stop-trimmed fences."""
+    import json
+    import tempfile
+    from pathlib import Path
+    from m2_hyper_rsi import m2_v5_local_llm as llm_mod
+    from m2_hyper_rsi.hyper_loop import extract_candidate_code
+
+    http_calls = {"n": 0}
+
+    class _FakeResp:
+        def __init__(self, payload: dict) -> None:
+            self._data = json.dumps(payload).encode("utf-8")
+
+        def read(self) -> bytes:
+            return self._data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(req, timeout=120.0):
+        _ = timeout
+        http_calls["n"] += 1
+        sent = json.loads(req.data.decode("utf-8"))
+        assert sent["options"]["stop"] == ["\n```\n", "\n```\r\n"]
+        return _FakeResp(
+            {
+                "response": "```python\ndef transform(x):\n    return list(reversed(x))",
+                "done_reason": "stop",
+                "eval_count": 18,
+                "eval_duration": 200_000_000,
+            }
+        )
+
+    monkeypatch.setattr(llm_mod.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(llm_mod, "query_gpu_vram_mib", lambda: 4200)
+
+    with tempfile.TemporaryDirectory() as td:
+        cache_file = Path(td) / "ollama_cache.json"
+        p1 = llm_mod.LocalOllamaProposer(
+            model="qwen3.5:9b",
+            temperature=0.0,
+            num_predict=256,
+            num_ctx=1536,
+            stop=["\n```\n", "\n```\r\n"],
+            cache_path=cache_file,
+            vram_check_interval=10,
+        )
+        out1 = p1("prompt_A", 0, 101)
+        out2 = p1("prompt_A", 1, 101)  # identical prompt+seed -> cache hit
+        assert out1 == out2
+        assert out1.endswith("\n```")
+        assert "def transform(x):" in extract_candidate_code(out1)
+        assert http_calls["n"] == 1
+        assert p1.live_calls == 1 and p1.cache_hits == 1 and p1.total_calls == 2
+
+        # Reload from disk cache in a fresh proposer instance
+        p2 = llm_mod.LocalOllamaProposer(
+            model="qwen3.5:9b",
+            temperature=0.0,
+            num_predict=256,
+            num_ctx=1536,
+            stop=["\n```\n", "\n```\r\n"],
+            cache_path=cache_file,
+            vram_check_interval=10,
+        )
+        out3 = p2("prompt_A", 0, 101)
+        assert out3 == out1
+        assert http_calls["n"] == 1
+        assert p2.live_calls == 0 and p2.cache_hits == 1 and p2.total_calls == 1

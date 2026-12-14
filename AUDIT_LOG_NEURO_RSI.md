@@ -2296,3 +2296,37 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   4. **6 大ドリフト（§1 ①–⑥）と 8 つの壁（§2.1）**：全 6 ドリフト 0 件。壁①（固定表現天井）が固定 DSL でも再発することを実証。
   5. **劣化コピー排除**：`M_0_FAIR` と有意差なし（`p = 1.0`）のため誠実に **`NO-GO`** と認定。
 - **総合裁定**: **Phase M2-v8 `G-M2-3 = NO-GO`（層③ 固定 DSL 表現力天井確定） / 独立 2 軸監査 `APPROVED`**。
+
+
+---
+
+## §5.84 Phase M2-v6b（決定論ディスクキャッシュ＋`stop` 最適化による M2-v6 基盤高速化：`qwen3.5:9b` → 封印 `1D-ARC Holdout` 未知 9 カテゴリ全 54 問・0 バイト無改変転移）公式監査（2026-12-14）— **`G-M2-3 NOT MET (p = 0.012939 >= 0.01 on n = 54) / INDEPENDENT 2-AXIS AUDITOR APPROVED`**
+
+- **目的と設計（§5.82 の 51 分レイテンシ制約の解消＋全 54 問決戦の完遂）**:
+  - [m2_v5_local_llm.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v5_local_llm.py) に `temperature = 0.0` の決定論メモ化キャッシュ（`(model, temperature, num_predict, num_ctx, num_gpu, think, stop, seed, prompt)` の正規 SHA-256 キー、キャッシュヒット時も `total_calls += 1`・`llm_calls_used += 1` を厳密計上）、コードブロック終端 `stop = ["\n```\n", "\n```\r\n"]`（`done_reason == "stop"` 時の閉鎖フェンス復元付）、VRAM 監視間引き（`vram_check_interval = 8`）を追加し、[run_m2_v6_step.py](file:///D:/AI/AGI/m2_hyper_rsi/run_m2_v6_step.py) に接続。
+  - 事前登録（`sandbox_outputs/m2_v6b_evolve/experiment_prereg.json`, `601631556f4c`）で全 4 アーム共有不変プロンプト・厳密同一原始予算（`budget_llm = 3`, `budget_eval = 16`）・Stage 1（Train 18 問・無ヒント逐次 4 ステップ）・Stage 2（封印 1D-ARC Holdout 全 54 問・Train と分離した独立キャッシュ・0 バイト転移・初期ライブラリ空）を固定。
+- **対象資産・SHA-256（先頭 12 桁）**:
+  - 基盤変更：`m2_hyper_rsi/m2_v5_local_llm.py`（`93159634d13c`）・`m2_hyper_rsi/run_m2_v6_step.py`（`5d67fc533960`）・`tests/test_m2_v6_graph.py`（`7f743fd8aa0e`）
+  - 進化 2 階実行グラフ：`sandbox_outputs/m2_v6b_evolve/m_best_v6.py`（`5252560dc9ce`, 316 行 / 254 AST 文, `mdl_penalty = 0.0`, 0 バイト SHA-256 一致）
+  - Stage 1 進化台帳：`sandbox_outputs/m2_v6b_evolve/evolver_v6_ckpt.json`（`f738e0568f33`）
+  - Stage 2 封印全 54 問公式決戦レポート：`sandbox_outputs/m2_v6b_1darc_holdout/1darc_holdout_v6b_54_official_report.json`（`919538602d1d`, `wall_sec = 1,083.272`〔18 分 4 秒〕, `peak_vram_mib = 8,694 <= 9,950`）
+- **Stage 1：Domain A（`1D-ARC Train` 18 問・無ヒント逐次 4 ステップ進化・`qwen3.5:9b`, `temp=0.0`, `num_ctx=2048`, `num_predict=384`）**:
+  - `M_0_FAIR`：`mean_eval_acc = 27.78%`（5/18）、`llm = 45`（実推論 45）、`zero_llm = 0`（5 分 41 秒）
+  - `Step 1`：`38.89%`（7/18, `fitness = 38.40`, 実推論 7 / キャッシュ 32, 1 分 18 秒, 昇格）→ `Step 2`：`33.33%`（6/18, 1 分 47 秒, 退行ガード棄却）→ **`Step 3`（`m_best_v6.py` 昇格）**：**`mean_eval_acc = 38.89% (+11.11 pt)`**（7/18, `fitness = 38.89`, `mdl = 0.0`, `llm = 39`〔実推論 1 / キャッシュ 38〕, `zero_llm = 2`, `lib = 5`, **38 秒**）→ `Step 4`：`38.89%`（`fitness = 38.84`, 実推論 2 / キャッシュ 37, **29 秒**, MDL 差で棄却）。
+- **Stage 2：Domain B（封印 `1D-ARC Holdout` 未知 9 カテゴリ × 6 = 全 54 問・初期スキルライブラリ空・0 バイト無改変転移・4 アーム完全同一予算、`18 分 4 秒`）**:
+  - キャッシュ透過計上：総予算計上 LLM 呼出 `541`（`149 + 114 + 150 + 128`）＝実推論 `193` ＋ キャッシュヒット `348`（64.3% ヒット）、全 216 アーム課題で予算違反 `0`、`rpc_errors = 0`、`timeouts = 0`。
+  - `M_0_FAIR`：`mean_eval_acc = 22.22%`（12/54、`llm = 149`, `evals = 460`, `zero_llm = 0`）
+  - **`M_best_v6b`（0 バイト無改変）**：**`mean_eval_acc = 40.74%`（22/54, `+18.52 pt`, `12 勝 2 敗 40 分`）**、**`llm = 114`（`-35` 呼出 / `-23.5%`）**、`evals = 531`、**`zero_llm_hits = 15`**、`lib = 9`
+  - `ablation_no_skill_library`：`mean_eval_acc = 20.37%`（11/54、`llm = 150`, `evals = 474`, `zero_llm = 0`）→ `M_best_v6b` が **`+20.37 pt`, `12 勝 1 敗 41 分`, `p = 0.003418 < 0.01`, `llm -36`** で有意優位（スキルライブラリ因果寄与を統計的に実証）。
+  - `ablation_no_local_repair`：`mean_eval_acc = 29.63%`（16/54、`llm = 128`, `evals = 378`, `zero_llm = 9`, `lib = 9`）→ `M_best_v6b` が **`+11.11 pt`, `6 勝 0 敗 48 分`, `p = 0.03125`, `llm -14`** で退行ゼロ優位（局所 AST 修復とスキル蓄積の相乗効果：`zero_llm` が 9→15 へ増加）。
+  - **事前固定ゲート判定（ゴールポスト移動禁止）**：対 `M_0_FAIR` で **`+18.52 pt`（12 勝 2 敗・LLM `-23.5%`・0-LLM 解決 15 問）** と大幅な躍進を示したものの、両側符号反転検定は **`paired_signflip_p = 0.012939 >= 0.01`**（閾値まで残り 0.0029；敗北 2 問は `1d_mirror__1d_mirror_0`〔Reflexion 親分岐差〕と `1d_recolor_cmp__1d_recolor_cmp_3`〔前段 9 評価消費による局所修復枠不足〕）のため、事前固定ゲート **`G-M2-3`（`p < 0.01`）は未達（`g_m2_3_metrics_met_pending_dual_audit: false`）** と誠実に認定する。
+- **独立 2 軸監査・不変資産検証**:
+  - `pytest`（M2+M3 全単体テスト）：**44 passed**、`.ai/verify.ps1`：**PASS**、`verify_invariants.py`：**PASS**（凍結 39/39・不変 102 資産全一致・`rsi/` コア純度 `ok=True`）。
+  - 独立 2 軸監査（`auditor` / `pro`, `d7639556-5c71-4899-b428-75ec234797ff`, `read_file` 専用）：Axis A（コード衛生・不変資産・316 行 MDL 0.0）および Axis B（Rule 6 決定論キャッシュの透過計上・予算厳守・無ヒント逐次進化・両アブレーションの相乗実証・誠実な `p = 0.012939` 未達判定）の双方で **`APPROVED`** を取得。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**：M1 完了。M2 は v6（36 問 51 分、`5W-0L`, `p=0.0625`）から v6b（全 54 問 18 分、`12W-2L`, `+18.52 pt`, `p=0.012939`, 対 `no_lib` `p=0.0034`）へ大きく前進し、スキルライブラリ＋局所修復の双方が因果寄与する非プロンプト 2 階実行グラフを実証した（`G-M2-3` は対 `M_0_FAIR` であと 1 勝／1 敗解消を残し未達）。
+  2. **優先順位整合（`1 > 4 > 2 = 3`）**：非プロンプト 2 階実行グラフ改変（優先 1）、客観反証・誠実未達認定（優先 4）、316 行純 stdlib・ローカル 9B の 18 分高速実行（優先 2=3）に全面整合。
+  3. **エンドツーエンド実効性**：完全未見 9 カテゴリ全 54 問で正答率ほぼ倍増（`22.22% → 40.74%`）かつ LLM 呼出 `-23.5%`、22 正解中 15 問を LLM 0 呼出で解決。
+  4. **6 大ドリフト（§1 ①–⑥）と 8 つの壁（§2.1）**：6 大ドリフト 0 件。壁⑥（実行時間）は決定論キャッシュで 4 倍改善し、残存壁は壁⑧（対 `M_0_FAIR` の 2 敗による `p = 0.012939`）のみ。
+  5. **劣化コピー排除・非ラッパー実質**：両アブレーション（`-20.37 pt` / `-11.11 pt`）および 15/22 問の 0-LLM 解決により非ラッパー実行グラフの実質を証明。
+- **総合裁定**: **Phase M2-v6b `G-M2-3 NOT MET (p = 0.012939 >= 0.01 on n = 54)` / 独立 2 軸監査 `APPROVED`**。
