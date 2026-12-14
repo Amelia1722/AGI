@@ -214,3 +214,13 @@
   - 全要因 ON：`1111` ＝ **`31.67%` (19/60, vs `0001`: `+1.67 pt`, `2W-1L`, `p = 1.0 >= 0.01`, `llm +51`)** → 事前固定ゲート **`G-M2-3 = NO-GO`**。
   - **4 要因主効果実測**: **Factor C = `+2.50 pt`**（唯一の一貫した正効果）、**Factor A = `-0.83 pt`**（`A×C = -0.83 pt`、入力間不変条件無視のプローブ合意が正当解を上書き）、**Factor B = `0.00 pt`**（全 16 アームで `helpers = 0`・抽出規則過厳格による完全未発火）、**Factor D = `0.00 pt`**（直接修復正答 `0` 問、評価数 3 倍増・`1W-1L` 相殺）。
   - 独立 2 軸監査（`auditor` / `pro`, `d01638d7-cb00-4ad3-8110-d044fd00a3f7`）：**`APPROVED`**（詳細は `AUDIT_LOG_NEURO_RSI.md` §5.86）。
+
+
+## 16. Phase M2-v11 4 要因直交 $2^4=16$ 完全要因実験（`S*`/`CodeT` 仕様準拠 `TEST_GEN`＋多島確率的 Reflexion＋prelude ヘルパー庫 on 封印 `LeetCodeDataset` `Medium` 60 課題 — 独立 2 軸監査 `APPROVED` / **`G-M2-3 NOT MET (p = 0.021484, timeouts = 2)`**）
+
+- **改修と実行条件**: §15（M2-v10）の監査留保をすべて解消し、[m2_v11_factorial_abi.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v11_factorial_abi.py)・[run_m2_v11_step.py](file:///D:/AI/AGI/m2_hyper_rsi/run_m2_v11_step.py) で 4 要因を刷新（**A'**: `budget_llm` 内厳密課金の `TEST_GEN`＋正規化 AST 重複排除＋禁止名走査＋MAP 重み付 MBR、**B'**: prelude 対応純粋ヘルパー庫、**C'**: 多島＋確率的 Reflexion クリーン UCB、**D'**: トレース限定外科的 AST 修復）。同一凍結 `manifest_m2_v10_algo.json`・同一共有 solve プロンプト・全 16 アーム同一原始予算（`budget_llm = 8, budget_eval = 24`）で実行。
+- **Stage 1（Train 20 課題・無ヒント 4 ステップ進化）**: `M_0_FAIR` `55.00%`（11/20、`budget_llm=5→8` で `+0.00 pt` 停滞）→ Step 3 `m_best_v11.py` **`65.00%`（13/20, `+10.00 pt`, `3W-1L`, `mdl = 0.0`, `tg = 15`, `helpers = 3`, `inj = 3`）** 昇格。
+- **Stage 2（封印 60 課題 × 16 パターン・0 バイト転移・2 時間 13 分 20 秒・予算違反 0/960・`rpc = 0`）**:
+  - `0000` / `0001`（`M_0_FAIR`）: `30.00%` (18/60) → `0010` (`C'`): `40.00%` (24/60, `llm 275 < 293`) → `0111` (`B'+C'+D'`): `41.67%` (25/60) → **`1111` (全 ON)**: **`43.33%`（26/60, `+13.33 pt`, `9W-1L-50T`, `paired_signflip_p = 0.021484 >= 0.01`, `timeouts = 2`）**。
+  - **4 要因主効果・交互作用**：`C' = +12.08 pt`（`drop_C: +15.00 pt / 10W-1L / p = 0.0117`）、`B' = +0.42 pt`（`B'×C' = +2.08 pt`, `drop_B: +3.33 pt / 2W-0L`, `helpers = 9`, `inj = 20`）、`A' = +0.42 pt`（退行ゼロ、`A'×B' = +0.42 pt`, `A'×C' = +0.42 pt`, `drop_A: +1.67 pt / 1W-0L`）、`D' = 0.00 pt`（退行ゼロ）。スイング課題数は M2-v10 の `4/60` → **`11/60`** へ約 2.8 倍拡大。
+  - **ゲート判定・監査**：事前固定ゲート `G-M2-3`（`p < 0.01` かつ `timeouts = 0`）はあと 1 敗解消（`step 2` リセット回避）と 2 問の TLE 回避を残し **`NOT MET`**。独立 2 軸監査（`auditor` / `pro`, `170d6a01-d394-4579-a241-ef56a190b81f`）は無条件 **`APPROVED`**（詳細は `AUDIT_LOG_NEURO_RSI.md` §5.87）。

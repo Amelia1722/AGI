@@ -2405,3 +2405,42 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   1. **M1→M4 進捗**：M1 完了。M2 は非飽和・時系列 OOD 汎用アルゴリズム課題（30% 基準）での $2^4=16$ 完全要因実験基盤を確立し、4 要因個別の真の効き方（`C=+2.50pt` のみ有効、`A=-0.83pt`、`B=未発火`、`D=直接解決0`）を科学的に切り分けたが、**`G-M2-3` は未達（`NO-GO`）** であり M3 移行条件を満たさない。
   2. **6 大ドリフト（§1 ①–⑥）と過大評価排除**：6 大ドリフト 0 件。`B` の未発火・`A` の退行・`D` の直接解決 0 を隠蔽せず全面開示した。
 - **総合裁定**: **Phase M2-v10 `G-M2-3 = NO-GO`（1111 `31.67%` vs 0001 `30.00%`, `+1.67 pt`, `p = 1.0`; 主効果 `C=+2.50pt`, `A=-0.83pt`, `B=0.00pt[未発火]`, `D=0.00pt`） / 独立 2 軸監査 `APPROVED`**。
+
+
+---
+
+## §5.87 Phase M2-v11（4 要因直交 $2^4=16$ 完全要因実験：`S*`/`CodeT` 仕様準拠 `TEST_GEN`＋MAP 重み付 MBR、prelude 対応純粋ヘルパー庫、多島＋確率的 Reflexion クリーン UCB、トレース限定外科的 AST 修復 on 封印時系列 OOD `LeetCodeDataset` 純標準ライブラリ `Medium` 60 課題・0 バイト無改変転移）公式監査（2026-12-15）— **`G-M2-3 NOT MET (1111 43.33% vs 0001 30.00%, +13.33 pt, 9W-1L, p = 0.021484 >= 0.01, timeouts = 2) / INDEPENDENT 2-AXIS AUDITOR APPROVED`**
+
+- **目的と設計（M2-v10 の 4 要因ボトルネック解消＋監査留保 5 件の先行修正）**:
+  - §5.86（M2-v10）の 16 パターン実測で確定した 3 課題（Factor A の不変条件破壊 `-0.83 pt`・Factor B の未発火 `helpers=0`・Factor C のスイング狭小 `4/60`）と監査留保事項を解消するため、[m2_v11_factorial_abi.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v11_factorial_abi.py)・[run_m2_v11_step.py](file:///D:/AI/AGI/m2_hyper_rsi/run_m2_v11_step.py)・[test_m2_v11_factorial.py](file:///D:/AI/AGI/tests/test_m2_v11_factorial.py) を実装。
+  - **4 直交要因**：**Factor A'**（不変 `TEST_GEN` プロンプトによる仕様準拠テスト生成〔同一 `budget_llm` から厳密課金〕＋正規化 AST 重複排除＋禁止名 AST 検査＋MAP 重み付 MBR）、**Factor B'**（prelude 記号許容の純粋部分関数ヘルパー抽出・構造化 ID 参照）、**Factor C'**（多島展開＋確率的 Reflexion＋失敗変異体除外クリーン UCB）、**Factor D'**（トレース限定・最大 2 候補の外科的 AST 修復）。
+  - ベンチマークは §5.86 と完全同一の凍結 `manifest_m2_v10_algo.json`（事後切替ゼロ）、共有 solve プロンプトは M2-v10 とバイト完全同一、全 16 アーム同一原始予算（`budget_llm = 8, budget_eval = 24`）を事前登録 [experiment_prereg.json](file:///D:/AI/AGI/sandbox_outputs/m2_v11_evolve/experiment_prereg.json) で固定。
+- **対象資産・SHA-256（先頭 12 桁）**:
+  - 基盤：`m2_hyper_rsi/m2_v11_factorial_abi.py`（`29de4e9e4f47`）・`m2_hyper_rsi/run_m2_v11_step.py`（`cf5c19991167`）・`tests/test_m2_v11_factorial.py`（`f16bc4bb4582`）
+  - 進化 2 階実行グラフ：`sandbox_outputs/m2_v11_evolve/m_best_v11.py`（`655dc3ff9360`, 269 行 / 214 AST 文, `mdl_penalty = 0.0`, 0 バイト SHA-256 三点一致：`ckpt == disk == report`）
+  - Stage 2 封印 60 課題 × 16 パターン公式レポート：`sandbox_outputs/m2_v11_factorial16/m2_v11_factorial16_official_report.json`（`7644b79b6f0f`, `wall_sec = 8,000.214`〔2 時間 13 分 20 秒〕, `peak_vram_mib = 8,888 <= 9,950`）
+- **Stage 1：Train（2023–2024 `Medium` 20 課題・無ヒント逐次 4 ステップ進化・`budget_llm = 8, budget_eval = 24`）**:
+  - `M_0_FAIR`（`0001`）：`55.00%`（11/20, `llm = 55`, `evals = 89`, `timeouts = 1`）— `budget_llm = 5 → 8` でも `+0.00 pt` の単一島停滞を確認。
+  - `Step 1`：`55.00%`（`tg = 17`, `helpers = 3(inj = 1)`、暗算期待値汚染で非昇格）→ `Step 2`：`55.00%`（`tg = 14`, `helpers = 3(inj = 1)`、1 対 1 同点上書きで非昇格）→ **`Step 3`（`m_best_v11.py` 昇格）**：**`65.00% (+10.00 pt, 3W-1L)`**（13/20, `fitness = 65.000`, `mdl = 0.0`, `tg = 15`, `helpers = 3(inj = 3)`, `rpc = 0`, `timeouts = 1`）→ `Step 4`：`65.00%`（非昇格）。
+- **Stage 2：封印時系列 OOD `Medium` 60 課題 × $2^4 = 16$ 完全要因実験（0 バイト転移・独立キャッシュ）**:
+  - 予算・キャッシュ・信頼性：`prereg_match` 全 6 項目 `True`、全 960 アーム課題で予算違反 `0`、`total_rpc_errors = 0`。総予算計上 LLM 呼出 `5,621`＝実推論 `878`＋決定論キャッシュヒット `4,743`（84.38%）。
+  - **スイング幅の大幅拡大**：M2-v10 の `always_pass=17 / always_fail=39 / swing=4`（6.7%）から、M2-v11 は **`always_pass=16 / always_fail=33 / swing=11`（18.3%、約 2.8 倍拡大）**。
+  - **全 16 アーム正答率（60 課題）**:
+    - `0000` (`M_0_BASE`): `30.00%` (18/60, llm=301) / `0001` (`M_0_FAIR`): `30.00%` (18/60, llm=293)
+    - `0010` (`C'`): `40.00%` (24/60, llm=275) / `0011` (`C'+D'`): `40.00%` (24/60, llm=274)
+    - `0100` (`B'`): `28.33%` (17/60) / `0101` (`B'+D'`): `28.33%` (17/60) / `0110` (`B'+C'`): `41.67%` (25/60) / `0111` (`B'+C'+D'`): `41.67%` (25/60, helpers=8, inj=6)
+    - `1000` (`A'`): `30.00%` (18/60) / `1001` (`A'+D'`): `30.00%` (18/60) / `1010` (`A'+C'`): `40.00%` (24/60) / `1011` (`A'+C'+D'`): `40.00%` (24/60)
+    - `1100` (`A'+B'`): `28.33%` (17/60) / `1101` (`A'+B'+D'`): `28.33%` (17/60) / `1110` (`A'+B'+C'`): **`43.33%`** (26/60, helpers=8, inj=20) / **`1111` (全 ON)**: **`43.33%`** (26/60, llm=443〔tg=35〕, evals=608〔diff=95〕, helpers=9, inj=20, rpc=0, timeouts=2)
+  - **主ゲート判定（事前固定・ゴールポスト移動禁止）**: `1111` (`43.33%`) vs `0001` (`30.00%`) および `1111` vs `0000` (`30.00%`) はいずれも **`+13.33 pt`（`9W-1L-50T`, `paired_signflip_p = 0.021484 >= 0.01`）** かつ **`timeouts = 2`**（`lc_minimum-time-to-break-locks-i`, `lc_find-the-lexicographically-largest-string-from-the-box-i` の隠れ 4.0 秒超過）のため、事前固定ゲート **`G-M2-3` は `NOT MET`** と誠実に認定する（唯一敗北した 1 問は `lc_find-the-power-of-k-size-subarrays-ii`：`0001` が `llm_step_2` の 2 段目決定論 Reflexion で正解したのに対し、`1111` は `step 2` 強制島リセットで中断）。
+  - **4 要因主効果・交互作用・LOO 分解（全要因が非負・正相乗を確認）**:
+    1. **Factor C'（多島＋確率的 Reflexion クリーン UCB）**：主効果 **`+12.0833 pt`**（全 8 対比 `+10.0〜+15.0 pt`, `p = 0.014648`, `drop_C: +15.00 pt / 10W-1L / p = 0.011719`）。M2-v10（`+2.50 pt`）比約 5 倍の躍進。
+    2. **Factor B'（prelude 対応純粋ヘルパー庫）**：主効果 **`+0.4167 pt`**、**`B'×C'` 交互作用 `+2.0833 pt`**、`drop_B`（`1111 vs 1011`）で **`+3.33 pt`（`2W-0L`：`lc_maximize-the-total-height-of-unique-towers`, `lc_count-paths-with-the-given-xor-value`、`helpers = 9`, `inj = 20`）**。`C'` 単独無しの `0100/1100` では `-1.67 pt` だが、`C'` が多くの課題を解いて良質ヘルパーを蓄積することで明確な正相乗を発現。
+    3. **Factor A'（仕様準拠 `TEST_GEN`＋MAP 重み付 MBR）**：主効果 **`+0.4167 pt`**（全 8 対比 `0.0〜+1.67 pt`、退行ゼロ）、**`A'×B' = +0.4167 pt`**、**`A'×C' = +0.4167 pt`**、`drop_A`（`1111 vs 0111`）で **`+1.67 pt`（`1W-0L`）**（なお `lc_maximize-the-total-height-of-unique-towers` の勝利は `A'` が前段で別解を選んだ結果 `helpers` 蓄積が 8→9・`inj` 6→20 へ波及した `A'×B'` 複合経路を含む点を明記）。
+    4. **Factor D'（トレース限定外科的 AST 修復）**：主効果 **`0.0000 pt`**（全 8 対比 `0W-0L`、評価数膨張と UCB 攪乱を完全に解消し退行ゼロ化）。
+- **独立 2 軸監査・不変資産検証**:
+  - `pytest`（M2+M3 全単体テスト）：**53 passed**、`.ai/verify.ps1`：**PASS**、`verify_invariants.py`：**PASS**（凍結 39/39・不変資産全一致・`rsi/` 純度 `ok=True`）。
+  - 独立 2 軸監査（`auditor` / `pro`, `170d6a01-d394-4579-a241-ef56a190b81f`, `read_file` 専用）：Axis A（コード衛生・M2-v10 留保解消）および Axis B（Rule 6 同一予算・`TEST_GEN` 課金・透過キャッシュ・誠実 `NOT MET` 判定・`A'×B'` 経路開示）の双方で無条件 **`APPROVED`** を取得。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**：M1 完了。M2 は汎用時系列 OOD 中級アルゴリズム 60 課題において `30.00% → 43.33% (+13.33 pt, 9W-1L, p = 0.0215)`・4 要因すべて非負・`B'×C'`/`A'×C'` 正相乗まで到達した。残る壁は 2 点（① `step 2` 強制リセットによる唯一の 1 敗 `lc_find-the-power-of-k-size-subarrays-ii` の解消〔`9W-0L` で `p = 0.0039 < 0.01`〕、② 隠れテストの計算量タイムアウト 2 問の事前検知排除）であり、**`G-M2-3` は未達（`NOT MET`）** のため M3 移行は行わない。
+  2. **6 大ドリフト（§1 ①–⑥）**：0 件。
+- **総合裁定**: **Phase M2-v11 `G-M2-3 NOT MET (1111 43.33% vs 0001 30.00%, +13.33 pt, 9W-1L, p = 0.021484 >= 0.01, timeouts = 2)` / 独立 2 軸監査 `APPROVED`**。
