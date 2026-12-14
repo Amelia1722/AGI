@@ -2330,3 +2330,38 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   4. **6 大ドリフト（§1 ①–⑥）と 8 つの壁（§2.1）**：6 大ドリフト 0 件。壁⑥（実行時間）は決定論キャッシュで 4 倍改善し、残存壁は壁⑧（対 `M_0_FAIR` の 2 敗による `p = 0.012939`）のみ。
   5. **劣化コピー排除・非ラッパー実質**：両アブレーション（`-20.37 pt` / `-11.11 pt`）および 15/22 問の 0-LLM 解決により非ラッパー実行グラフの実質を証明。
 - **総合裁定**: **Phase M2-v6b `G-M2-3 NOT MET (p = 0.012939 >= 0.01 on n = 54)` / 独立 2 軸監査 `APPROVED`**。
+
+
+---
+
+## §5.85 Phase M2-v9（汎用 Python 関数合成・非プロンプト 2 階実行グラフ RSI：`MBPP Sanitized Train` 30 問 → 異ベンチ封印 113 問〔`OpenAI HumanEval` 53＋`MBPP Sanitized Test` 60〕0 バイト無改変転移）公式監査（2026-12-14）— **`G-M2-3 = NO-GO (ベンチ天井飽和＋1 例スキル偽陽性衝突確定) / INDEPENDENT 2-AXIS AUDITOR APPROVED`**
+
+- **目的と設計（1D-ARC 特化からの脱却・汎用ユニットテスト ABI への統一）**:
+  - 入出力 ABI を `list[int] -> list[int]` から「仕様＋公開ユニットテスト → 任意 Python 関数合成 → 封印テスト評価」へ全面汎用化（[m2_v9_benchmarks.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v9_benchmarks.py), [m2_v9_general_abi.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v9_general_abi.py), [run_m2_v9_step.py](file:///D:/AI/AGI/m2_hyper_rsi/run_m2_v9_step.py)）。公式 `MBPP Sanitized`（Train 120 / Sealed Test 257）と公式 `OpenAI HumanEval`（doctest 付 53）を SHA-256 マニフェスト（`data/external_benchmarks/m2_v9_general/manifest_m2_v9_general.json`）で凍結し、既存 `list_functions` / `1D-ARC` とも統一接続。
+  - 2 階純 stdlib モジュール `meta_graph_v9.py`（Win32 Job Object 隔離・600 行上限・ベンチ/ドメイン語彙ゼロ・5 関数 ABI：`init_episode`, `propose_pre_llm_candidates`, `select_reflexion_parent`, `propose_local_repairs`, `on_task_finished`）のみを、共有不変プロンプト・厳密同一予算（`budget_llm = 3`, `budget_eval = 16`, `num_predict = 576` 全アーム統一）下で無ヒント逐次 4 ステップ進化。
+- **対象資産・SHA-256（先頭 12 桁）**:
+  - 基盤：`m2_hyper_rsi/m2_v5_local_llm.py`（`f0c9...` / `temperature_override` 追加）・`m2_hyper_rsi/m2_v9_benchmarks.py`・`m2_hyper_rsi/m2_v9_general_abi.py`・`m2_hyper_rsi/run_m2_v9_step.py`・`tests/test_m2_v9_general.py`
+  - 進化 2 階実行グラフ：`sandbox_outputs/m2_v9_evolve/m_best_v9.py`（`01dac61de637`, 281 行 / 228 AST 文, `mdl_penalty = 0.0`, 0 バイト SHA-256 一致）
+  - 事前登録・進化台帳：`sandbox_outputs/m2_v9_evolve/experiment_prereg.json`・`sandbox_outputs/m2_v9_evolve/evolver_v9_ckpt.json`
+  - Stage 2 封印 113 問公式決戦レポート：`sandbox_outputs/m2_v9_sealed_duel/m2_v9_official_report.json`（`wall_sec = 1,255.419`〔20 分 55 秒〕, `peak_vram_mib = 9,576 <= 9,950`）
+- **Stage 1：Domain A（`MBPP Sanitized Train` 30 問・無ヒント逐次 4 ステップ進化・`qwen3.5:9b`, `num_predict=576`）**:
+  - `M_0_FAIR`：`76.67%`（23/30、`llm = 42`, `evals = 54`）→ **`Step 1`（`m_best_v9.py` 昇格）**：**`80.00% (+3.33 pt)`**（24/30、`fitness = 80.0`, `mdl = 0.0`, `llm = 49`）→ `Step 2〜4`：いずれも `80.00%`（昇格閾値 +0.25 未満のため棄却）。
+- **Stage 2：封印異ベンチ全 113 問（各ドメイン初期スキル庫空・0 バイト無改変転移・5 アーム完全同一予算、`20 分 55 秒`）**:
+  - キャッシュ透過計上：総予算計上 LLM 呼出 `674`（`130 + 137 + 139 + 119 + 149`）＝実推論 `165` ＋ キャッシュヒット `509`（75.5% ヒット）、全 565 アーム課題で予算違反 `0`、`rpc_errors = 0`、`timeouts = 0`。
+  - **Domain B（`OpenAI HumanEval` 封印 53 問）**：`M_0_FAIR = 94.34%`（50/53）vs `M_best_v9 = 88.68%`（47/53）vs `ablation_no_skill_library = 94.34%`（50/53）
+  - **Domain C（`MBPP Sanitized Test` 封印 60 問）**：`M_0_FAIR = 88.33%`（53/60）vs `M_best_v9 = 86.67%`（52/60）vs `ablation_no_skill_library = 90.00%`（54/60）
+  - **統合 113 問**：`M_best_v9 = 87.61%`（99/113）vs `M_0_FAIR = 91.15%`（103/113、**`-3.54 pt`, `3W-7L-103T`, `p = 0.34375`**）→ **`G-M2-3 = NO-GO`**。
+  - **3 種アブレーションによる因果原因の完全特定**:
+    1. `ablation_no_skill_library = 92.04%`（104/113、`M_best_v9` 比 **`-4.42 pt`, `1W-6L`**、かつ `M_0_FAIR 91.15%` を `+0.88 pt` 上回る）→ **敗因の 6/7 問は 1〜2 例の公開テストに型署名一致スキルが偶然通る偽陽性衝突**（`HumanEval_23/33/37`, `mbpp_56/77/92`）。
+    2. `ablation_no_search_control = 85.84%`（97/113、`M_best_v9` が **`+1.77 pt`, `3W-1L`** 優位）→ **探索木制御（`select_reflexion_parent`）自体は汎用 Python でも正方向寄与**。
+    3. `ablation_no_local_repair = 87.61%`（`0.0 pt`, `0W-0L`）＋ **ベンチマーク飽和（層②）**：`qwen3.5:9b` の `M_0_FAIR` がすでに `HumanEval 94.34%` / 統合 `91.15%`（全 113 問中残り失敗 10 問のみ）に飽和しており、統計有意（最小 `8W-0L`）を得るヘッドルーム自体が枯渇していた。
+- **独立 2 軸監査・不変資産検証**:
+  - `pytest`（M2+M3 全単体テスト）：**48 passed**、`.ai/verify.ps1`：**PASS**、`verify_invariants.py`：**PASS**（凍結 39/39・不変 102 資産全一致・`rsi/` コア純度 `ok=True`）。
+  - 独立 2 軸監査（`auditor` / `pro`, `073bac92-3d49-4ae5-9685-b0ff8f891087`, `read_file` 専用）：Axis A（コード衛生・不変資産・凍結マニフェスト）および Axis B（Rule 6 透過計上・予算厳守・3 アブレーション因果特定・誠実な `NO-GO` 判定）の双方で **`APPROVED`** を取得。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**：M1 完了。M2 は汎用 Python ABI（MBPP/HumanEval/LF/1D-ARC 統一）を確立したが、`HumanEval + MBPP` は 9B モデルの 91% 天井飽和＋1 例スキル偽陽性衝突により `NO-GO`（`G-M2-3` 未達）。
+  2. **優先順位整合（`1 > 4 > 2 = 3`）**：脱 1D-ARC の汎用非プロンプト 2 階 ABI（優先 1）、客観反証・誠実 `NO-GO` とアブレーション因果特定（優先 4）、281 行純 stdlib・ローカル 21 分完遂（優先 2=3）に整合。
+  3. **エンドツーエンド実効性**：9B 飽和済み平易コーディング課題では 2 階探索のヘッドルームが不足（残り失敗 10/113 問）。真に 2 階探索・スキル合成の優位性を検証するには、9B が 20〜50% 台で苦戦する **高難度アルゴリズム・多段階合成課題** と、**少数テスト下でのスキル偽陽性遮断** が必須と判明。
+  4. **6 大ドリフト（§1 ①–⑥）と 8 つの壁（§2.1）**：6 大ドリフト 0 件。壁⑧（ベンチ飽和による検出力枯渇）と公開テスト希薄性（1 例検証の偽陽性）を実証。
+  5. **劣化コピー排除**：`M_best_v9 < M_0_FAIR` のため誠実に **`NO-GO`** と認定。
+- **総合裁定**: **Phase M2-v9 `G-M2-3 = NO-GO`（ベンチ飽和 91.15%＋1 例スキル偽陽性衝突 `-4.42 pt` 確定） / 独立 2 軸監査 `APPROVED`**。

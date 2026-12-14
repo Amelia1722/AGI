@@ -92,10 +92,10 @@ class LocalOllamaProposer:
             except Exception:
                 self._cache = {}
 
-    def _make_cache_key(self, clean_prompt: str, seed: int) -> str:
+    def _make_cache_key(self, clean_prompt: str, seed: int, temp: float) -> str:
         key_obj = {
             "model": self.model,
-            "temperature": self.temperature,
+            "temperature": float(temp),
             "num_predict": self.num_predict,
             "num_ctx": self.num_ctx,
             "num_gpu": self.num_gpu,
@@ -125,15 +125,16 @@ class LocalOllamaProposer:
                     f"GPU VRAM cap exceeded ({phase}): {used} MiB > {self.vram_cap_mib} MiB"
                 )
 
-    def __call__(self, prompt: str, step_idx: int, seed: int) -> str:
+    def __call__(self, prompt: str, step_idx: int, seed: int, *, temperature_override: float | None = None) -> str:
         _ = step_idx
+        eff_temp = self.temperature if temperature_override is None else float(temperature_override)
         clean_prompt = str(prompt).encode("utf-8", errors="ignore").decode("utf-8")
         if len(clean_prompt) > 8500:
             clean_prompt = clean_prompt[:8500]
 
         cache_key = ""
         if self.cache_enabled:
-            cache_key = self._make_cache_key(clean_prompt, seed)
+            cache_key = self._make_cache_key(clean_prompt, seed, eff_temp)
             cached = self._cache.get(cache_key)
             if cached is not None:
                 self.total_calls += 1
@@ -144,7 +145,7 @@ class LocalOllamaProposer:
         if should_check_vram:
             self._check_vram("pre_call")
         options: dict[str, Any] = {
-            "temperature": self.temperature,
+            "temperature": eff_temp,
             "num_predict": self.num_predict,
             "num_ctx": self.num_ctx,
             "seed": int(seed),

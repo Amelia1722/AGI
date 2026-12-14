@@ -190,3 +190,15 @@
   - `ablation_no_skill_library`：`20.37%`（11/54, `llm=150` → 対 `M_best_v6b` **`+20.37 pt`, `12W-1L`, `p=0.003418 < 0.01`**）
   - `ablation_no_local_repair`：`29.63%`（16/54, `llm=128`, `zero_llm=9` → 対 `M_best_v6b` **`+11.11 pt`, `6W-0L`, `p=0.03125`**）
 - **誠実なゲート判定**：対 `M_0_FAIR` で正答率ほぼ倍増（`+18.52 pt`）・両アブレーションの相乗因果（`+20.37 pt` / `+11.11 pt`）・所要時間 4 倍短縮（全 54 問 18 分）を実証したが、事前固定ゲート `G-M2-3`（対 `M_0_FAIR` `p < 0.01`）には `p = 0.012939` でわずか 0.0029 及ばず未達（敗因 2 問：`1d_mirror_0` の Reflexion 親分岐差、`1d_recolor_cmp_3` の前段評価枠消費による修復枠不足）。独立 2 軸監査（`auditor` / `pro`）は本結果と誠実判定を `APPROVED`。
+
+
+---
+
+## 14. M2-v9 汎用 Python 関数合成・非プロンプト 2 階実行グラフ RSI（2026-12-14・§5.85 `G-M2-3 NO-GO / 2-AXIS AUDITOR APPROVED`）
+
+- **目的**：1D-ARC 依存の `list[int] -> list[int]` ABI を廃止し、任意 Python 関数＋公開/封印ユニットテストの汎用 ABI（`m2_v9_benchmarks.py`, `m2_v9_general_abi.py`, `run_m2_v9_step.py`）を構築して公式 `MBPP Sanitized`（Train 30）→ 封印 `OpenAI HumanEval`（53）＋ `MBPP Sanitized Test`（60）＝113 問で 0 バイト異ベンチ転移を検証。
+- **Stage 1（`MBPP Sanitized Train` 30 問・`qwen3.5:9b`, `num_predict=576`, 4 ステップ無ヒント逐次進化）**：`M_0_FAIR 76.67%`（23/30）→ **`m_best_v9.py`（Step 1, `01dac61de637`, 281L / 228 AST 文, `mdl=0.0`）`80.00%`（24/30, `+3.33 pt`）**。
+- **Stage 2（封印 113 問：`HumanEval 53 + MBPP Test 60`・5 アーム同一予算・所要 20 分 55 秒・Peak VRAM 9,576 MiB）**：
+  - `M_0_FAIR`：`91.15%`（103/113：`HumanEval 94.34%`〔50/53〕+ `MBPP Test 88.33%`〔53/60〕）
+  - `M_best_v9`：`87.61%`（99/113、**`-3.54 pt`, `3W-7L-103T`, `p=0.34375`**）→ **`G-M2-3 = NO-GO`**（独立 2 軸監査 `APPROVED`）。
+  - **アブレーション因果特定**：`ablation_no_skill_library = 92.04%`（104/113、`M_0_FAIR` を `+0.88 pt` 上回り `M_best_v9` に対し `+4.42 pt / 6W-1L`）により、敗因 6/7 問が **少数公開アサート下での型署名スキル偽陽性衝突** であると確定。`ablation_no_search_control = 85.84%`（`+1.77 pt / 3W-1L`）で探索木制御自体の正寄与を確認した一方、`M_0_FAIR` が既に 91.15%（残り失敗 10 問のみ）へ飽和しており `p < 0.01` の統計ヘッドルーム不足も確定。
