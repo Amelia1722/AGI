@@ -2264,3 +2264,35 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   4. **6 大ドリフト（§1 ①–⑥）と 8 つの壁（§2.1）**：プロンプトラッパー化（②）・人工ハンデ（⑤）・不変資産改変（⑥）・eval 漏洩（④）すべてゼロ。残存壁は壁⑧（`n=36` 標本検出力不足：`5 勝 0 敗` で `p=0.0625`）および局所 AST 修復の寄与不足（`0.0 pt`）。
   5. **劣化コピー排除・非ラッパー実質**：不変プロンプト共有下でスキル蓄積＋文脈認識 AST リマップ＋反転共役により 9 問を LLM 0 呼出で解決し、`ablation_no_skill_library` との完全一致（`27.78%`）で非ラッパー実行グラフの実質を証明した。
 - **総合裁定**: **Phase M2-v6 `G-M2-3 NOT MET (p = 0.0625 >= 0.01 on n = 36)` / 独立 2 軸監査 `APPROVED`（非プロンプト・スキルライブラリ合成による `+13.89 pt`, `5W-0L`, `-21 LLM calls`, `9 zero-LLM hits` の初の正転移ブレイクスルーとして確定保存）**。
+
+
+---
+
+## §5.83 Phase M2-v8（純 CPU 非 LLM 2 階プログラム合成メタ進化：`list_functions` Train 64 → 封印 118 問〔LF Holdout 64＋異ドメイン 1D-ARC Holdout 54〕0 バイト無改変転移）公式監査（2026-12-14）— **`G-M2-3 NO-GO (層③ 固定 DSL 表現力天井確定) / INDEPENDENT 2-AXIS AUDITOR APPROVED`**
+
+- **目的と設計（§5.82 のローカル 9B 51 分レイテンシ制約の解消検証）**:
+  - 1 階から LLM を完全排除（GPU 0・外部 API 0）し、全 4 アーム（`M_0_FAIR`, `M_0_UNIFORM_GP`, `M_best_v8`, `ablation_no_skill_library`）がホスト所有の同一汎用列コンビネータ文法（`PRIMITIVE_SPECS`, 33 演算子）および厳密同一原始予算（`budget_evals = 240` / 問）を共有。
+  - Win32 Job Object 隔離の純 stdlib 2 階モジュール `meta_synth_v8.py`（`init_episode` / `propose_batch` / `on_task_finished`、隠し DSL シミュレーションゼロ・ドメイン語彙ゼロ）のみを、親モデル自身による無ヒント逐次 4 ステップで進化。
+- **対象資産・SHA-256（先頭 12 桁）**:
+  - 基盤：`m2_hyper_rsi/m2_v8_prog_dsl.py`（`7603d29e49ca`）・`m2_hyper_rsi/m2_v8_meta_abi.py`（`37e79e7bd5c9`）・`m2_hyper_rsi/run_m2_v8_step.py`（`dbaf0749ac21`）・`tests/test_m2_v8_synth.py`（`5d8e1eb37897`）
+  - 進化 2 階メタ合成器：`sandbox_outputs/m2_v8_evolve/m_best_v8.py`（`ec37b0a2414d`, 367 行 / 295 AST 文, `mdl_penalty = 0.3911`）
+  - Stage 1 進化台帳：`sandbox_outputs/m2_v8_evolve/evolver_v8_ckpt.json`（`fce13ea34180`）
+  - Stage 2 封印 118 問公式決戦レポート：`sandbox_outputs/m2_v8_sealed_duel/m2_v8_sealed118_official_report.json`（`c42e1c715102`, `wall_sec = 122.674`）
+- **Stage 1：Domain A（`BIG-Bench list_functions` Train 全 64 問・予算 240・無ヒント逐次 4 ステップ進化）**:
+  - `M_0_FAIR`（BFS＋貪欲山登り）：`exact_solve = 28.125%`（18/64）、`mean_eval_acc = 39.65%`、`avg_evals = 187.6`
+  - `M_0_UNIFORM_GP`（遺伝的プログラミング）：`exact_solve = 17.188%`（11/64）、`mean_eval_acc = 33.59%`、`avg_evals = 211.1`
+  - `Step 1`：`28.125%`（18/64, 棄却）→ `Step 2`：`39.0625%`（25/64, 昇格）→ **`Step 3`（`m_best_v8.py` 昇格）**：**`exact_solve = 39.0625% (+10.938 pt)`（25/64）、`mean_eval_acc = 47.27%`、`avg_evals = 157.7`（-29.9 評価/問）** → `Step 4`：`37.50%`（24/64, 退行ガードにより棄却）。
+- **Stage 2：封印外部ベンチ全 118 問（各ドメイン開始時スキルライブラリ空・0 バイト無改変転移・4 アーム完全同一予算、`122.7 秒`）**:
+  - **Domain B（`list_functions` Sealed Holdout 全 64 問）**：`M_best_v8 = 4.69%`（3/64）vs `M_0_FAIR = 4.69%`（3/64、`0W-0L`、`delta_evals = -86`）vs `M_0_UNIFORM_GP = 3.12%`（2/64、`1W-0L`）
+  - **Domain C（異ドメイン `1D-ARC` Sealed Holdout 未知 9 カテゴリ全 54 問）**：`M_best_v8 = 25.93%`（14/54、`avg_evals = 187.7`）vs `M_0_FAIR = 24.07%`（13/54、`+1.85 pt`、`1W-0L`、`delta_evals = -648`）vs `M_0_UNIFORM_GP = 14.81%`（8/54、`+11.11 pt`、`6W-0L`、`p = 0.03125`）
+  - **統合 118 問**：`M_best_v8 = 14.41%`（17/118）vs `M_0_FAIR = 13.56%`（16/118、**`+0.85 pt`, `1W-0L`, `p = 1.0`, `delta_evals = -734`**）vs `M_0_UNIFORM_GP = 8.47%`（10/118、**`+5.93 pt`, `7W-0L`, `p = 0.0156`, `delta_evals = -1,387`**）vs `ablation_no_skill_library = 14.41%`（17/118、`0.0 pt`、`delta_evals = -111`）→ **`G-M2-3 = NO-GO`**。
+- **3 層原因総括（M2-v1〜v8 全検証の確定結論）**:
+  - **層①（実装・配線・監査）**：M2+M3 全単体テスト **43 passed**、`.ai/verify.ps1` PASS、`verify_invariants.py` PASS、独立 2 軸監査（`auditor` / `pro`, `e7e9e972-9755-4cf3-95f9-d7e8a3afff7b`）**`APPROVED`**。
+  - **層③（固定 DSL 表現力天井の確定）**：固定 33 演算子 DSL では速度は 2 分へ 25 倍改善し Train で `+10.94 pt` を達成したが、封印 Holdout 118 問の大部分（特に `list_functions` 難問側 61/64 問）が DSL 表現外となり、表現可能な 17 問は `M_0_FAIR` でも 16/17 問が解けてしまう天井に衝突した。対照的に、チューリング完全な自由 Python 生成を用いた **M2-v6（§5.82）** のみが表現力天井を突破し未知 9 カテゴリで `+13.89 pt`（`5W-0L`, 0-LLM 解決 9 問）を示した（唯一の障壁は 9B 推論速度のみ）。
+- **北極星・上位目標乖離監査（SPEC §0.1–§0.5 / §1 / §2.1）**:
+  1. **M1→M4 進捗**：M1 完了。M2 は v2〜v8 の網羅検証により「固定カタログ／固定ノブ／固定 DSL の 2 階探索は強ベースライン対照で表現力天井（層③）に当たり、真に突破するには M2-v6 型のチューリング完全な検証済みスキル合成が必須」という原理的境界を確定した（`G-M2-3` は未達）。これ以上の M2 代理ベンチ反復は局所最適ドリフトの危険が高いため損切りし、M2-v6 の検証済みスキル合成資産を携えて M3 本体へ移る判断を推奨。
+  2. **優先順位整合（`1 > 4 > 2 = 3`）**：ルール 6（無ハンデ・隠し評価ゼロ・ゴールポスト移動なし）を厳守し、速度優先の非 LLM 代替案を 2 分で反証完了した。
+  3. **エンドツーエンド実効性**：固定 DSL 版は実課題への汎用性が不足（`NO-GO`）。自由 Python スキル合成（M2-v6）の方が実効性が高い。
+  4. **6 大ドリフト（§1 ①–⑥）と 8 つの壁（§2.1）**：全 6 ドリフト 0 件。壁①（固定表現天井）が固定 DSL でも再発することを実証。
+  5. **劣化コピー排除**：`M_0_FAIR` と有意差なし（`p = 1.0`）のため誠実に **`NO-GO`** と認定。
+- **総合裁定**: **Phase M2-v8 `G-M2-3 = NO-GO`（層③ 固定 DSL 表現力天井確定） / 独立 2 軸監査 `APPROVED`**。
