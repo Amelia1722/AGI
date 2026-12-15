@@ -1,0 +1,6 @@
+{
+ "purpose":"Independent follow-up for the best learned rule, without changing the phase 2 primary. Registration after validation of phase 2, before reading any fresh scores.",
+ "method":"Highest validation average among local/ridge/robust/genetic with all 4 validation family means at least parent. Ties in that order. If none retain parent. Freeze chosen program and all training data hashes. No new tuning.",
+ "test":"80 additional balanced tasks 221000..221079, size and density crossed as in phase 2. Run learned policy prospectively and original M1 on every task. Also run G1 on changed choices; identical executable selections share the same measured outcome. Each method has the original 1.50s limit, including selection for the chosen model. No task identity. Randomize order.",
+ "gate":"Mean paired score improvement lower endpoint >0 at stratified two-sided percentile 95% vs M1, feasible count maintained, min family mean delta >= -2. Also report paired delta against G1 and count changed choices. Do not claim evidence of growth without positive lower endpoint vs G1. Single follow-up, no simultaneous inference beyond this one comparison. Report replay delta under identical action reuse and time jitter."
+}

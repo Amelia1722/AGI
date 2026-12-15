@@ -1,0 +1,13 @@
+{
+ "hypothesis":"With 2048 total moves, choose whether and how long to sample two branches. A probe has value only when its observations improve the final feasible rate beyond the loss from the unused branch and inference.",
+ "target":"V(h,z) = E[ feasible(selected path by 2048-h) or success during either probe | z ] - E[feasible(passive by 2048) | z]. For h=0 use passive. Estimate V from fivefold out-of-fold decisions on training only. Pick largest positive value, ties cheaper. No data-dependent changes on evaluation.",
+ "actions":["keep","release_once"],"horizons":[0,32,128],
+ "why_two":"Once and repeat are identical until the next 128-stall event. A local probe cannot distinguish them here. Use the shared first release only.",
+ "train":[111001,111180],"same":[112001,112064],"shift":[113001,113064],
+ "task":"R3-E generator only, 140/10 or 160/11, matched random states. Train research only.",
+ "controls":["keep","once","passive","always32","always128","active","blind_same_cost","oracle"],
+ "endpoint":"First feasible solution within 2048 tabu moves counting both branches. Stop immediately on either successful probe. A horizon must fit before use.",
+ "gate":"Active strictly exceeds keep, once, passive, blind_same_cost and each fixed probe horizon separately in both groups. Time check on first 16 per group must exceed original and once in each and lose none on retained four. Otherwise no promotion. Report paired differences, false interventions, budget, tiny sample caveat.",
+ "wall":"0.76 seconds as prior M1 convention including observation and snapshot overhead, paired original, once, passive and active. Solver internal deadline factor 0.86. Timed checks descriptive.",
+ "model":"Signed ridge on branch response differences and ridge on pre-state. Fivefold by training index for value-of-probe targets, ridge value predictions from pre-state. Test only after freeze. No task identifiers in features."
+}

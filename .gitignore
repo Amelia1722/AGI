@@ -9,16 +9,32 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Checkpoints, binary blobs, logs, archives
+# Checkpoints, weights, binary blobs, logs, archives
 ckpts_*/
+*.safetensors
 *.pkl
 *.pt
 *.pth
+*.bin
 *.ckpt
 *.log
 *.zip
 *.tmp
 .ckpt_*.tmp
+
+# Datasets, logs, and run outputs
+data/
+datasets/
+logs/
+outputs/
+runs/
+wandb/
+*.parquet
+*.arrow
+*.h5
+*.hdf5
+*.npz
+*.npy
 
 # External tool workspaces & local caches
 .arc_agi_cache/

@@ -1,0 +1,48 @@
+{
+  "sha256": "2de94a59621f07df029c733cf6077ee744c1ceed0a37ab9f0246d93564995ba1",
+  "payload": {
+    "fit": [
+      918011,
+      918023,
+      918037,
+      918041,
+      918053,
+      918061,
+      918071,
+      918083,
+      918097,
+      918101,
+      918113,
+      918127
+    ],
+    "check": [
+      919013,
+      919027,
+      919039,
+      919043,
+      919057,
+      919061
+    ],
+    "test": [
+      920011,
+      920023,
+      920037,
+      920041,
+      920053,
+      920067
+    ],
+    "offsets": [
+      0,
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "sources": {
+      "forks.py": "3dd16709538707636f2826c0729a7383207705afcabe7571fa8b9e614f088d91",
+      "dataset.py": "b136fd8ef976102e61add5d1acb99068d0e5998f741aada83258c41e26006cab"
+    },
+    "rule": "Train step2, validate original parent. Replay initial repair prefix. Action rank*2+tenure for 8 moves then 00 for 24. Fit ridge lambda 8 to fractional reduction in trajectory best violation at 8 and 32, features before action only. No task IDs. Primary 32-step prediction with online residual update vs frozen 32, frozen 8, fixed mean-best 32, cycle, F3, first other seed. Full solver, 5s per task, require >1 mean, min task >= -1, at least 5/6 seed wins and feasibility no lower versus each. No promotion beyond Train."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "sha256": "f7aa1582d8700f29d8b61c6945f82ae57bd17dea6f7597252cd1c2f2877557fa",
+  "payload": {
+    "rep": [
+      971003,
+      971009,
+      971021,
+      971033,
+      971043,
+      971059,
+      971069,
+      971081
+    ],
+    "dev": [
+      972007,
+      972013,
+      972031,
+      972043,
+      972059,
+      972067
+    ],
+    "transfer": [
+      973001,
+      973013,
+      973027,
+      973037,
+      973051,
+      973067
+    ],
+    "source": "ffd866648eea3b894f6cee07ba2e940c5ec6349782185b3c34487a5d7d244073",
+    "locked": {
+      "baseline.py": "299fd8d08e9b1f522c9495bb5572aa35d4061589fe81184b7674ea0bbb64b2d8",
+      "timed.py": "57c09d6f59aac38156e6c2dcefe7fc6a10e4758fa8112e6b6f2bd8ba0c5858b5"
+    },
+    "rule": "Frozen short vs fixed, cycle, f3 and G0 restart (seed+10000) on original parent. Require mean margin > 1, every task >= -1, feasible count no lower, >=6/8 paired seed wins against each. New models exploratory separate seeds, no change to this verdict. No sealed data."
+  }
+}

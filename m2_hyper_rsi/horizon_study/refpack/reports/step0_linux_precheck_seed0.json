@@ -1,0 +1,206 @@
+{
+  "rev": "1.2",
+  "mode": "step0",
+  "platform": "Linux-6.12.105+-x86_64-with-glibc2.36",
+  "external_api_calls": 0,
+  "sealed_holdout_touched": false,
+  "step0_all_passed": true,
+  "destructive_tests": {
+    "budget_exceeded_error_fired": true,
+    "contract_violation_error_fired": true,
+    "protocol_violation_error_fired": true,
+    "fake_if_only_rejected_by_g_m2v2_2": true
+  },
+  "static_audits": {
+    "E_0": {
+      "passed": true,
+      "violations": [],
+      "ast_stmts": 31,
+      "line_count": 67,
+      "dynamic_feedback_control_ast": false
+    },
+    "E_uniform": {
+      "passed": true,
+      "violations": [],
+      "ast_stmts": 46,
+      "line_count": 89,
+      "dynamic_feedback_control_ast": false
+    }
+  },
+  "domain_b_r3i_train8": {
+    "E_0": {
+      "best_candidate_id": "r3i_cand_0019",
+      "init_pool_mean": -6.252725,
+      "best_score_mean": 8.80945,
+      "gain_over_init": 15.062175,
+      "best_score_per_task": {
+        "E1": -16.5299,
+        "E2": -1.2093,
+        "E3": 22.4034,
+        "E4": 23.6202,
+        "E5": 13.5847,
+        "E6": 17.3607,
+        "E7": 6.3249,
+        "E8": 4.9209
+      },
+      "calibration_loss": 0.749018,
+      "overconf_rate": 0.0,
+      "crash_count": 0,
+      "timeout_count": 0,
+      "budget_used": 24,
+      "elapsed_sec": 0.1246,
+      "graph_trace": {
+        "engine": "E_0",
+        "steps": 21,
+        "ops_used": [
+          "mutate"
+        ],
+        "op_counts": {
+          "mutate": 21
+        },
+        "dynamic_branches_fired": [
+          "static_mutate_only"
+        ],
+        "qd_niches_active": false
+      },
+      "ledger_entries": 21
+    },
+    "E_uniform": {
+      "best_candidate_id": "r3i_cand_0015",
+      "init_pool_mean": -6.252725,
+      "best_score_mean": 10.766875,
+      "gain_over_init": 17.0196,
+      "best_score_per_task": {
+        "E1": -17.0646,
+        "E2": 13.3724,
+        "E3": 3.4361,
+        "E4": 2.3084,
+        "E5": 18.4687,
+        "E6": -1.6204,
+        "E7": 27.5397,
+        "E8": 39.6947
+      },
+      "calibration_loss": 0.741051,
+      "overconf_rate": 0.0,
+      "crash_count": 0,
+      "timeout_count": 0,
+      "budget_used": 24,
+      "elapsed_sec": 0.1785,
+      "graph_trace": {
+        "engine": "E_uniform",
+        "steps": 21,
+        "ops_used": [
+          "mutate",
+          "crossover",
+          "simplify",
+          "counterexample_patch"
+        ],
+        "op_counts": {
+          "mutate": 4,
+          "crossover": 5,
+          "simplify": 8,
+          "counterexample_patch": 4
+        },
+        "formal_calls": 6,
+        "dynamic_branches_fired": [
+          "static_uniform_ops"
+        ],
+        "qd_niches_active": false
+      },
+      "ledger_entries": 21
+    }
+  },
+  "domain_a_r3e_train4_hard": {
+    "E_0": {
+      "best_candidate_id": "r3e_cand_0023",
+      "init_pool_mean": -35.099173,
+      "best_score_mean": 15.882672,
+      "gain_over_init": 50.981845,
+      "best_score_per_task": {
+        "E1": 43.612489,
+        "E2": -76.307224,
+        "E3": 47.018271,
+        "E4": 49.207153
+      },
+      "calibration_loss": null,
+      "overconf_rate": null,
+      "crash_count": 0,
+      "timeout_count": 0,
+      "budget_used": 24,
+      "elapsed_sec": 0.6158,
+      "graph_trace": {
+        "engine": "E_0",
+        "steps": 21,
+        "ops_used": [
+          "mutate"
+        ],
+        "op_counts": {
+          "mutate": 21
+        },
+        "dynamic_branches_fired": [
+          "static_mutate_only"
+        ],
+        "qd_niches_active": false
+      },
+      "ledger_entries": 21
+    },
+    "E_uniform": {
+      "best_candidate_id": "r3e_cand_0022",
+      "init_pool_mean": -35.099173,
+      "best_score_mean": 50.819269,
+      "gain_over_init": 85.918442,
+      "best_score_per_task": {
+        "E1": 42.039129,
+        "E2": 60.202203,
+        "E3": 50.31154,
+        "E4": 50.724205
+      },
+      "calibration_loss": null,
+      "overconf_rate": null,
+      "crash_count": 0,
+      "timeout_count": 0,
+      "budget_used": 24,
+      "elapsed_sec": 2.1763,
+      "graph_trace": {
+        "engine": "E_uniform",
+        "steps": 21,
+        "ops_used": [
+          "mutate",
+          "crossover",
+          "simplify",
+          "counterexample_patch"
+        ],
+        "op_counts": {
+          "mutate": 4,
+          "crossover": 5,
+          "simplify": 8,
+          "counterexample_patch": 4
+        },
+        "formal_calls": 6,
+        "dynamic_branches_fired": [
+          "static_uniform_ops"
+        ],
+        "qd_niches_active": false
+      },
+      "ledger_entries": 21
+    }
+  },
+  "m1_reference_comparison": {
+    "r3i_train8_v_rsi_i2": 64.91,
+    "r3i_holdout16b_v_rsi_i2": 43.86,
+    "r3e_holdout16_v_flat_r1": 22.38,
+    "r3e_holdout16_v_rsi_r1": 64.89
+  },
+  "determinism_6dp": {
+    "r3i_e0_exact_6dp": true,
+    "r3i_eu_exact_6dp": true,
+    "r3e_e0_exact_6dp": true,
+    "r3e_eu_exact_6dp": true
+  },
+  "m3_mock_compatibility": {
+    "e0_ok": true,
+    "e0_best_score": 70.515085,
+    "eu_ok": true,
+    "eu_best_score": 73.647035
+  }
+}

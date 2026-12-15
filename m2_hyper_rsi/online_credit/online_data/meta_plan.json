@@ -1,0 +1,62 @@
+{
+  "sha256": "5fff61f9fc4335cbacbbb34cea00123739d9064037038cd53559de1aa0eb8657",
+  "payload": {
+    "dev": [
+      [
+        885101,
+        885113
+      ],
+      [
+        885121,
+        885137
+      ]
+    ],
+    "test": [
+      885203,
+      885209,
+      885223,
+      885239,
+      885251,
+      885263
+    ],
+    "initial": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "directions": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        -1,
+        1,
+        -1
+      ],
+      [
+        1,
+        1,
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1,
+        -1,
+        1
+      ]
+    ],
+    "locked": {
+      "experiment.py": "1bde828083a669d31571fae60cecdd04ad12b7e31dcb5b5360bd1501751d0246",
+      "source.py": "69fb23ba9bcacd11f0a60108af64a1f3b483074b953e12a574db22d2033731d6",
+      "rules.py": "3911a995741abfa9dc1ea5859a92cf1c2e01ea92378876ed0c1264bec361678a",
+      "meta.py": "15df1f2d0b318b649e3b7eb848da2c6b349e108049bbe30e88a0109e72342f61"
+    },
+    "rule": "Two normalized finite difference steps 0.35 with radius coefficient 0.25. Paired 2 seeds per step. Last iterate only. Independent Train diagnostic with same threshold as online plan vs initial recurrence, disabled and F3, no replacement of prior verdict."
+  }
+}

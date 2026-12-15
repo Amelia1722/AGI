@@ -159,6 +159,8 @@ def compute_paired_comparison(arm_b: dict[str, Any], arm_a: dict[str, Any]) -> d
     """Compute exact two-sided binomial sign test (`math.comb`) and subset breakdown."""
     tb = {t["task_id"]: t for t in arm_b["per_task"]}
     ta = {t["task_id"]: t for t in arm_a["per_task"]}
+    if not tb or tb.keys() != ta.keys() or len(tb) != len(arm_b["per_task"]) or len(ta) != len(arm_a["per_task"]):
+        raise ValueError("Paired comparison requires identical nonempty, unique task IDs")
     common_ids = [t["task_id"] for t in arm_b["per_task"] if t["task_id"] in ta]
     wins = losses = ties = 0
     for tid in common_ids:
@@ -199,9 +201,63 @@ def _subset_metrics(arm: dict[str, Any], domain_name: str) -> dict[str, Any]:
     }
 
 
+def check_resume(out_dir: Path, args: argparse.Namespace) -> list[int]:
+    """Check provenance before client creation. Rejected attempts remain visible on Dev."""
+    ckpt = json.loads((out_dir / "evolver_v13_ckpt.json").read_text(encoding="utf-8"))
+    if ckpt["schema"] != "M2_V13_PURE_STAGE1_CKPT_V1" or ckpt["host_sha256_locked"] != get_host_sha256():
+        raise ValueError("Unexpected checkpoint or frozen host")
+    for key in ("model", "num_gpu", "num_ctx", "num_predict", "vram_cap_mib",
+                "budget_llm", "budget_eval", "max_steps"):
+        if ckpt[key] != getattr(args, key):
+            raise ValueError(f"Stage 1 configuration mismatch: {key}")
+    history = ckpt["history"]
+    if (ckpt["max_steps"] != 6 or ckpt["next_step"] != 7
+            or [h["step"] for h in history] != list(range(1, 7))):
+        raise ValueError("Incomplete or reordered Stage 1 history")
+    best = out_dir / "m_best_v13.py"
+    if (Path(ckpt["best_code_path"]).resolve() != best.resolve()
+            or hashlib.sha256(best.read_bytes()).hexdigest() != ckpt["best_sha256"]):
+        raise ValueError("Best candidate path or hash mismatch")
+    promoted = [h for h in history if h["promoted"]]
+    if promoted and best.read_bytes() != (out_dir / f"cand_step_{promoted[-1]['step']}.py").read_bytes():
+        raise ValueError("Best candidate differs from last promotion")
+    for key, code in (("m0_metrics", M_0_FAIR_CODE), ("best_metrics", best.read_text(encoding="utf-8"))):
+        metrics = ckpt[key]
+        if (metrics["meta_code_sha256"] != hashlib.sha256(code.encode()).hexdigest()
+                or metrics["host_sha256"] != get_host_sha256() or metrics["n_tasks"] != 24):
+            raise ValueError(f"Train evidence mismatch: {key}")
+    rejected: list[int] = []
+    for h in history:
+        step = h["step"]
+        report = h["isolation_report"]
+        transcript = Path(report["transcript_path"])
+        if h["conversation_id"] not in transcript.parts:
+            raise ValueError(f"Transcript identity mismatch at step {step}")
+        candidate = out_dir / f"cand_step_{step}.py"
+        replay = verify_proposer_transcript(
+            transcript, out_dir / f"outer_prompt_step_{step}.txt",
+            candidate_code_path=candidate if candidate.exists() else None,
+        )
+        if (any(replay[k] != report[k] for k in ("ok", "errors", "expected_prompt_sha256",
+                                                  "extracted_code_sha256", "tool_call_count"))
+                or replay["ok"] != h["isolation_verified"] or (replay["ok"] and not candidate.exists())):
+            raise ValueError(f"Isolation evidence changed at step {step}")
+        if not replay["ok"]:
+            if h["promoted"] or h["fitness"] is not None:
+                raise ValueError(f"Rejected step {step} entered selection")
+            rejected.append(step)
+    if args.mode == "sealed_eval" and rejected:
+        raise PermissionError(f"G-M2-1 unresolved: proposer checks failed at steps {rejected}")
+    if args.mode == "sealed_eval" and any((out_dir / name).exists() for name in (
+        "sealed_eval.started", "cache_stage2_v13_sealed.json", "m2_v13_sealed_120_report.json"
+    )):
+        raise FileExistsError("Prior sealed run detected")
+    return rejected
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Phase M2-v13 Pure 2nd-Order HyperAgents CLI Runner")
-    ap.add_argument("--mode", choices=("smoke", "init", "step", "dev_gate", "sealed_eval"), required=True)
+    ap.add_argument("--mode", choices=("smoke", "init", "step", "preflight", "dev_gate", "sealed_eval"), required=True)
     ap.add_argument("--out-dir", default="sandbox_outputs/m2_v13_pure")
     ap.add_argument("--step", type=int, default=1)
     ap.add_argument("--max-steps", type=int, default=6)
@@ -219,6 +275,17 @@ def main() -> int:
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
+    if args.mode == "init" and (out_dir / "evolver_v13_ckpt.json").exists():
+        raise FileExistsError("Stage 1 checkpoint already exists")
+    if args.mode == "sealed_eval" and not args.allow_sealed_eval:
+        raise PermissionError("Explicit sealed evaluation permission required")
+    if args.mode in ("preflight", "dev_gate", "sealed_eval"):
+        rejected = check_resume(out_dir, args)
+        print(f"M2-v13 rejected_steps={rejected} dev_report={(out_dir / 'stage1_dev_gate_report.json').exists()}")
+        if args.mode == "preflight":
+            return 0
+        if args.mode == "dev_gate" and (out_dir / "stage1_dev_gate_report.json").exists():
+            raise FileExistsError("Dev report already exists; refusing to overwrite")
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_dir / "evolver_v13_ckpt.json"
 
@@ -479,6 +546,8 @@ def main() -> int:
 
             rep = {
                 "schema": "M2_V13_STAGE1_DEV_GATE_V1",
+                "best_sha256": ckpt["best_sha256"],
+                "rejected_steps": rejected,
                 "host_sha256": cur_host_sha,
                 "verdict": gate_verdict,
                 "train_improved": train_improved,
@@ -517,12 +586,16 @@ def main() -> int:
                 raise RuntimeError(f"Stage 1 gate not passed ({dev_rep.get('verdict')}); sealed 120 tasks remain locked")
 
             ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
+            if dev_rep.get("best_sha256") != ckpt["best_sha256"] or dev_rep.get("host_sha256") != get_host_sha256():
+                raise ValueError("Dev report provenance mismatch")
             cur_host_sha = get_host_sha256()
             assert cur_host_sha == ckpt["host_sha256_locked"], "HOST IMMUTABILITY VIOLATION"
             mbest_code = Path(ckpt["best_code_path"]).read_text(encoding="utf-8")
             b_llm = int(ckpt["budget_llm"])
             b_eval = int(ckpt["budget_eval"])
 
+            with (out_dir / "sealed_eval.started").open("x", encoding="utf-8") as marker:
+                marker.write(ckpt["best_sha256"])
             sealed_tasks = load_v13_splits("sealed", allow_sealed_eval=True)
             t0 = time.perf_counter()
             arms = {

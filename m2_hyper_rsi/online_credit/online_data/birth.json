@@ -1,0 +1,23 @@
+{
+  "sha256": "ff27f830fb69b1dd09efeba47a88875f6b2f4480e5c86a74d91543416158f1d9",
+  "payload": {
+    "parent": "context",
+    "roots": "93244c4e5938d40d8bfacb8db23555b6c56481461f93081d06eb9a56164b6957",
+    "children": {
+      "cross": {
+        "context": true,
+        "delay": true,
+        "width": 8,
+        "peak": false,
+        "decay": 0.91
+      },
+      "peak": {
+        "context": true,
+        "delay": false,
+        "width": 16,
+        "peak": true,
+        "decay": 0.91
+      }
+    }
+  }
+}

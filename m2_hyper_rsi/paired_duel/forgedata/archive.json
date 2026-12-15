@@ -1,0 +1,1297 @@
+{
+  "sha256": "2a034e012b5738de1a8b7271450d90f6b9ce7522935935a492b6a5e97eff08b2",
+  "payload": [
+    {
+      "arm": "parent",
+      "step": -1,
+      "edit": {
+        "sample": 0,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "9ed9f4a896db0890eee92e411730ae718ff9d94a4f000dfbed6b21aa7e392b0b",
+      "score": -59.343034,
+      "violations": 8,
+      "feasible": false,
+      "cost": 70.1488,
+      "wall_ms": 1443.658,
+      "elapsed": 1.4826426000072388
+    },
+    {
+      "arm": "parent",
+      "step": -1,
+      "edit": {
+        "sample": 0,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "9ed9f4a896db0890eee92e411730ae718ff9d94a4f000dfbed6b21aa7e392b0b",
+      "score": -56.828948,
+      "violations": 7,
+      "feasible": false,
+      "cost": 63.9488,
+      "wall_ms": 1440.137,
+      "elapsed": 1.4769283000059659
+    },
+    {
+      "arm": "parent",
+      "step": -1,
+      "edit": {
+        "sample": 0,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "9ed9f4a896db0890eee92e411730ae718ff9d94a4f000dfbed6b21aa7e392b0b",
+      "score": -79.459228,
+      "violations": 18,
+      "feasible": false,
+      "cost": 241.788,
+      "wall_ms": 1480.223,
+      "elapsed": 1.5151362999895355
+    },
+    {
+      "arm": "parent",
+      "step": -1,
+      "edit": {
+        "sample": 0,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "9ed9f4a896db0890eee92e411730ae718ff9d94a4f000dfbed6b21aa7e392b0b",
+      "score": -75.229584,
+      "violations": 16,
+      "feasible": false,
+      "cost": 262.009,
+      "wall_ms": 1482.289,
+      "elapsed": 1.516760600003181
+    },
+    {
+      "arm": "neighborhood",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -78.346433,
+      "violations": 13,
+      "feasible": false,
+      "cost": 66.111,
+      "wall_ms": 1436.509,
+      "elapsed": 1.4737297000101535
+    },
+    {
+      "arm": "neighborhood",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -79.607439,
+      "violations": 14,
+      "feasible": false,
+      "cost": 61.9284,
+      "wall_ms": 1427.338,
+      "elapsed": 1.4635527999926126
+    },
+    {
+      "arm": "neighborhood",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -88.709443,
+      "violations": 20,
+      "feasible": false,
+      "cost": 249.119,
+      "wall_ms": 1436.271,
+      "elapsed": 1.4696795000054408
+    },
+    {
+      "arm": "neighborhood",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -91.665351,
+      "violations": 23,
+      "feasible": false,
+      "cost": 242.349,
+      "wall_ms": 1425.632,
+      "elapsed": 1.4590882000047714
+    },
+    {
+      "arm": "flat",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -78.346433,
+      "violations": 13,
+      "feasible": false,
+      "cost": 66.111,
+      "wall_ms": 1432.449,
+      "elapsed": 1.46729200000118
+    },
+    {
+      "arm": "flat",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -79.607439,
+      "violations": 14,
+      "feasible": false,
+      "cost": 61.9284,
+      "wall_ms": 1427.113,
+      "elapsed": 1.4607574999972712
+    },
+    {
+      "arm": "flat",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -88.709443,
+      "violations": 20,
+      "feasible": false,
+      "cost": 249.119,
+      "wall_ms": 1429.599,
+      "elapsed": 1.4638014000083786
+    },
+    {
+      "arm": "flat",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -91.665351,
+      "violations": 23,
+      "feasible": false,
+      "cost": 242.349,
+      "wall_ms": 1429.314,
+      "elapsed": 1.4623897999990731
+    },
+    {
+      "arm": "feedback",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -78.346433,
+      "violations": 13,
+      "feasible": false,
+      "cost": 66.111,
+      "wall_ms": 1439.756,
+      "elapsed": 1.475581200007582
+    },
+    {
+      "arm": "feedback",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -79.607439,
+      "violations": 14,
+      "feasible": false,
+      "cost": 61.9284,
+      "wall_ms": 1433.256,
+      "elapsed": 1.4689265000051819
+    },
+    {
+      "arm": "feedback",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -88.709443,
+      "violations": 20,
+      "feasible": false,
+      "cost": 249.119,
+      "wall_ms": 1437.072,
+      "elapsed": 1.4701500999944983
+    },
+    {
+      "arm": "feedback",
+      "step": 0,
+      "edit": {
+        "sample": 1,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "8f48e54fdf9782207c730bacae60a9c95c9831baab0a38529174b71a0cb5ac2f",
+      "score": -91.665351,
+      "violations": 23,
+      "feasible": false,
+      "cost": 242.349,
+      "wall_ms": 1443.939,
+      "elapsed": 1.4784658000135096
+    },
+    {
+      "arm": "expression",
+      "step": 0,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -55.514193,
+      "violations": 7,
+      "feasible": false,
+      "cost": 65.4032,
+      "wall_ms": 1449.545,
+      "elapsed": 1.489405500004068
+    },
+    {
+      "arm": "expression",
+      "step": 0,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -46.74082,
+      "violations": 6,
+      "feasible": false,
+      "cost": 61.8142,
+      "wall_ms": 1461.155,
+      "elapsed": 1.5067577000008896
+    },
+    {
+      "arm": "expression",
+      "step": 0,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -67.488423,
+      "violations": 14,
+      "feasible": false,
+      "cost": 242.9,
+      "wall_ms": 1526.722,
+      "elapsed": 1.5902587000018684
+    },
+    {
+      "arm": "expression",
+      "step": 0,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -74.314285,
+      "violations": 15,
+      "feasible": false,
+      "cost": 233.874,
+      "wall_ms": 1450.648,
+      "elapsed": 1.4867859999940265
+    },
+    {
+      "arm": "neighborhood",
+      "step": 1,
+      "edit": {
+        "sample": 3,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "7cfdc99beac72a37d440e0c078ee191b85a35c2b10e669c75979b6d93c162514",
+      "score": -60.544629,
+      "violations": 8,
+      "feasible": false,
+      "cost": 59.1758,
+      "wall_ms": 1436.566,
+      "elapsed": 1.4745286999968812
+    },
+    {
+      "arm": "neighborhood",
+      "step": 1,
+      "edit": {
+        "sample": 3,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "7cfdc99beac72a37d440e0c078ee191b85a35c2b10e669c75979b6d93c162514",
+      "score": -58.104845,
+      "violations": 8,
+      "feasible": false,
+      "cost": 58.8634,
+      "wall_ms": 1436.702,
+      "elapsed": 1.4716937000048347
+    },
+    {
+      "arm": "neighborhood",
+      "step": 1,
+      "edit": {
+        "sample": 3,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "7cfdc99beac72a37d440e0c078ee191b85a35c2b10e669c75979b6d93c162514",
+      "score": -86.698771,
+      "violations": 19,
+      "feasible": false,
+      "cost": 236.753,
+      "wall_ms": 1424.517,
+      "elapsed": 1.458549100003438
+    },
+    {
+      "arm": "neighborhood",
+      "step": 1,
+      "edit": {
+        "sample": 3,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "7cfdc99beac72a37d440e0c078ee191b85a35c2b10e669c75979b6d93c162514",
+      "score": -93.806032,
+      "violations": 24,
+      "feasible": false,
+      "cost": 248.639,
+      "wall_ms": 1436.155,
+      "elapsed": 1.4693421999982093
+    },
+    {
+      "arm": "feedback",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -55.514193,
+      "violations": 7,
+      "feasible": false,
+      "cost": 65.4032,
+      "wall_ms": 1430.618,
+      "elapsed": 1.4677185000036843
+    },
+    {
+      "arm": "feedback",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -46.74082,
+      "violations": 6,
+      "feasible": false,
+      "cost": 61.8142,
+      "wall_ms": 1437.579,
+      "elapsed": 1.4756502000091132
+    },
+    {
+      "arm": "feedback",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -67.488423,
+      "violations": 14,
+      "feasible": false,
+      "cost": 242.9,
+      "wall_ms": 1424.841,
+      "elapsed": 1.4591570000047795
+    },
+    {
+      "arm": "feedback",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -74.314285,
+      "violations": 15,
+      "feasible": false,
+      "cost": 233.874,
+      "wall_ms": 1436.159,
+      "elapsed": 1.4697560999920825
+    },
+    {
+      "arm": "flat",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -55.514193,
+      "violations": 7,
+      "feasible": false,
+      "cost": 65.4032,
+      "wall_ms": 1437.51,
+      "elapsed": 1.4717821999947773
+    },
+    {
+      "arm": "flat",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -49.842393,
+      "violations": 6,
+      "feasible": false,
+      "cost": 64.253,
+      "wall_ms": 1446.657,
+      "elapsed": 1.4866502000077162
+    },
+    {
+      "arm": "flat",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -67.488423,
+      "violations": 14,
+      "feasible": false,
+      "cost": 242.9,
+      "wall_ms": 1460.608,
+      "elapsed": 1.5056801000027917
+    },
+    {
+      "arm": "flat",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "7c64e58b757d7c3aaa01a58f08357d393ec3a104d5dc8c6768a60876d40d268b",
+      "score": -74.314285,
+      "violations": 15,
+      "feasible": false,
+      "cost": 233.874,
+      "wall_ms": 1445.535,
+      "elapsed": 1.482388800010085
+    },
+    {
+      "arm": "expression",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 2,
+        "weight": 1
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "e38eee47290db8fb77097db0e38b1bd12031b20cb375cbe55ffe22c3286257d6",
+      "score": -43.447456,
+      "violations": 6,
+      "feasible": false,
+      "cost": 62.4206,
+      "wall_ms": 1440.913,
+      "elapsed": 1.483589600000414
+    },
+    {
+      "arm": "expression",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 2,
+        "weight": 1
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "e38eee47290db8fb77097db0e38b1bd12031b20cb375cbe55ffe22c3286257d6",
+      "score": -32.294313,
+      "violations": 4,
+      "feasible": false,
+      "cost": 69.3197,
+      "wall_ms": 1435.119,
+      "elapsed": 1.4769147999904817
+    },
+    {
+      "arm": "expression",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 2,
+        "weight": 1
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "e38eee47290db8fb77097db0e38b1bd12031b20cb375cbe55ffe22c3286257d6",
+      "score": -78.804979,
+      "violations": 17,
+      "feasible": false,
+      "cost": 229.005,
+      "wall_ms": 1435.724,
+      "elapsed": 1.475018800003454
+    },
+    {
+      "arm": "expression",
+      "step": 1,
+      "edit": {
+        "sample": 0,
+        "tenure": 2,
+        "weight": 1
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "e38eee47290db8fb77097db0e38b1bd12031b20cb375cbe55ffe22c3286257d6",
+      "score": -74.804293,
+      "violations": 16,
+      "feasible": false,
+      "cost": 244.129,
+      "wall_ms": 1458.933,
+      "elapsed": 1.4973892999987584
+    },
+    {
+      "arm": "neighborhood",
+      "step": 2,
+      "edit": {
+        "sample": 6,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "63bb603b804f36710a054ea1a23bae47d4593ced462be2972e7c1b8b172b905e",
+      "score": -61.710711,
+      "violations": 9,
+      "feasible": false,
+      "cost": 64.9418,
+      "wall_ms": 1434.543,
+      "elapsed": 1.471301500001573
+    },
+    {
+      "arm": "neighborhood",
+      "step": 2,
+      "edit": {
+        "sample": 6,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "63bb603b804f36710a054ea1a23bae47d4593ced462be2972e7c1b8b172b905e",
+      "score": -51.324774,
+      "violations": 6,
+      "feasible": false,
+      "cost": 58.2931,
+      "wall_ms": 1430.147,
+      "elapsed": 1.4653380000090692
+    },
+    {
+      "arm": "neighborhood",
+      "step": 2,
+      "edit": {
+        "sample": 6,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "63bb603b804f36710a054ea1a23bae47d4593ced462be2972e7c1b8b172b905e",
+      "score": -87.81592,
+      "violations": 20,
+      "feasible": false,
+      "cost": 241.083,
+      "wall_ms": 1424.785,
+      "elapsed": 1.4592436000093585
+    },
+    {
+      "arm": "neighborhood",
+      "step": 2,
+      "edit": {
+        "sample": 6,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "63bb603b804f36710a054ea1a23bae47d4593ced462be2972e7c1b8b172b905e",
+      "score": -86.885353,
+      "violations": 18,
+      "feasible": false,
+      "cost": 252.59,
+      "wall_ms": 1429.443,
+      "elapsed": 1.4651537999889115
+    },
+    {
+      "arm": "feedback",
+      "step": 2,
+      "edit": {
+        "sample": 3,
+        "tenure": 1,
+        "weight": 1
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "a6c48e9ff915e143ced832ee9a73edbfe297fca66cc5c84191eabe34979b1225",
+      "score": -49.842393,
+      "violations": 6,
+      "feasible": false,
+      "cost": 61.5358,
+      "wall_ms": 1438.686,
+      "elapsed": 1.4740278000099352
+    },
+    {
+      "arm": "feedback",
+      "step": 2,
+      "edit": {
+        "sample": 3,
+        "tenure": 1,
+        "weight": 1
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "a6c48e9ff915e143ced832ee9a73edbfe297fca66cc5c84191eabe34979b1225",
+      "score": -43.447456,
+      "violations": 5,
+      "feasible": false,
+      "cost": 58.7904,
+      "wall_ms": 1435.63,
+      "elapsed": 1.4759308000066085
+    },
+    {
+      "arm": "feedback",
+      "step": 2,
+      "edit": {
+        "sample": 3,
+        "tenure": 1,
+        "weight": 1
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "a6c48e9ff915e143ced832ee9a73edbfe297fca66cc5c84191eabe34979b1225",
+      "score": -90.646168,
+      "violations": 21,
+      "feasible": false,
+      "cost": 225.384,
+      "wall_ms": 1432.147,
+      "elapsed": 1.4658074999897508
+    },
+    {
+      "arm": "feedback",
+      "step": 2,
+      "edit": {
+        "sample": 3,
+        "tenure": 1,
+        "weight": 1
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "a6c48e9ff915e143ced832ee9a73edbfe297fca66cc5c84191eabe34979b1225",
+      "score": -93.314082,
+      "violations": 24,
+      "feasible": false,
+      "cost": 225.09,
+      "wall_ms": 1457.02,
+      "elapsed": 1.4951504000055138
+    },
+    {
+      "arm": "flat",
+      "step": 2,
+      "edit": {
+        "sample": 3,
+        "tenure": 2,
+        "weight": 1
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "5a9d264b9e7cca0d242ec103c8f57fdb1c4c8d796ce888ad37d2ff6e2d8db930",
+      "score": -45.118836,
+      "violations": 6,
+      "feasible": false,
+      "cost": 63.9565,
+      "wall_ms": 1437.199,
+      "elapsed": 1.4783963999943808
+    },
+    {
+      "arm": "flat",
+      "step": 2,
+      "edit": {
+        "sample": 3,
+        "tenure": 2,
+        "weight": 1
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "5a9d264b9e7cca0d242ec103c8f57fdb1c4c8d796ce888ad37d2ff6e2d8db930",
+      "score": -52.763345,
+      "violations": 7,
+      "feasible": false,
+      "cost": 57.5184,
+      "wall_ms": 1446.46,
+      "elapsed": 1.4846901999990223
+    },
+    {
+      "arm": "flat",
+      "step": 2,
+      "edit": {
+        "sample": 3,
+        "tenure": 2,
+        "weight": 1
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "5a9d264b9e7cca0d242ec103c8f57fdb1c4c8d796ce888ad37d2ff6e2d8db930",
+      "score": -87.079425,
+      "violations": 18,
+      "feasible": false,
+      "cost": 235.082,
+      "wall_ms": 1462.182,
+      "elapsed": 1.5063489000021946
+    },
+    {
+      "arm": "flat",
+      "step": 2,
+      "edit": {
+        "sample": 3,
+        "tenure": 2,
+        "weight": 1
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "5a9d264b9e7cca0d242ec103c8f57fdb1c4c8d796ce888ad37d2ff6e2d8db930",
+      "score": -84.470213,
+      "violations": 17,
+      "feasible": false,
+      "cost": 239.868,
+      "wall_ms": 1465.334,
+      "elapsed": 1.5046502999903169
+    },
+    {
+      "arm": "expression",
+      "step": 2,
+      "edit": {
+        "sample": 0,
+        "tenure": 3,
+        "weight": 2
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "e5196a46c939a06ac143a7744e46c163814394115c697eca31851b5479c978ef",
+      "score": -48.314867,
+      "violations": 6,
+      "feasible": false,
+      "cost": 67.0041,
+      "wall_ms": 1426.952,
+      "elapsed": 1.4625266999937594
+    },
+    {
+      "arm": "expression",
+      "step": 2,
+      "edit": {
+        "sample": 0,
+        "tenure": 3,
+        "weight": 2
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "e5196a46c939a06ac143a7744e46c163814394115c697eca31851b5479c978ef",
+      "score": -48.314867,
+      "violations": 6,
+      "feasible": false,
+      "cost": 58.922,
+      "wall_ms": 1432.487,
+      "elapsed": 1.4671054999926127
+    },
+    {
+      "arm": "expression",
+      "step": 2,
+      "edit": {
+        "sample": 0,
+        "tenure": 3,
+        "weight": 2
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "e5196a46c939a06ac143a7744e46c163814394115c697eca31851b5479c978ef",
+      "score": -79.60997,
+      "violations": 17,
+      "feasible": false,
+      "cost": 239.406,
+      "wall_ms": 1452.995,
+      "elapsed": 1.4875700999982655
+    },
+    {
+      "arm": "expression",
+      "step": 2,
+      "edit": {
+        "sample": 0,
+        "tenure": 3,
+        "weight": 2
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "e5196a46c939a06ac143a7744e46c163814394115c697eca31851b5479c978ef",
+      "score": -68.146843,
+      "violations": 13,
+      "feasible": false,
+      "cost": 248.226,
+      "wall_ms": 1452.33,
+      "elapsed": 1.4864492000051541
+    },
+    {
+      "arm": "expression",
+      "step": 3,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 3
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "18893eff02aa27c90afea12b6c9e2f3031b4770fdee68e40e1aa3f8b0cfc95fd",
+      "score": -45.118836,
+      "violations": 5,
+      "feasible": false,
+      "cost": 57.0934,
+      "wall_ms": 1453.587,
+      "elapsed": 1.48966069999733
+    },
+    {
+      "arm": "expression",
+      "step": 3,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 3
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "18893eff02aa27c90afea12b6c9e2f3031b4770fdee68e40e1aa3f8b0cfc95fd",
+      "score": -38.121661,
+      "violations": 4,
+      "feasible": false,
+      "cost": 57.4406,
+      "wall_ms": 1425.504,
+      "elapsed": 1.4604976000118768
+    },
+    {
+      "arm": "expression",
+      "step": 3,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 3
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "18893eff02aa27c90afea12b6c9e2f3031b4770fdee68e40e1aa3f8b0cfc95fd",
+      "score": -79.038981,
+      "violations": 17,
+      "feasible": false,
+      "cost": 237.402,
+      "wall_ms": 1459.464,
+      "elapsed": 1.4936710000038147
+    },
+    {
+      "arm": "expression",
+      "step": 3,
+      "edit": {
+        "sample": 0,
+        "tenure": 1,
+        "weight": 3
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "18893eff02aa27c90afea12b6c9e2f3031b4770fdee68e40e1aa3f8b0cfc95fd",
+      "score": -75.03137,
+      "violations": 16,
+      "feasible": false,
+      "cost": 239.569,
+      "wall_ms": 1451.837,
+      "elapsed": 1.485148299994762
+    },
+    {
+      "arm": "neighborhood",
+      "step": 3,
+      "edit": {
+        "sample": 12,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "81bb4037b3d7408ead787cc77b58992c26376a4a295c4a7d8ca53d69cf44de16",
+      "score": -55.514193,
+      "violations": 7,
+      "feasible": false,
+      "cost": 57.7387,
+      "wall_ms": 1421.044,
+      "elapsed": 1.4564429000020027
+    },
+    {
+      "arm": "neighborhood",
+      "step": 3,
+      "edit": {
+        "sample": 12,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "81bb4037b3d7408ead787cc77b58992c26376a4a295c4a7d8ca53d69cf44de16",
+      "score": -52.763345,
+      "violations": 7,
+      "feasible": false,
+      "cost": 56.0377,
+      "wall_ms": 1445.99,
+      "elapsed": 1.481345499996678
+    },
+    {
+      "arm": "neighborhood",
+      "step": 3,
+      "edit": {
+        "sample": 12,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "81bb4037b3d7408ead787cc77b58992c26376a4a295c4a7d8ca53d69cf44de16",
+      "score": -93.339662,
+      "violations": 23,
+      "feasible": false,
+      "cost": 257.942,
+      "wall_ms": 1447.589,
+      "elapsed": 1.4853511999972397
+    },
+    {
+      "arm": "neighborhood",
+      "step": 3,
+      "edit": {
+        "sample": 12,
+        "tenure": 0,
+        "weight": 0
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "81bb4037b3d7408ead787cc77b58992c26376a4a295c4a7d8ca53d69cf44de16",
+      "score": -89.631257,
+      "violations": 21,
+      "feasible": false,
+      "cost": 214.34,
+      "wall_ms": 1449.918,
+      "elapsed": 1.4862456999981077
+    },
+    {
+      "arm": "flat",
+      "step": 3,
+      "edit": {
+        "sample": 6,
+        "tenure": 3,
+        "weight": 2
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "bb953ed2ef5efa1e2dedceed124599b51a1de18dd23c325f390488ca5769c903",
+      "score": -55.514193,
+      "violations": 7,
+      "feasible": false,
+      "cost": 58.1878,
+      "wall_ms": 1440.586,
+      "elapsed": 1.4801651000016136
+    },
+    {
+      "arm": "flat",
+      "step": 3,
+      "edit": {
+        "sample": 6,
+        "tenure": 3,
+        "weight": 2
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "bb953ed2ef5efa1e2dedceed124599b51a1de18dd23c325f390488ca5769c903",
+      "score": -41.725175,
+      "violations": 5,
+      "feasible": false,
+      "cost": 58.5653,
+      "wall_ms": 1471.489,
+      "elapsed": 1.5143481999984942
+    },
+    {
+      "arm": "flat",
+      "step": 3,
+      "edit": {
+        "sample": 6,
+        "tenure": 3,
+        "weight": 2
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "bb953ed2ef5efa1e2dedceed124599b51a1de18dd23c325f390488ca5769c903",
+      "score": -71.61121,
+      "violations": 13,
+      "feasible": false,
+      "cost": 275.139,
+      "wall_ms": 1446.23,
+      "elapsed": 1.4855591999948956
+    },
+    {
+      "arm": "flat",
+      "step": 3,
+      "edit": {
+        "sample": 6,
+        "tenure": 3,
+        "weight": 2
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "bb953ed2ef5efa1e2dedceed124599b51a1de18dd23c325f390488ca5769c903",
+      "score": -89.158266,
+      "violations": 21,
+      "feasible": false,
+      "cost": 235.41,
+      "wall_ms": 1444.338,
+      "elapsed": 1.481962099991506
+    },
+    {
+      "arm": "feedback",
+      "step": 3,
+      "edit": {
+        "sample": 6,
+        "tenure": 1,
+        "weight": 2
+      },
+      "task": 2,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "d0c4c6a00356671b4d223e2aaea8e05e6a18ece5cb1c8aec7c37768dcd2da8d4",
+      "score": -54.159399,
+      "violations": 7,
+      "feasible": false,
+      "cost": 65.6618,
+      "wall_ms": 1428.144,
+      "elapsed": 1.465084299998125
+    },
+    {
+      "arm": "feedback",
+      "step": 3,
+      "edit": {
+        "sample": 6,
+        "tenure": 1,
+        "weight": 2
+      },
+      "task": 2,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "d0c4c6a00356671b4d223e2aaea8e05e6a18ece5cb1c8aec7c37768dcd2da8d4",
+      "score": -36.237185,
+      "violations": 4,
+      "feasible": false,
+      "cost": 64.7285,
+      "wall_ms": 1436.309,
+      "elapsed": 1.4718935999990208
+    },
+    {
+      "arm": "feedback",
+      "step": 3,
+      "edit": {
+        "sample": 6,
+        "tenure": 1,
+        "weight": 2
+      },
+      "task": 3,
+      "seed": 1319,
+      "budget": 1.5,
+      "code": "d0c4c6a00356671b4d223e2aaea8e05e6a18ece5cb1c8aec7c37768dcd2da8d4",
+      "score": -78.755305,
+      "violations": 17,
+      "feasible": false,
+      "cost": 252.959,
+      "wall_ms": 1440.928,
+      "elapsed": 1.4749496000004
+    },
+    {
+      "arm": "feedback",
+      "step": 3,
+      "edit": {
+        "sample": 6,
+        "tenure": 1,
+        "weight": 2
+      },
+      "task": 3,
+      "seed": 1327,
+      "budget": 1.5,
+      "code": "d0c4c6a00356671b4d223e2aaea8e05e6a18ece5cb1c8aec7c37768dcd2da8d4",
+      "score": -83.339247,
+      "violations": 18,
+      "feasible": false,
+      "cost": 242.241,
+      "wall_ms": 1431.603,
+      "elapsed": 1.4673776999989059
+    }
+  ]
+}

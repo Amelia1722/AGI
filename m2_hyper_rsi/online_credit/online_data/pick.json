@@ -1,0 +1,8 @@
+{
+  "sha256": "2962223e7080d1aed90a702fca79781d21d2ffca93b3427b5f0de3c2704a34f3",
+  "payload": {
+    "parent": "context",
+    "winner": "peak",
+    "children": "050218958e72a91ed560eb001360292c56c31a4f9ffdf318d5c7485826c995a0"
+  }
+}

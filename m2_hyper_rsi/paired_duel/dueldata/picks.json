@@ -1,0 +1,129 @@
+{
+  "sha256": "41e008b7323b74b6a9008ac9aa18357cd8c5221db1d34ae418b13e2f797f9c02",
+  "payload": {
+    "model": "e58d1ea753e697906d0a2f0e54d665dfbfa8ef41d879f0ba30fe8728137e29ed",
+    "anchor": "e8ec774a3ca140d642515c42caa1e17f09ce907e2b813f862521f94fbf28ddf1",
+    "picks": [
+      {
+        "seed": 732503,
+        "task": 0,
+        "arm": "f1"
+      },
+      {
+        "seed": 732503,
+        "task": 1,
+        "arm": "f1"
+      },
+      {
+        "seed": 732503,
+        "task": 2,
+        "arm": "h2"
+      },
+      {
+        "seed": 732503,
+        "task": 3,
+        "arm": "h2"
+      },
+      {
+        "seed": 732509,
+        "task": 0,
+        "arm": "f1"
+      },
+      {
+        "seed": 732509,
+        "task": 1,
+        "arm": "f1"
+      },
+      {
+        "seed": 732509,
+        "task": 2,
+        "arm": "h2"
+      },
+      {
+        "seed": 732509,
+        "task": 3,
+        "arm": "h2"
+      },
+      {
+        "seed": 732521,
+        "task": 0,
+        "arm": "f1"
+      },
+      {
+        "seed": 732521,
+        "task": 1,
+        "arm": "f1"
+      },
+      {
+        "seed": 732521,
+        "task": 2,
+        "arm": "h2"
+      },
+      {
+        "seed": 732521,
+        "task": 3,
+        "arm": "h2"
+      },
+      {
+        "seed": 732533,
+        "task": 0,
+        "arm": "f1"
+      },
+      {
+        "seed": 732533,
+        "task": 1,
+        "arm": "f1"
+      },
+      {
+        "seed": 732533,
+        "task": 2,
+        "arm": "h2"
+      },
+      {
+        "seed": 732533,
+        "task": 3,
+        "arm": "h2"
+      },
+      {
+        "seed": 732541,
+        "task": 0,
+        "arm": "f1"
+      },
+      {
+        "seed": 732541,
+        "task": 1,
+        "arm": "f1"
+      },
+      {
+        "seed": 732541,
+        "task": 2,
+        "arm": "h2"
+      },
+      {
+        "seed": 732541,
+        "task": 3,
+        "arm": "h2"
+      },
+      {
+        "seed": 732553,
+        "task": 0,
+        "arm": "f1"
+      },
+      {
+        "seed": 732553,
+        "task": 1,
+        "arm": "f1"
+      },
+      {
+        "seed": 732553,
+        "task": 2,
+        "arm": "h2"
+      },
+      {
+        "seed": 732553,
+        "task": 3,
+        "arm": "h2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "sha256": "cfc24894e766c943560521fc60baf80025ba7badbc2c5bce0ae481c511d84af3",
+  "payload": [
+    {
+      "gpu": 1557,
+      "task": 0,
+      "seed": 873701,
+      "hash": "ee316aa806a66da2ab186a4b2862e8fe0c5e0fcb3a7732b7bc56bfa5eb3fab63",
+      "elapsed": 4.5845845000003465,
+      "wall_ms": 4536.28,
+      "counts": [
+        4,
+        3,
+        102,
+        0,
+        59,
+        43,
+        102,
+        0,
+        102,
+        0
+      ]
+    },
+    {
+      "gpu": 1557,
+      "task": 1,
+      "seed": 873701,
+      "hash": "ee316aa806a66da2ab186a4b2862e8fe0c5e0fcb3a7732b7bc56bfa5eb3fab63",
+      "elapsed": 4.571877599999425,
+      "wall_ms": 4527.475,
+      "counts": [
+        2,
+        1,
+        22,
+        0,
+        11,
+        11,
+        22,
+        0,
+        22,
+        0
+      ]
+    },
+    {
+      "gpu": 1557,
+      "task": 2,
+      "seed": 873701,
+      "hash": "ee316aa806a66da2ab186a4b2862e8fe0c5e0fcb3a7732b7bc56bfa5eb3fab63",
+      "elapsed": 4.589022900006967,
+      "wall_ms": 4543.592,
+      "counts": [
+        0,
+        2,
+        6228,
+        0,
+        5983,
+        245,
+        6135,
+        0,
+        3079,
+        0
+      ]
+    },
+    {
+      "gpu": 1557,
+      "task": 3,
+      "seed": 873701,
+      "hash": "ee316aa806a66da2ab186a4b2862e8fe0c5e0fcb3a7732b7bc56bfa5eb3fab63",
+      "elapsed": 4.5898085000080755,
+      "wall_ms": 4543.472,
+      "counts": [
+        0,
+        1,
+        2752,
+        0,
+        2631,
+        121,
+        2730,
+        0,
+        1208,
+        0
+      ]
+    }
+  ]
+}

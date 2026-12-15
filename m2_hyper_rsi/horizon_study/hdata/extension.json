@@ -1,0 +1,13 @@
+{
+  "sha256": "565c8cfcba4f358295dfeedb6b097ce6b8280bafbf2403cf962326a17d12bde1",
+  "payload": {
+    "locked": {
+      "baseline.py": "299fd8d08e9b1f522c9495bb5572aa35d4061589fe81184b7674ea0bbb64b2d8",
+      "hmodel.py": "5736522fbb3116698814cd16cb127d5f472bd2b623041a219a242ae74560e0d1",
+      "bridge.py": "0a224eff4f2771a6defc688c11f2c6821c5cae88462aa3587c5d5ddc25b4018a"
+    },
+    "contract": "9d6796d49f0729cd713b248eaa8583d5c33cd306c8be3b2337fb60ea3b2cbc32",
+    "gate": "b883da019a832a483ce7fa2312a87ba074afdbab18e0d60aced91410bb986dc2",
+    "rule": "Adaptive vs each arm on both parents: mean >1, each task >=-1, 5/6 seed wins and no feasibility loss. No selection after first parent. Step1 uses identical frozen parameter values and decision code. Train only."
+  }
+}

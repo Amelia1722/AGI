@@ -1,0 +1,3269 @@
+{
+  "sha256": "9507f63bc876e71d2a50458bda8c7a9a452895d028a0d1f3b6760493f6894fc5",
+  "payload": [
+    {
+      "pair": 973001,
+      "arm": "native",
+      "gpu": 1637,
+      "task": 0,
+      "seed": 973001,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.508000100002391,
+      "wall_ms": 4474.005,
+      "evidence": {
+        "score": 38.682469,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -949.816
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "native",
+      "gpu": 1637,
+      "task": 1,
+      "seed": 973001,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.506586800009245,
+      "wall_ms": 4472.875,
+      "evidence": {
+        "score": 59.782263,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1704.938
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "native",
+      "gpu": 1637,
+      "task": 2,
+      "seed": 973001,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.496218900007079,
+      "wall_ms": 4463.515,
+      "evidence": {
+        "score": -54.159399,
+        "violations": 7,
+        "violation_mag": 6.0,
+        "feasible": false,
+        "cost": 59.0787
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "native",
+      "gpu": 1637,
+      "task": 3,
+      "seed": 973001,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.495575699998881,
+      "wall_ms": 4463.49,
+      "evidence": {
+        "score": -81.497295,
+        "violations": 17,
+        "violation_mag": 11.120888,
+        "feasible": false,
+        "cost": 256.751
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "decay",
+      "gpu": 1674,
+      "task": 0,
+      "seed": 973001,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.517156000001705,
+      "wall_ms": 4476.189,
+      "evidence": {
+        "score": 42.680467,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1017.272
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "decay",
+      "gpu": 1674,
+      "task": 1,
+      "seed": 973001,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.5171704999957,
+      "wall_ms": 4470.327,
+      "evidence": {
+        "score": 59.505324,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1689.129
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "decay",
+      "gpu": 1674,
+      "task": 2,
+      "seed": 973001,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.519011299998965,
+      "wall_ms": 4478.845,
+      "evidence": {
+        "score": -45.118836,
+        "violations": 6,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 59.863
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "decay",
+      "gpu": 1674,
+      "task": 3,
+      "seed": 973001,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.512167099994258,
+      "wall_ms": 4473.659,
+      "evidence": {
+        "score": -77.009367,
+        "violations": 14,
+        "violation_mag": 10.501389,
+        "feasible": false,
+        "cost": 246.603
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "uniform",
+      "gpu": 1679,
+      "task": 0,
+      "seed": 973001,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.518378000007942,
+      "wall_ms": 4482.948,
+      "evidence": {
+        "score": 41.665084,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1000.14
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "uniform",
+      "gpu": 1679,
+      "task": 1,
+      "seed": 973001,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.521580500004347,
+      "wall_ms": 4485.532,
+      "evidence": {
+        "score": 60.095446,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1722.816
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "uniform",
+      "gpu": 1679,
+      "task": 2,
+      "seed": 973001,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.5084008000121685,
+      "wall_ms": 4474.53,
+      "evidence": {
+        "score": -36.237185,
+        "violations": 4,
+        "violation_mag": 3.5,
+        "feasible": false,
+        "cost": 54.9867
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "uniform",
+      "gpu": 1679,
+      "task": 3,
+      "seed": 973001,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.51295439999376,
+      "wall_ms": 4479.646,
+      "evidence": {
+        "score": -66.989555,
+        "violations": 12,
+        "violation_mag": 6.472436,
+        "feasible": false,
+        "cost": 246.503
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "stale",
+      "gpu": 1758,
+      "task": 0,
+      "seed": 973001,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.499041100003524,
+      "wall_ms": 4459.879,
+      "evidence": {
+        "score": 42.680467,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1017.272
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "stale",
+      "gpu": 1758,
+      "task": 1,
+      "seed": 973001,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.5051862000109395,
+      "wall_ms": 4460.415,
+      "evidence": {
+        "score": 59.43238,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1684.965
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "stale",
+      "gpu": 1758,
+      "task": 2,
+      "seed": 973001,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.507165000002715,
+      "wall_ms": 4468.649,
+      "evidence": {
+        "score": -49.842393,
+        "violations": 7,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 58.1839
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "stale",
+      "gpu": 1758,
+      "task": 3,
+      "seed": 973001,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.501835799994296,
+      "wall_ms": 4468.404,
+      "evidence": {
+        "score": -77.009367,
+        "violations": 14,
+        "violation_mag": 10.501389,
+        "feasible": false,
+        "cost": 246.603
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "gate",
+      "gpu": 1766,
+      "task": 0,
+      "seed": 973001,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.508569400000852,
+      "wall_ms": 4474.414,
+      "evidence": {
+        "score": 43.023156,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1023.054
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "gate",
+      "gpu": 1766,
+      "task": 1,
+      "seed": 973001,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.513663899997482,
+      "wall_ms": 4475.369,
+      "evidence": {
+        "score": 60.156057,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1726.276
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "gate",
+      "gpu": 1766,
+      "task": 2,
+      "seed": 973001,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.503942199997255,
+      "wall_ms": 4468.649,
+      "evidence": {
+        "score": -41.725175,
+        "violations": 5,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 65.9748
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "gate",
+      "gpu": 1766,
+      "task": 3,
+      "seed": 973001,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.508554300002288,
+      "wall_ms": 4472.59,
+      "evidence": {
+        "score": -69.070026,
+        "violations": 13,
+        "violation_mag": 6.557407,
+        "feasible": false,
+        "cost": 245.233
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "short",
+      "gpu": 1654,
+      "task": 0,
+      "seed": 973001,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.509933100009221,
+      "wall_ms": 4473.987,
+      "evidence": {
+        "score": 37.278997,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -926.136
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "short",
+      "gpu": 1654,
+      "task": 1,
+      "seed": 973001,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.508776999995462,
+      "wall_ms": 4473.588,
+      "evidence": {
+        "score": 59.43238,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1684.965
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "short",
+      "gpu": 1654,
+      "task": 2,
+      "seed": 973001,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.508385299996007,
+      "wall_ms": 4473.392,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 56.9446
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "short",
+      "gpu": 1654,
+      "task": 3,
+      "seed": 973001,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.506323499997961,
+      "wall_ms": 4473.514,
+      "evidence": {
+        "score": -76.350174,
+        "violations": 15,
+        "violation_mag": 9.03024,
+        "feasible": false,
+        "cost": 242.548
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "adaptive",
+      "gpu": 1736,
+      "task": 0,
+      "seed": 973001,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.547193399994285,
+      "wall_ms": 4500.685,
+      "evidence": {
+        "score": 43.023156,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1023.054
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "adaptive",
+      "gpu": 1736,
+      "task": 1,
+      "seed": 973001,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.540254899999127,
+      "wall_ms": 4500.522,
+      "evidence": {
+        "score": 60.095446,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1722.816
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "adaptive",
+      "gpu": 1736,
+      "task": 2,
+      "seed": 973001,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.537035000001197,
+      "wall_ms": 4492.162,
+      "evidence": {
+        "score": -39.950442,
+        "violations": 5,
+        "violation_mag": 3.5,
+        "feasible": false,
+        "cost": 57.9574
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "adaptive",
+      "gpu": 1736,
+      "task": 3,
+      "seed": 973001,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.53710209998826,
+      "wall_ms": 4496.216,
+      "evidence": {
+        "score": -69.237965,
+        "violations": 11,
+        "violation_mag": 8.648148,
+        "feasible": false,
+        "cost": 241.739
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "fixed",
+      "gpu": 1730,
+      "task": 0,
+      "seed": 973001,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.550536300012027,
+      "wall_ms": 4504.374,
+      "evidence": {
+        "score": 37.278997,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -926.136
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "fixed",
+      "gpu": 1730,
+      "task": 1,
+      "seed": 973001,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.54460010000912,
+      "wall_ms": 4500.619,
+      "evidence": {
+        "score": 59.43238,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1684.965
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "fixed",
+      "gpu": 1730,
+      "task": 2,
+      "seed": 973001,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.538594600002398,
+      "wall_ms": 4499.359,
+      "evidence": {
+        "score": -36.237185,
+        "violations": 4,
+        "violation_mag": 3.5,
+        "feasible": false,
+        "cost": 59.603
+      }
+    },
+    {
+      "pair": 973001,
+      "arm": "fixed",
+      "gpu": 1730,
+      "task": 3,
+      "seed": 973001,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.535321000003023,
+      "wall_ms": 4500.123,
+      "evidence": {
+        "score": -70.829582,
+        "violations": 14,
+        "violation_mag": 6.533585,
+        "feasible": false,
+        "cost": 247.244
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "gate",
+      "gpu": 1738,
+      "task": 0,
+      "seed": 973013,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.506104499989306,
+      "wall_ms": 4466.69,
+      "evidence": {
+        "score": 38.076274,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -939.588
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "gate",
+      "gpu": 1738,
+      "task": 1,
+      "seed": 973013,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.510243299999274,
+      "wall_ms": 4469.945,
+      "evidence": {
+        "score": 47.66359,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1013.146
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "gate",
+      "gpu": 1738,
+      "task": 2,
+      "seed": 973013,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.507974899999681,
+      "wall_ms": 4468.497,
+      "evidence": {
+        "score": -41.725175,
+        "violations": 5,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 62.6014
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "gate",
+      "gpu": 1738,
+      "task": 3,
+      "seed": 973013,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.4903530000010505,
+      "wall_ms": 4457.319,
+      "evidence": {
+        "score": -63.281222,
+        "violations": 12,
+        "violation_mag": 4.698031,
+        "feasible": false,
+        "cost": 230.799
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "adaptive",
+      "gpu": 1668,
+      "task": 0,
+      "seed": 973013,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.500413200003095,
+      "wall_ms": 4460.515,
+      "evidence": {
+        "score": 38.036564,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -938.918
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "adaptive",
+      "gpu": 1668,
+      "task": 1,
+      "seed": 973013,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.5106832000019494,
+      "wall_ms": 4475.647,
+      "evidence": {
+        "score": 47.66359,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1013.146
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "adaptive",
+      "gpu": 1668,
+      "task": 2,
+      "seed": 973013,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.509882199999993,
+      "wall_ms": 4469.951,
+      "evidence": {
+        "score": -48.314867,
+        "violations": 6,
+        "violation_mag": 5.0,
+        "feasible": false,
+        "cost": 59.2031
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "adaptive",
+      "gpu": 1668,
+      "task": 3,
+      "seed": 973013,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.504578299995046,
+      "wall_ms": 4467.014,
+      "evidence": {
+        "score": -64.086733,
+        "violations": 13,
+        "violation_mag": 4.067723,
+        "feasible": false,
+        "cost": 257.542
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "uniform",
+      "gpu": 1694,
+      "task": 0,
+      "seed": 973013,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.510787899998832,
+      "wall_ms": 4470.237,
+      "evidence": {
+        "score": 40.617992,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -982.473
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "uniform",
+      "gpu": 1694,
+      "task": 1,
+      "seed": 973013,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.526942699987558,
+      "wall_ms": 4483.597,
+      "evidence": {
+        "score": 47.66359,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1013.146
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "uniform",
+      "gpu": 1694,
+      "task": 2,
+      "seed": 973013,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.51565830000618,
+      "wall_ms": 4473.739,
+      "evidence": {
+        "score": -48.314867,
+        "violations": 6,
+        "violation_mag": 5.0,
+        "feasible": false,
+        "cost": 64.6544
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "uniform",
+      "gpu": 1694,
+      "task": 3,
+      "seed": 973013,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.514162999999826,
+      "wall_ms": 4471.888,
+      "evidence": {
+        "score": -67.274509,
+        "violations": 13,
+        "violation_mag": 5.616931,
+        "feasible": false,
+        "cost": 246.55
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "decay",
+      "gpu": 1694,
+      "task": 0,
+      "seed": 973013,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.522214800002985,
+      "wall_ms": 4482.145,
+      "evidence": {
+        "score": 42.211122,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1009.353
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "decay",
+      "gpu": 1694,
+      "task": 1,
+      "seed": 973013,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.529352099998505,
+      "wall_ms": 4488.029,
+      "evidence": {
+        "score": 47.66359,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1013.146
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "decay",
+      "gpu": 1694,
+      "task": 2,
+      "seed": 973013,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.531627399992431,
+      "wall_ms": 4493.783,
+      "evidence": {
+        "score": -46.74082,
+        "violations": 6,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 60.2737
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "decay",
+      "gpu": 1694,
+      "task": 3,
+      "seed": 973013,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.513425199998892,
+      "wall_ms": 4478.309,
+      "evidence": {
+        "score": -79.930695,
+        "violations": 16,
+        "violation_mag": 10.766311,
+        "feasible": false,
+        "cost": 246.743
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "stale",
+      "gpu": 1694,
+      "task": 0,
+      "seed": 973013,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.535254599992186,
+      "wall_ms": 4492.046,
+      "evidence": {
+        "score": 42.211122,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1009.353
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "stale",
+      "gpu": 1694,
+      "task": 1,
+      "seed": 973013,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.546269099999336,
+      "wall_ms": 4499.574,
+      "evidence": {
+        "score": 47.66359,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1013.146
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "stale",
+      "gpu": 1694,
+      "task": 2,
+      "seed": 973013,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.5350324000028195,
+      "wall_ms": 4493.518,
+      "evidence": {
+        "score": -39.950442,
+        "violations": 5,
+        "violation_mag": 3.5,
+        "feasible": false,
+        "cost": 56.4193
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "stale",
+      "gpu": 1694,
+      "task": 3,
+      "seed": 973013,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.534489100013161,
+      "wall_ms": 4492.71,
+      "evidence": {
+        "score": -69.309303,
+        "violations": 13,
+        "violation_mag": 6.686844,
+        "feasible": false,
+        "cost": 242.634
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "fixed",
+      "gpu": 1732,
+      "task": 0,
+      "seed": 973013,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.506427599990275,
+      "wall_ms": 4468.698,
+      "evidence": {
+        "score": 39.350778,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -961.092
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "fixed",
+      "gpu": 1732,
+      "task": 1,
+      "seed": 973013,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.499320999995689,
+      "wall_ms": 4461.933,
+      "evidence": {
+        "score": 47.66359,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1013.146
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "fixed",
+      "gpu": 1732,
+      "task": 2,
+      "seed": 973013,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.505901699987589,
+      "wall_ms": 4469.285,
+      "evidence": {
+        "score": -41.725175,
+        "violations": 5,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 62.492
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "fixed",
+      "gpu": 1732,
+      "task": 3,
+      "seed": 973013,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.503799199999776,
+      "wall_ms": 4465.538,
+      "evidence": {
+        "score": -70.886679,
+        "violations": 12,
+        "violation_mag": 8.566239,
+        "feasible": false,
+        "cost": 235.363
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "native",
+      "gpu": 1694,
+      "task": 0,
+      "seed": 973013,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.508417599994573,
+      "wall_ms": 4470.98,
+      "evidence": {
+        "score": 41.658327,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1000.026
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "native",
+      "gpu": 1694,
+      "task": 1,
+      "seed": 973013,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.507594700000482,
+      "wall_ms": 4469.905,
+      "evidence": {
+        "score": 47.66359,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1013.146
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "native",
+      "gpu": 1694,
+      "task": 2,
+      "seed": 973013,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.5086258000083035,
+      "wall_ms": 4471.423,
+      "evidence": {
+        "score": -48.314867,
+        "violations": 6,
+        "violation_mag": 5.0,
+        "feasible": false,
+        "cost": 55.6226
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "native",
+      "gpu": 1694,
+      "task": 3,
+      "seed": 973013,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.499823999998625,
+      "wall_ms": 4465.693,
+      "evidence": {
+        "score": -64.780472,
+        "violations": 12,
+        "violation_mag": 5.392825,
+        "feasible": false,
+        "cost": 254.051
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "short",
+      "gpu": 1692,
+      "task": 0,
+      "seed": 973013,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.506302800000412,
+      "wall_ms": 4469.591,
+      "evidence": {
+        "score": 39.350778,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -961.092
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "short",
+      "gpu": 1692,
+      "task": 1,
+      "seed": 973013,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.511497999992571,
+      "wall_ms": 4475.98,
+      "evidence": {
+        "score": 47.683297,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1014.271
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "short",
+      "gpu": 1692,
+      "task": 2,
+      "seed": 973013,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.502816200008965,
+      "wall_ms": 4466.291,
+      "evidence": {
+        "score": -48.314867,
+        "violations": 6,
+        "violation_mag": 5.0,
+        "feasible": false,
+        "cost": 54.6361
+      }
+    },
+    {
+      "pair": 973013,
+      "arm": "short",
+      "gpu": 1692,
+      "task": 3,
+      "seed": 973013,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.499047499994049,
+      "wall_ms": 4465.243,
+      "evidence": {
+        "score": -66.146245,
+        "violations": 12,
+        "violation_mag": 6.052004,
+        "feasible": false,
+        "cost": 256.502
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "decay",
+      "gpu": 1664,
+      "task": 0,
+      "seed": 973027,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.51160169999639,
+      "wall_ms": 4472.833,
+      "evidence": {
+        "score": 37.483651,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -929.589
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "decay",
+      "gpu": 1664,
+      "task": 1,
+      "seed": 973027,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.514030499994988,
+      "wall_ms": 4473.203,
+      "evidence": {
+        "score": 59.223427,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1673.037
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "decay",
+      "gpu": 1664,
+      "task": 2,
+      "seed": 973027,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.507955099994433,
+      "wall_ms": 4473.348,
+      "evidence": {
+        "score": -34.295318,
+        "violations": 4,
+        "violation_mag": 3.0,
+        "feasible": false,
+        "cost": 59.2083
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "decay",
+      "gpu": 1664,
+      "task": 3,
+      "seed": 973027,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.503605599995353,
+      "wall_ms": 4471.855,
+      "evidence": {
+        "score": -58.817304,
+        "violations": 10,
+        "violation_mag": 4.785867,
+        "feasible": false,
+        "cost": 241.274
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "fixed",
+      "gpu": 1724,
+      "task": 0,
+      "seed": 973027,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.522066300007282,
+      "wall_ms": 4482.864,
+      "evidence": {
+        "score": 35.922111,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -903.242
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "fixed",
+      "gpu": 1724,
+      "task": 1,
+      "seed": 973027,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.5145833999995375,
+      "wall_ms": 4476.032,
+      "evidence": {
+        "score": 58.904043,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1654.805
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "fixed",
+      "gpu": 1724,
+      "task": 2,
+      "seed": 973027,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.515832799996133,
+      "wall_ms": 4476.556,
+      "evidence": {
+        "score": -39.950442,
+        "violations": 5,
+        "violation_mag": 3.5,
+        "feasible": false,
+        "cost": 61.8645
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "fixed",
+      "gpu": 1724,
+      "task": 3,
+      "seed": 973027,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.52705830000923,
+      "wall_ms": 4492.189,
+      "evidence": {
+        "score": -74.478547,
+        "violations": 13,
+        "violation_mag": 9.760847,
+        "feasible": false,
+        "cost": 262.569
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "gate",
+      "gpu": 1649,
+      "task": 0,
+      "seed": 973027,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.5097453000053065,
+      "wall_ms": 4471.221,
+      "evidence": {
+        "score": 40.190846,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -975.266
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "gate",
+      "gpu": 1649,
+      "task": 1,
+      "seed": 973027,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.508851199992932,
+      "wall_ms": 4470.148,
+      "evidence": {
+        "score": 47.669073,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1013.459
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "gate",
+      "gpu": 1649,
+      "task": 2,
+      "seed": 973027,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.505507599998964,
+      "wall_ms": 4469.214,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 60.4513
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "gate",
+      "gpu": 1649,
+      "task": 3,
+      "seed": 973027,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.506338099992718,
+      "wall_ms": 4468.986,
+      "evidence": {
+        "score": -79.924564,
+        "violations": 16,
+        "violation_mag": 10.76122,
+        "feasible": false,
+        "cost": 239.248
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "stale",
+      "gpu": 1729,
+      "task": 0,
+      "seed": 973027,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.511221099994145,
+      "wall_ms": 4467.783,
+      "evidence": {
+        "score": 37.483651,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -929.589
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "stale",
+      "gpu": 1729,
+      "task": 1,
+      "seed": 973027,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.50495729999966,
+      "wall_ms": 4470.143,
+      "evidence": {
+        "score": 59.361222,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1680.903
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "stale",
+      "gpu": 1729,
+      "task": 2,
+      "seed": 973027,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.499395799997728,
+      "wall_ms": 4463.637,
+      "evidence": {
+        "score": -36.237185,
+        "violations": 4,
+        "violation_mag": 3.5,
+        "feasible": false,
+        "cost": 57.2492
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "stale",
+      "gpu": 1729,
+      "task": 3,
+      "seed": 973027,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.5091245000076015,
+      "wall_ms": 4469.723,
+      "evidence": {
+        "score": -55.663659,
+        "violations": 11,
+        "violation_mag": 2.556092,
+        "feasible": false,
+        "cost": 248.615
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "uniform",
+      "gpu": 1689,
+      "task": 0,
+      "seed": 973027,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.50641529999848,
+      "wall_ms": 4466.318,
+      "evidence": {
+        "score": 39.711958,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -967.186
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "uniform",
+      "gpu": 1689,
+      "task": 1,
+      "seed": 973027,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.512228899999172,
+      "wall_ms": 4474.136,
+      "evidence": {
+        "score": 57.505947,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1574.995
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "uniform",
+      "gpu": 1689,
+      "task": 2,
+      "seed": 973027,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.509889599998132,
+      "wall_ms": 4470.758,
+      "evidence": {
+        "score": -45.118836,
+        "violations": 5,
+        "violation_mag": 5.0,
+        "feasible": false,
+        "cost": 58.6743
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "uniform",
+      "gpu": 1689,
+      "task": 3,
+      "seed": 973027,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.508268000005046,
+      "wall_ms": 4472.18,
+      "evidence": {
+        "score": -65.159823,
+        "violations": 13,
+        "violation_mag": 4.573316,
+        "feasible": false,
+        "cost": 241.733
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "adaptive",
+      "gpu": 1723,
+      "task": 0,
+      "seed": 973027,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.515471199993044,
+      "wall_ms": 4470.826,
+      "evidence": {
+        "score": 40.190846,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -975.266
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "adaptive",
+      "gpu": 1723,
+      "task": 1,
+      "seed": 973027,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.51172549999319,
+      "wall_ms": 4469.115,
+      "evidence": {
+        "score": 59.515151,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1689.69
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "adaptive",
+      "gpu": 1723,
+      "task": 2,
+      "seed": 973027,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.510858800000278,
+      "wall_ms": 4475.511,
+      "evidence": {
+        "score": -28.107627,
+        "violations": 3,
+        "violation_mag": 2.5,
+        "feasible": false,
+        "cost": 67.0117
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "adaptive",
+      "gpu": 1723,
+      "task": 3,
+      "seed": 973027,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.492624500009697,
+      "wall_ms": 4458.667,
+      "evidence": {
+        "score": -58.01412,
+        "violations": 11,
+        "violation_mag": 3.463947,
+        "feasible": false,
+        "cost": 251.208
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "short",
+      "gpu": 1734,
+      "task": 0,
+      "seed": 973027,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.502270900004078,
+      "wall_ms": 4462.258,
+      "evidence": {
+        "score": 35.922111,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -903.242
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "short",
+      "gpu": 1734,
+      "task": 1,
+      "seed": 973027,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.505156899991562,
+      "wall_ms": 4466.975,
+      "evidence": {
+        "score": 59.361222,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1680.903
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "short",
+      "gpu": 1734,
+      "task": 2,
+      "seed": 973027,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.496180399990408,
+      "wall_ms": 4457.67,
+      "evidence": {
+        "score": -41.725175,
+        "violations": 5,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 56.4824
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "short",
+      "gpu": 1734,
+      "task": 3,
+      "seed": 973027,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.490932199987583,
+      "wall_ms": 4456.014,
+      "evidence": {
+        "score": -67.700834,
+        "violations": 12,
+        "violation_mag": 6.83548,
+        "feasible": false,
+        "cost": 236.384
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "native",
+      "gpu": 1682,
+      "task": 0,
+      "seed": 973027,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.531766300002346,
+      "wall_ms": 4494.878,
+      "evidence": {
+        "score": 38.216502,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -941.954
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "native",
+      "gpu": 1682,
+      "task": 1,
+      "seed": 973027,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.533360999994329,
+      "wall_ms": 4498.251,
+      "evidence": {
+        "score": 58.77054,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1647.184
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "native",
+      "gpu": 1682,
+      "task": 2,
+      "seed": 973027,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.530908499989891,
+      "wall_ms": 4495.983,
+      "evidence": {
+        "score": -55.514193,
+        "violations": 8,
+        "violation_mag": 5.5,
+        "feasible": false,
+        "cost": 54.724
+      }
+    },
+    {
+      "pair": 973027,
+      "arm": "native",
+      "gpu": 1682,
+      "task": 3,
+      "seed": 973027,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.525924400004442,
+      "wall_ms": 4491.478,
+      "evidence": {
+        "score": -71.812611,
+        "violations": 13,
+        "violation_mag": 8.104925,
+        "feasible": false,
+        "cost": 239.449
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "native",
+      "gpu": 1697,
+      "task": 0,
+      "seed": 973037,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.532877500008908,
+      "wall_ms": 4490.796,
+      "evidence": {
+        "score": 37.119092,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -923.438
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "native",
+      "gpu": 1697,
+      "task": 1,
+      "seed": 973037,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.520649099998991,
+      "wall_ms": 4480.508,
+      "evidence": {
+        "score": 47.699694,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1015.207
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "native",
+      "gpu": 1697,
+      "task": 2,
+      "seed": 973037,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.524465299997246,
+      "wall_ms": 4485.377,
+      "evidence": {
+        "score": -61.710711,
+        "violations": 8,
+        "violation_mag": 8.0,
+        "feasible": false,
+        "cost": 64.9916
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "native",
+      "gpu": 1697,
+      "task": 3,
+      "seed": 973037,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.510238900009426,
+      "wall_ms": 4476.27,
+      "evidence": {
+        "score": -73.531697,
+        "violations": 15,
+        "violation_mag": 7.153704,
+        "feasible": false,
+        "cost": 264.555
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "short",
+      "gpu": 1936,
+      "task": 0,
+      "seed": 973037,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.527777800001786,
+      "wall_ms": 4486.759,
+      "evidence": {
+        "score": 35.872207,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -902.4
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "short",
+      "gpu": 1936,
+      "task": 1,
+      "seed": 973037,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.529532900007325,
+      "wall_ms": 4486.171,
+      "evidence": {
+        "score": 58.978336,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1659.046
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "short",
+      "gpu": 1936,
+      "task": 2,
+      "seed": 973037,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.532357999996748,
+      "wall_ms": 4493.989,
+      "evidence": {
+        "score": -41.725175,
+        "violations": 5,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 60.9437
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "short",
+      "gpu": 1936,
+      "task": 3,
+      "seed": 973037,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.517597500002012,
+      "wall_ms": 4483.229,
+      "evidence": {
+        "score": -58.244731,
+        "violations": 11,
+        "violation_mag": 3.555742,
+        "feasible": false,
+        "cost": 263.744
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "fixed",
+      "gpu": 1738,
+      "task": 0,
+      "seed": 973037,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.544832699990366,
+      "wall_ms": 4505.864,
+      "evidence": {
+        "score": 35.872207,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -902.4
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "fixed",
+      "gpu": 1738,
+      "task": 1,
+      "seed": 973037,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.562624300000607,
+      "wall_ms": 4514.749,
+      "evidence": {
+        "score": 58.978336,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1659.046
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "fixed",
+      "gpu": 1738,
+      "task": 2,
+      "seed": 973037,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.556938800000353,
+      "wall_ms": 4508.689,
+      "evidence": {
+        "score": -41.725175,
+        "violations": 5,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 51.8588
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "fixed",
+      "gpu": 1738,
+      "task": 3,
+      "seed": 973037,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.538836299994728,
+      "wall_ms": 4505.234,
+      "evidence": {
+        "score": -64.709471,
+        "violations": 10,
+        "violation_mag": 7.359259,
+        "feasible": false,
+        "cost": 226.975
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "gate",
+      "gpu": 1742,
+      "task": 0,
+      "seed": 973037,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.506548500008648,
+      "wall_ms": 4470.751,
+      "evidence": {
+        "score": 38.10899,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -940.14
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "gate",
+      "gpu": 1742,
+      "task": 1,
+      "seed": 973037,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.509475599988946,
+      "wall_ms": 4474.754,
+      "evidence": {
+        "score": 59.879153,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1710.469
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "gate",
+      "gpu": 1742,
+      "task": 2,
+      "seed": 973037,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.505471000011312,
+      "wall_ms": 4470.815,
+      "evidence": {
+        "score": -46.74082,
+        "violations": 6,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 58.631
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "gate",
+      "gpu": 1742,
+      "task": 3,
+      "seed": 973037,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.501189300004626,
+      "wall_ms": 4466.295,
+      "evidence": {
+        "score": -70.632632,
+        "violations": 13,
+        "violation_mag": 7.421434,
+        "feasible": false,
+        "cost": 244.328
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "stale",
+      "gpu": 1658,
+      "task": 0,
+      "seed": 973037,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.527009500001441,
+      "wall_ms": 4489.526,
+      "evidence": {
+        "score": 35.872207,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -902.4
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "stale",
+      "gpu": 1658,
+      "task": 1,
+      "seed": 973037,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.528189100004965,
+      "wall_ms": 4489.066,
+      "evidence": {
+        "score": 59.801953,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1706.062
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "stale",
+      "gpu": 1658,
+      "task": 2,
+      "seed": 973037,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.52106700000877,
+      "wall_ms": 4483.061,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 58.2091
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "stale",
+      "gpu": 1658,
+      "task": 3,
+      "seed": 973037,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.501895599998534,
+      "wall_ms": 4465.477,
+      "evidence": {
+        "score": -66.450629,
+        "violations": 14,
+        "violation_mag": 4.202534,
+        "feasible": false,
+        "cost": 236.573
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "decay",
+      "gpu": 1701,
+      "task": 0,
+      "seed": 973037,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.544552599996678,
+      "wall_ms": 4501.75,
+      "evidence": {
+        "score": 35.872207,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -902.4
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "decay",
+      "gpu": 1701,
+      "task": 1,
+      "seed": 973037,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.543307200001436,
+      "wall_ms": 4496.854,
+      "evidence": {
+        "score": 50.612326,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1181.474
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "decay",
+      "gpu": 1701,
+      "task": 2,
+      "seed": 973037,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.541382100011106,
+      "wall_ms": 4500.837,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 62.1975
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "decay",
+      "gpu": 1701,
+      "task": 3,
+      "seed": 973037,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.5388440000097034,
+      "wall_ms": 4501.159,
+      "evidence": {
+        "score": -66.450629,
+        "violations": 14,
+        "violation_mag": 4.202534,
+        "feasible": false,
+        "cost": 236.573
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "uniform",
+      "gpu": 1673,
+      "task": 0,
+      "seed": 973037,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.556306799990125,
+      "wall_ms": 4517.41,
+      "evidence": {
+        "score": 41.888288,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1003.906
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "uniform",
+      "gpu": 1673,
+      "task": 1,
+      "seed": 973037,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.566797499996028,
+      "wall_ms": 4528.248,
+      "evidence": {
+        "score": 59.553077,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1691.855
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "uniform",
+      "gpu": 1673,
+      "task": 2,
+      "seed": 973037,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.553362400009064,
+      "wall_ms": 4516.221,
+      "evidence": {
+        "score": -46.74082,
+        "violations": 6,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 54.697
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "uniform",
+      "gpu": 1673,
+      "task": 3,
+      "seed": 973037,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.551924500003224,
+      "wall_ms": 4515.231,
+      "evidence": {
+        "score": -60.105069,
+        "violations": 12,
+        "violation_mag": 3.315348,
+        "feasible": false,
+        "cost": 242.936
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "adaptive",
+      "gpu": 1701,
+      "task": 0,
+      "seed": 973037,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.5186589999939315,
+      "wall_ms": 4475.211,
+      "evidence": {
+        "score": 38.135779,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -940.592
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "adaptive",
+      "gpu": 1701,
+      "task": 1,
+      "seed": 973037,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.514350299999933,
+      "wall_ms": 4475.807,
+      "evidence": {
+        "score": 59.914837,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1712.506
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "adaptive",
+      "gpu": 1701,
+      "task": 2,
+      "seed": 973037,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.517062499988242,
+      "wall_ms": 4472.745,
+      "evidence": {
+        "score": -39.950442,
+        "violations": 5,
+        "violation_mag": 3.5,
+        "feasible": false,
+        "cost": 59.6623
+      }
+    },
+    {
+      "pair": 973037,
+      "arm": "adaptive",
+      "gpu": 1701,
+      "task": 3,
+      "seed": 973037,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.502557899992098,
+      "wall_ms": 4469.319,
+      "evidence": {
+        "score": -76.409428,
+        "violations": 15,
+        "violation_mag": 9.072051,
+        "feasible": false,
+        "cost": 237.854
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "fixed",
+      "gpu": 1700,
+      "task": 0,
+      "seed": 973051,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.513677700000699,
+      "wall_ms": 4477.956,
+      "evidence": {
+        "score": 37.872332,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -936.147
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "fixed",
+      "gpu": 1700,
+      "task": 1,
+      "seed": 973051,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.5106570000061765,
+      "wall_ms": 4474.658,
+      "evidence": {
+        "score": 47.729702,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1016.92
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "fixed",
+      "gpu": 1700,
+      "task": 2,
+      "seed": 973051,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.509999499990954,
+      "wall_ms": 4474.06,
+      "evidence": {
+        "score": -36.237185,
+        "violations": 4,
+        "violation_mag": 3.5,
+        "feasible": false,
+        "cost": 61.1071
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "fixed",
+      "gpu": 1700,
+      "task": 3,
+      "seed": 973051,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.5047384000063175,
+      "wall_ms": 4469.825,
+      "evidence": {
+        "score": -72.867534,
+        "violations": 14,
+        "violation_mag": 7.740653,
+        "feasible": false,
+        "cost": 248.406
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "native",
+      "gpu": 1678,
+      "task": 0,
+      "seed": 973051,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.51206049999746,
+      "wall_ms": 4466.153,
+      "evidence": {
+        "score": 37.9041,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -936.683
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "native",
+      "gpu": 1678,
+      "task": 1,
+      "seed": 973051,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.524070200001006,
+      "wall_ms": 4488.555,
+      "evidence": {
+        "score": 47.705195,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1015.521
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "native",
+      "gpu": 1678,
+      "task": 2,
+      "seed": 973051,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.513620600002469,
+      "wall_ms": 4481.477,
+      "evidence": {
+        "score": -45.118836,
+        "violations": 5,
+        "violation_mag": 5.0,
+        "feasible": false,
+        "cost": 60.0522
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "native",
+      "gpu": 1678,
+      "task": 3,
+      "seed": 973051,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.512840800001868,
+      "wall_ms": 4469.854,
+      "evidence": {
+        "score": -75.478674,
+        "violations": 15,
+        "violation_mag": 8.427116,
+        "feasible": false,
+        "cost": 262.042
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "short",
+      "gpu": 1700,
+      "task": 0,
+      "seed": 973051,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.5217276999901515,
+      "wall_ms": 4478.906,
+      "evidence": {
+        "score": 37.454787,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -929.102
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "short",
+      "gpu": 1700,
+      "task": 1,
+      "seed": 973051,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.533644600000116,
+      "wall_ms": 4486.967,
+      "evidence": {
+        "score": 47.705195,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1015.521
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "short",
+      "gpu": 1700,
+      "task": 2,
+      "seed": 973051,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.527944200002821,
+      "wall_ms": 4486.071,
+      "evidence": {
+        "score": -46.74082,
+        "violations": 6,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 63.8325
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "short",
+      "gpu": 1700,
+      "task": 3,
+      "seed": 973051,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.521250999998301,
+      "wall_ms": 4484.92,
+      "evidence": {
+        "score": -77.754156,
+        "violations": 17,
+        "violation_mag": 8.05025,
+        "feasible": false,
+        "cost": 245.23
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "stale",
+      "gpu": 1647,
+      "task": 0,
+      "seed": 973051,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.548572200001217,
+      "wall_ms": 4505.426,
+      "evidence": {
+        "score": 39.479864,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -963.27
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "stale",
+      "gpu": 1647,
+      "task": 1,
+      "seed": 973051,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.569202300001052,
+      "wall_ms": 4511.618,
+      "evidence": {
+        "score": 47.729702,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1016.92
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "stale",
+      "gpu": 1647,
+      "task": 2,
+      "seed": 973051,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.560974099993473,
+      "wall_ms": 4506.14,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 54.3486
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "stale",
+      "gpu": 1647,
+      "task": 3,
+      "seed": 973051,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.545834699994884,
+      "wall_ms": 4509.384,
+      "evidence": {
+        "score": -69.752544,
+        "violations": 13,
+        "violation_mag": 6.929301,
+        "feasible": false,
+        "cost": 267.146
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "decay",
+      "gpu": 1696,
+      "task": 0,
+      "seed": 973051,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.514498699994874,
+      "wall_ms": 4470.4,
+      "evidence": {
+        "score": 39.479864,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -963.27
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "decay",
+      "gpu": 1696,
+      "task": 1,
+      "seed": 973051,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.504024900001241,
+      "wall_ms": 4464.652,
+      "evidence": {
+        "score": 47.729702,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1016.92
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "decay",
+      "gpu": 1696,
+      "task": 2,
+      "seed": 973051,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.509053500005393,
+      "wall_ms": 4468.384,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 54.3486
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "decay",
+      "gpu": 1696,
+      "task": 3,
+      "seed": 973051,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.496436100002029,
+      "wall_ms": 4459.478,
+      "evidence": {
+        "score": -73.451383,
+        "violations": 14,
+        "violation_mag": 8.103209,
+        "feasible": false,
+        "cost": 261.593
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "adaptive",
+      "gpu": 1693,
+      "task": 0,
+      "seed": 973051,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.516709899995476,
+      "wall_ms": 4468.296,
+      "evidence": {
+        "score": 39.492607,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -963.485
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "adaptive",
+      "gpu": 1693,
+      "task": 1,
+      "seed": 973051,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.516864599994733,
+      "wall_ms": 4478.097,
+      "evidence": {
+        "score": 47.729702,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1016.92
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "adaptive",
+      "gpu": 1693,
+      "task": 2,
+      "seed": 973051,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.509700499998871,
+      "wall_ms": 4472.89,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 58.9098
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "adaptive",
+      "gpu": 1693,
+      "task": 3,
+      "seed": 973051,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.515504799986957,
+      "wall_ms": 4471.313,
+      "evidence": {
+        "score": -73.224606,
+        "violations": 14,
+        "violation_mag": 7.961448,
+        "feasible": false,
+        "cost": 253.248
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "uniform",
+      "gpu": 1738,
+      "task": 0,
+      "seed": 973051,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.533256099995924,
+      "wall_ms": 4491.063,
+      "evidence": {
+        "score": 41.250621,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -993.147
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "uniform",
+      "gpu": 1738,
+      "task": 1,
+      "seed": 973051,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.530844099994283,
+      "wall_ms": 4487.706,
+      "evidence": {
+        "score": 47.705195,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1015.521
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "uniform",
+      "gpu": 1738,
+      "task": 2,
+      "seed": 973051,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.520201499995892,
+      "wall_ms": 4482.02,
+      "evidence": {
+        "score": -48.314867,
+        "violations": 6,
+        "violation_mag": 5.0,
+        "feasible": false,
+        "cost": 55.6131
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "uniform",
+      "gpu": 1738,
+      "task": 3,
+      "seed": 973051,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.512540399999125,
+      "wall_ms": 4476.584,
+      "evidence": {
+        "score": -62.277327,
+        "violations": 11,
+        "violation_mag": 5.248481,
+        "feasible": false,
+        "cost": 237.694
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "gate",
+      "gpu": 1697,
+      "task": 0,
+      "seed": 973051,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.539623999997275,
+      "wall_ms": 4496.394,
+      "evidence": {
+        "score": 39.488162,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -963.41
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "gate",
+      "gpu": 1697,
+      "task": 1,
+      "seed": 973051,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.548880699992878,
+      "wall_ms": 4500.982,
+      "evidence": {
+        "score": 47.729702,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1016.92
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "gate",
+      "gpu": 1697,
+      "task": 2,
+      "seed": 973051,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.541401299997233,
+      "wall_ms": 4496.811,
+      "evidence": {
+        "score": -45.118836,
+        "violations": 6,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 56.7152
+      }
+    },
+    {
+      "pair": 973051,
+      "arm": "gate",
+      "gpu": 1697,
+      "task": 3,
+      "seed": 973051,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.534264099987922,
+      "wall_ms": 4497.415,
+      "evidence": {
+        "score": -67.144151,
+        "violations": 12,
+        "violation_mag": 6.550673,
+        "feasible": false,
+        "cost": 246.469
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "decay",
+      "gpu": 1695,
+      "task": 0,
+      "seed": 973067,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.514941399989766,
+      "wall_ms": 4475.973,
+      "evidence": {
+        "score": 40.316613,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -977.388
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "decay",
+      "gpu": 1695,
+      "task": 1,
+      "seed": 973067,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.524198499988415,
+      "wall_ms": 4487.503,
+      "evidence": {
+        "score": 60.016511,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1718.31
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "decay",
+      "gpu": 1695,
+      "task": 2,
+      "seed": 973067,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.503590299995267,
+      "wall_ms": 4468.682,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 53.5291
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "decay",
+      "gpu": 1695,
+      "task": 3,
+      "seed": 973067,
+      "hash": "b07d41c9e2a5b994226864da1cab9d01932b60064209278a813d1998a765adcd",
+      "elapsed": 4.498638999997638,
+      "wall_ms": 4464.65,
+      "evidence": {
+        "score": -66.209279,
+        "violations": 11,
+        "violation_mag": 7.083066,
+        "feasible": false,
+        "cost": 251.953
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "adaptive",
+      "gpu": 1731,
+      "task": 0,
+      "seed": 973067,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.505051500003901,
+      "wall_ms": 4468.369,
+      "evidence": {
+        "score": 40.522866,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -980.868
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "adaptive",
+      "gpu": 1731,
+      "task": 1,
+      "seed": 973067,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.503335100002005,
+      "wall_ms": 4464.024,
+      "evidence": {
+        "score": 60.016511,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1718.31
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "adaptive",
+      "gpu": 1731,
+      "task": 2,
+      "seed": 973067,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.503777100006118,
+      "wall_ms": 4464.185,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 53.5291
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "adaptive",
+      "gpu": 1731,
+      "task": 3,
+      "seed": 973067,
+      "hash": "acefbc4462d02a311c572ac7923d81c42126c4c979efd7072e3460e811facc1f",
+      "elapsed": 4.490699400004814,
+      "wall_ms": 4458.252,
+      "evidence": {
+        "score": -64.321552,
+        "violations": 11,
+        "violation_mag": 6.177056,
+        "feasible": false,
+        "cost": 260.84
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "uniform",
+      "gpu": 1692,
+      "task": 0,
+      "seed": 973067,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.512116000012611,
+      "wall_ms": 4470.853,
+      "evidence": {
+        "score": 37.918205,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -936.921
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "uniform",
+      "gpu": 1692,
+      "task": 1,
+      "seed": 973067,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.5191119000082836,
+      "wall_ms": 4480.549,
+      "evidence": {
+        "score": 60.016511,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1718.31
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "uniform",
+      "gpu": 1692,
+      "task": 2,
+      "seed": 973067,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.511001599996234,
+      "wall_ms": 4473.936,
+      "evidence": {
+        "score": -45.118836,
+        "violations": 5,
+        "violation_mag": 5.0,
+        "feasible": false,
+        "cost": 60.1789
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "uniform",
+      "gpu": 1692,
+      "task": 3,
+      "seed": 973067,
+      "hash": "aed1b0481843eb5bfe727dac306f3370f88c00b6841a2d4d3fc0297c7be6c72f",
+      "elapsed": 4.50043280000682,
+      "wall_ms": 4463.875,
+      "evidence": {
+        "score": -68.155043,
+        "violations": 12,
+        "violation_mag": 7.071519,
+        "feasible": false,
+        "cost": 254.604
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "short",
+      "gpu": 1692,
+      "task": 0,
+      "seed": 973067,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.528349700005492,
+      "wall_ms": 4488.668,
+      "evidence": {
+        "score": 37.735896,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -933.845
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "short",
+      "gpu": 1692,
+      "task": 1,
+      "seed": 973067,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.528666199999861,
+      "wall_ms": 4490.479,
+      "evidence": {
+        "score": 60.016511,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1718.31
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "short",
+      "gpu": 1692,
+      "task": 2,
+      "seed": 973067,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.522987700009253,
+      "wall_ms": 4485.728,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 61.0784
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "short",
+      "gpu": 1692,
+      "task": 3,
+      "seed": 973067,
+      "hash": "24a76f3c8b432a46fda065083bf0f77b97bff03102745cc09b5d9b80849e9b3c",
+      "elapsed": 4.514056199986953,
+      "wall_ms": 4480.048,
+      "evidence": {
+        "score": -69.56043,
+        "violations": 13,
+        "violation_mag": 6.823779,
+        "feasible": false,
+        "cost": 254.904
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "stale",
+      "gpu": 1692,
+      "task": 0,
+      "seed": 973067,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.509877200005576,
+      "wall_ms": 4472.883,
+      "evidence": {
+        "score": 40.316613,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -977.388
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "stale",
+      "gpu": 1692,
+      "task": 1,
+      "seed": 973067,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.508103600004688,
+      "wall_ms": 4465.901,
+      "evidence": {
+        "score": 60.016511,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1718.31
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "stale",
+      "gpu": 1692,
+      "task": 2,
+      "seed": 973067,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.503791700000875,
+      "wall_ms": 4463.685,
+      "evidence": {
+        "score": -43.447456,
+        "violations": 5,
+        "violation_mag": 4.5,
+        "feasible": false,
+        "cost": 61.0784
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "stale",
+      "gpu": 1692,
+      "task": 3,
+      "seed": 973067,
+      "hash": "73fa48a926bf174bda6d0a657cf769ac8e26e2179d74b7cfe2e71a6fb6e37bd9",
+      "elapsed": 4.498124399993685,
+      "wall_ms": 4466.658,
+      "evidence": {
+        "score": -65.845484,
+        "violations": 11,
+        "violation_mag": 6.904589,
+        "feasible": false,
+        "cost": 235.45
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "native",
+      "gpu": 1669,
+      "task": 0,
+      "seed": 973067,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.505718600004911,
+      "wall_ms": 4471.417,
+      "evidence": {
+        "score": 40.039652,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -972.715
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "native",
+      "gpu": 1669,
+      "task": 1,
+      "seed": 973067,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.502053699994576,
+      "wall_ms": 4468.62,
+      "evidence": {
+        "score": 60.016511,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1718.31
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "native",
+      "gpu": 1669,
+      "task": 2,
+      "seed": 973067,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.500061699989601,
+      "wall_ms": 4466.069,
+      "evidence": {
+        "score": -49.842393,
+        "violations": 6,
+        "violation_mag": 5.5,
+        "feasible": false,
+        "cost": 55.733
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "native",
+      "gpu": 1669,
+      "task": 3,
+      "seed": 973067,
+      "hash": "c8619619e15cfdd93dded9052acc508344a9bbdf5895d4ce1431d610cf49d50f",
+      "elapsed": 4.486807799999951,
+      "wall_ms": 4456.856,
+      "evidence": {
+        "score": -82.725008,
+        "violations": 18,
+        "violation_mag": 11.265171,
+        "feasible": false,
+        "cost": 253.133
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "gate",
+      "gpu": 1692,
+      "task": 0,
+      "seed": 973067,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.502449299994623,
+      "wall_ms": 4464.688,
+      "evidence": {
+        "score": 40.522866,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -980.868
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "gate",
+      "gpu": 1692,
+      "task": 1,
+      "seed": 973067,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.504755499991006,
+      "wall_ms": 4467.52,
+      "evidence": {
+        "score": 60.016511,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1718.31
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "gate",
+      "gpu": 1692,
+      "task": 2,
+      "seed": 973067,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.4989029999997,
+      "wall_ms": 4462.577,
+      "evidence": {
+        "score": -34.295318,
+        "violations": 4,
+        "violation_mag": 3.0,
+        "feasible": false,
+        "cost": 56.8848
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "gate",
+      "gpu": 1692,
+      "task": 3,
+      "seed": 973067,
+      "hash": "c18906e02137ab4ccd57808b2c016cacaaa25512c7b68ec352f325d89aee4580",
+      "elapsed": 4.493092600008822,
+      "wall_ms": 4460.42,
+      "evidence": {
+        "score": -69.523742,
+        "violations": 12,
+        "violation_mag": 7.803704,
+        "feasible": false,
+        "cost": 238.834
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "fixed",
+      "gpu": 1697,
+      "task": 0,
+      "seed": 973067,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.534518000000389,
+      "wall_ms": 4491.731,
+      "evidence": {
+        "score": 37.735896,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -933.845
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "fixed",
+      "gpu": 1697,
+      "task": 1,
+      "seed": 973067,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.546703400003025,
+      "wall_ms": 4498.704,
+      "evidence": {
+        "score": 60.016511,
+        "violations": 0,
+        "violation_mag": 0.0,
+        "feasible": true,
+        "cost": -1718.31
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "fixed",
+      "gpu": 1697,
+      "task": 2,
+      "seed": 973067,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.532536400001845,
+      "wall_ms": 4487.686,
+      "evidence": {
+        "score": -45.118836,
+        "violations": 6,
+        "violation_mag": 4.0,
+        "feasible": false,
+        "cost": 63.0308
+      }
+    },
+    {
+      "pair": 973067,
+      "arm": "fixed",
+      "gpu": 1697,
+      "task": 3,
+      "seed": 973067,
+      "hash": "271d4be29376b7a2b438c16c0cb2239a6d8f2a86a6421ac314bbc2649ca4399e",
+      "elapsed": 4.53490640000382,
+      "wall_ms": 4484.097,
+      "evidence": {
+        "score": -61.700124,
+        "violations": 10,
+        "violation_mag": 5.995392,
+        "feasible": false,
+        "cost": 233.758
+      }
+    }
+  ]
+}

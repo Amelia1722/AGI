@@ -1,0 +1,49 @@
+{
+  "sha256": "e729742c4e4ef9f294050e01cf72965cf96bd0b89ce694caf540e19eeabf6ec6",
+  "payload": {
+    "source": "b60c8f44412cd254be7ec5133c794ad76e136cde743358092dc74c528c204456",
+    "locked": {
+      "source.py": "69fb23ba9bcacd11f0a60108af64a1f3b483074b953e12a574db22d2033731d6",
+      "rules.py": "3911a995741abfa9dc1ea5859a92cf1c2e01ea92378876ed0c1264bec361678a",
+      "experiment.py": "1bde828083a669d31571fae60cecdd04ad12b7e31dcb5b5360bd1501751d0246"
+    },
+    "fit": [
+      873721,
+      873727,
+      873739,
+      873743
+    ],
+    "test": [
+      873811,
+      873821,
+      873839,
+      873853,
+      873871,
+      873877
+    ],
+    "roots": {
+      "recency": {
+        "context": false,
+        "delay": false,
+        "width": 8,
+        "peak": false,
+        "decay": 0.91
+      },
+      "context": {
+        "context": true,
+        "delay": false,
+        "width": 8,
+        "peak": false,
+        "decay": 0.91
+      },
+      "delay": {
+        "context": false,
+        "delay": true,
+        "width": 8,
+        "peak": false,
+        "decay": 0.91
+      }
+    },
+    "rule": "AZR Train only. 5s 9.5s timeout. Train on step2, replay on original parent. Highest mean child vs highest mean root, unchanged F3, its zero-credit control, own credit ablation, G0 first with another seed. Require direct paired mean > 1, worst task >= -1, >=5/6 seed wins and no feasibility loss vs EACH. No promotion beyond screen."
+  }
+}

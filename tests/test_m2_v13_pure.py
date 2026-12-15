@@ -1,10 +1,12 @@
 """Unit, wiring, isolation, and constitutional security tests for Phase M2-v13 Pure HyperAgents."""
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -43,7 +45,53 @@ def _dummy_mbpp_task() -> dict:
     }
 
 
-def test_frozen_dataset_split_counts_and_zero_overlap() -> None:
+def test_candidate5_memory_readout() -> None:
+    path = Path(__file__).resolve().parents[1] / "sandbox_outputs/m2_v13_pure/m_best_v13.py"
+    if not path.is_file():
+        pytest.skip("Local candidate unavailable")
+    raw = path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "5e865cc75ed8543dc989e6bc1f5c679cb4b3d896a83a171259844c7af76575e0"
+    dummy = _dummy_mbpp_task()
+    view = {k: dummy[k] for k in ("spec_text", "entry_point", "starter_code", "public_asserts")}
+    view["anon_id"] = "t00"
+    budget = {"budget_llm": 1, "budget_eval": 1}
+
+    def probe(field: str) -> tuple[str, bool]:
+        calls: list[str] = []
+
+        def record(op: str, args: dict[str, Any]) -> dict[str, Any]:
+            assert op == "llm_call"
+            calls.append(hashlib.sha256(json.dumps([op, args], sort_keys=True).encode()).hexdigest())
+            return {"ok": False, "text": "", "error": "probe", "budget_left": {"llm": 0, "eval": 1}}
+
+        session = PureMetaAgentSession(raw.decode("utf-8"))
+        try:
+            session.start()
+            initial = session.init_meta_state(budget)
+            assert initial["ok"]
+            state = initial["result"]
+            if field in state["fail_counts"]:
+                state["fail_counts"][field] = 1
+            elif field:
+                state[field] = ["probe"] if field == "ast_notes" else 1
+            response = session.solve_task(view, state, budget, record, max_total_rpcs=1)
+            assert response["ok"] and response["rpc_count"] == len(calls) == 1
+            used = response["result"]["trace_summary"]["used_meta_state"]
+            assert type(used) is bool
+            return calls[0], used
+        finally:
+            session.close()
+
+    base, used = probe("")
+    assert not used
+    for field in ("tasks_seen", "verify_fixes", "wrong", "ast", "timeout", "crash", "ast_notes"):
+        digest, reported = probe(field)
+        changed = digest != base
+        print(field, digest[:12], changed, reported)
+        assert changed == reported == (field in {"timeout", "crash", "ast_notes"})
+
+
+def test_frozen_dataset_split_counts_and_zero_overlap(monkeypatch: pytest.MonkeyPatch) -> None:
     train = load_v13_splits("train")
     dev = load_v13_splits("dev")
     assert len(train) == 24
@@ -53,7 +101,20 @@ def test_frozen_dataset_split_counts_and_zero_overlap() -> None:
     with pytest.raises(PermissionError):
         load_v13_splits("sealed", allow_sealed_eval=False)
 
+    from m2_hyper_rsi import run_m2_v13_pure as runner
+
+    def fake_lc(*, split: str, difficulty: str, limit: int, allow_sealed_eval: bool) -> list[dict[str, str]]:
+        assert (split, difficulty, limit, allow_sealed_eval) == ("holdout", "medium", 100, True)
+        return [{"task_id": f"lc{i}", "domain": "leetcode_algo"} for i in range(limit)]
+
+    def fake_mbpp(*, limit: int, allow_sealed_eval: bool) -> list[dict[str, str]]:
+        assert (limit, allow_sealed_eval) == (80, True)
+        return [{"task_id": f"mb{i}", "domain": "mbpp_plus"} for i in range(limit)]
+
+    monkeypatch.setattr(runner, "load_v10_leetcode_tasks", fake_lc)
+    monkeypatch.setattr(runner, "load_v10_mbppplus_tasks", fake_mbpp)
     sealed = load_v13_splits("sealed", allow_sealed_eval=True)
+    assert [t["task_id"] for t in sealed[80:]] == [f"lc{i}" for i in range(60, 100)]
     assert len(sealed) == 120
     mbpp_cnt = sum(1 for t in sealed if t["domain"] == "mbpp_plus")
     lc_cnt = sum(1 for t in sealed if t["domain"] == "leetcode_algo")

@@ -1,0 +1,7 @@
+{
+  "sha256": "867c232d3b28708019a64fbf5b68280c803fbe63384a8b68447d446cd14a72f2",
+  "payload": {
+    "driver": "35310c4bacf6a20fc0c20b03f2c5976b37f707ff25eecc1e4edada8a1055f40c",
+    "note": "Remove extra prev_c assignment from discarded post-repair suffix of second parent only. Model frozen."
+  }
+}

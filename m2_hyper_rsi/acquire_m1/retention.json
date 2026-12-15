@@ -1,0 +1,59 @@
+{
+  "data": {
+    "test": {
+      "observed_union": 15,
+      "prefix_estimates": {
+        "0.0": 13,
+        "0.25": 13,
+        "0.5": 10,
+        "0.75": 12,
+        "1.0": 12
+      },
+      "losses": [
+        {
+          "id": 93013,
+          "violations": 12,
+          "events": 15,
+          "parent_sec": 0.40149279999604914
+        },
+        {
+          "id": 93018,
+          "violations": 10,
+          "events": 22,
+          "parent_sec": 0.45529730000998825
+        }
+      ]
+    },
+    "shift": {
+      "observed_union": 6,
+      "prefix_estimates": {
+        "0.0": 3,
+        "0.25": 3,
+        "0.5": 1,
+        "0.75": 3,
+        "1.0": 5
+      },
+      "losses": [
+        {
+          "id": 94006,
+          "violations": 28,
+          "events": 10,
+          "parent_sec": 0.5263795999926515
+        },
+        {
+          "id": 94007,
+          "violations": 50,
+          "events": 8,
+          "parent_sec": 0.3892496999906143
+        },
+        {
+          "id": 94012,
+          "violations": 30,
+          "events": 12,
+          "parent_sec": 0.610796399996616
+        }
+      ]
+    }
+  },
+  "sha": "34b7e1421a1e0ac656ea2884eccf8e45856d2e844f52885c81c9d456b690f96c"
+}
