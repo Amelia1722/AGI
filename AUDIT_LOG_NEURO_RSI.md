@@ -2444,3 +2444,31 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   1. **M1→M4 進捗**：M1 完了。M2 は汎用時系列 OOD 中級アルゴリズム 60 課題において `30.00% → 43.33% (+13.33 pt, 9W-1L, p = 0.0215)`・4 要因すべて非負・`B'×C'`/`A'×C'` 正相乗まで到達した。残る壁は 2 点（① `step 2` 強制リセットによる唯一の 1 敗 `lc_find-the-power-of-k-size-subarrays-ii` の解消〔`9W-0L` で `p = 0.0039 < 0.01`〕、② 隠れテストの計算量タイムアウト 2 問の事前検知排除）であり、**`G-M2-3` は未達（`NOT MET`）** のため M3 移行は行わない。
   2. **6 大ドリフト（§1 ①–⑥）**：0 件。
 - **総合裁定**: **Phase M2-v11 `G-M2-3 NOT MET (1111 43.33% vs 0001 30.00%, +13.33 pt, 9W-1L, p = 0.021484 >= 0.01, timeouts = 2)` / 独立 2 軸監査 `APPROVED`**。
+
+
+---
+
+## §5.88 Phase M2-v12（ストレス計測付 `TEST_GEN`＋進捗認識型リスタートの 4 要因直交 $2^4=16$ 完全要因実験 on 封印時系列 OOD `LeetCodeDataset` 純標準ライブラリ `Medium` 60 課題・0 バイト無改変転移）公式監査（2026-12-15）— **`G-M2-3 NOT MET (M2-v11 完全再現: 1111 43.33% vs 0001 30.00%, +13.33 pt, 9W-1L, p = 0.021484, timeouts = 2) / INDEPENDENT 2-AXIS AUDITOR APPROVED`**
+
+- **目的と設計（§5.87 の残存 2 課題〔1 敗＋2 TLE〕の検証的解消）**:
+  - [m2_v12_factorial_abi.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v12_factorial_abi.py)・[run_m2_v12_step.py](file:///D:/AI/AGI/m2_hyper_rsi/run_m2_v12_step.py)・[test_m2_v12_factorial.py](file:///D:/AI/AGI/tests/test_m2_v12_factorial.py) にて、① 固定 `TEST_GEN` プロンプトへ 1〜2 件の中規模ストレス呼び出し（1200 文字以内純リテラル限定 AST 検査・1 課題最大 1 回上限）＋各プローブ `elapsed_ms`/`is_slow`/`timed_out` 計測を追加し、② 2 階モジュールへ「`step 0→1` で公開通過率が厳密改善した場合に `step 2` 決定論 Reflexion を 1 段延長する」進捗認識型リスタートを導入。同一凍結 `manifest_m2_v10_algo.json`・同一共有 solve プロンプト・全 16 アーム同一原始予算（`budget_llm = 8, budget_eval = 24`）を [experiment_prereg.json](file:///D:/AI/AGI/sandbox_outputs/m2_v12_evolve/experiment_prereg.json) で事前登録。
+- **対象資産・SHA-256（先頭 12 桁）**:
+  - 基盤：`m2_hyper_rsi/m2_v12_factorial_abi.py`（`572735eefe15`）・`m2_hyper_rsi/run_m2_v12_step.py`（`c682340e5cb0`）・`tests/test_m2_v12_factorial.py`（`61987b223f01`）
+  - 進化 2 階実行グラフ：`sandbox_outputs/m2_v12_evolve/m_best_v12.py`（`8ba1e2476a2e`, Step 2 昇格、297 行 / 235 AST 文, `mdl_penalty = 0.0`, 0 バイト SHA-256 三点一致：`ckpt == disk == report`）
+  - 事前登録：`sandbox_outputs/m2_v12_evolve/experiment_prereg.json`（`09e21682ca6c`）
+  - Stage 2 封印 60 課題 × 16 パターン公式レポート：`sandbox_outputs/m2_v12_factorial16/m2_v12_factorial16_official_report.json`（`9ac3b9fc0f33`, `wall_sec = 8,183.392`〔2 時間 16 分 23 秒〕, `peak_vram_mib = 8,907 <= 9,950`）
+- **Stage 1：Train（2023–2024 `Medium` 20 課題・無ヒント逐次 4 ステップ進化）**:
+  - `M_0_FAIR`（`0001`）：`55.00%`（11/20, `timeouts = 1`）→ `Step 1`：`55.00%`（空パース時 `TEST_GEN` 再呼出バグを検知・ホスト上限修正＋単体テスト追加）→ **`Step 2`（`m_best_v12.py` 昇格）**：**`60.00% (+5.00 pt)`**（12/20, `fitness = 60.0`, `mdl = 0.0`, `tg = 16`, `helpers = 2`, `timeouts = 1`）→ `Step 3〜4`：`60.00%`（非昇格）。
+- **Stage 2：封印時系列 OOD `Medium` 60 課題 × $2^4 = 16$ 完全要因実験（0 バイト転移・完全独立キャッシュ）**:
+  - 予算・キャッシュ・信頼性：`prereg_match` 全 6 項目 `True`、全 960 アーム課題で予算違反 `0`、`total_rpc_errors = 0`。総予算計上 LLM 呼出 `5,621`＝実推論 `879`＋決定論キャッシュヒット `4,742`（84.36%）。
+  - **全 16 アーム完全再現（M2-v11 と全 16 パターン正答率が小数第 4 位まで一致）**：
+    - `0000` / `0001`: `30.00%` (18/60) → `0010` / `0011`: `40.00%` (24/60) → `0110` / `0111`: `41.67%` (25/60) → `1110` / **`1111`**: **`43.33%` (26/60, `+13.33 pt`, `9W-1L-50T`, `paired_signflip_p = 0.021484 >= 0.01`, `timeouts = 2`)**。
+    - 主効果：`C' = +12.0833 pt` (`p = 0.014648`, `drop_C: +15.00 pt / 10W-1L / p = 0.011719`)、`B' = +0.4167 pt` (`B'×C' = +2.0833 pt`, `drop_B: +3.33 pt / 2W-0L`)、`A' = +0.4167 pt` (`A'×B' = +0.4167 pt`, `A'×C' = +0.4167 pt`, `drop_A: +1.67 pt / 1W-0L`)、`D' = 0.0000 pt`。
+  - **2 改修が対象 3 課題で解消に至らなかった実測確定原因（`target_forensics`）**:
+    1. **1 敗（`lc_find-the-power-of-k-size-subarrays-ii`）**：`step 0` と `step 1` が同値（0%→0%）で `cur_pr > prev_pr` が成立せず `extended_step2` が未発火となり、`step 2` 島リセットで 2 段目決定論 Reflexion（`0001` 正解経路）を依然中断。
+    2. **TLE #1（`lc_find-the-lexicographically-largest-string-from-the-box-i`）**：初通過が `llm_step = 6`（`budget_llm - 2`）に遅発し、次判定 `llm_step = 7` で `7 <= budget_llm - 2` が偽となり `TEST_GEN` 自体が未実行（`tg_calls = 0`）。
+    3. **TLE #2（`lc_minimum-time-to-break-locks-i`）**：`TEST_GEN` は発火（`n_gen_tests = 8`）し選択先も `llm_step_2 → llm_step_7` へ切り替わったが、切替先 `llm_step_7` も `n = 8` 全順列探索で隠れ `timeout:4.0s` を超過。
+- **独立 2 軸監査・不変資産検証**:
+  - `pytest`（M2+M3 全単体テスト）：**56 passed**、`.ai/verify.ps1`：**PASS**、`verify_invariants.py`：**PASS**（凍結 39/39・不変資産全一致・`rsi/` 純度 `ok=True`）。
+  - 独立 2 軸監査（`auditor` / `pro`, `282ac908-7592-4614-8a5f-e7397d6dde15`, `read_file` 専用）：コード衛生・科学公正性・誠実な `NOT MET` 判定の双方で無条件 **`APPROVED`** を取得。
+- **総合裁定**: **Phase M2-v12 `G-M2-3 NOT MET (M2-v11 完全再現: 1111 43.33% vs 0001 30.00%, +13.33 pt, 9W-1L, p = 0.021484, timeouts = 2)` / 独立 2 軸監査 `APPROVED`**。

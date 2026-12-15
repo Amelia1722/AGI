@@ -224,3 +224,9 @@
   - `0000` / `0001`（`M_0_FAIR`）: `30.00%` (18/60) → `0010` (`C'`): `40.00%` (24/60, `llm 275 < 293`) → `0111` (`B'+C'+D'`): `41.67%` (25/60) → **`1111` (全 ON)**: **`43.33%`（26/60, `+13.33 pt`, `9W-1L-50T`, `paired_signflip_p = 0.021484 >= 0.01`, `timeouts = 2`）**。
   - **4 要因主効果・交互作用**：`C' = +12.08 pt`（`drop_C: +15.00 pt / 10W-1L / p = 0.0117`）、`B' = +0.42 pt`（`B'×C' = +2.08 pt`, `drop_B: +3.33 pt / 2W-0L`, `helpers = 9`, `inj = 20`）、`A' = +0.42 pt`（退行ゼロ、`A'×B' = +0.42 pt`, `A'×C' = +0.42 pt`, `drop_A: +1.67 pt / 1W-0L`）、`D' = 0.00 pt`（退行ゼロ）。スイング課題数は M2-v10 の `4/60` → **`11/60`** へ約 2.8 倍拡大。
   - **ゲート判定・監査**：事前固定ゲート `G-M2-3`（`p < 0.01` かつ `timeouts = 0`）はあと 1 敗解消（`step 2` リセット回避）と 2 問の TLE 回避を残し **`NOT MET`**。独立 2 軸監査（`auditor` / `pro`, `170d6a01-d394-4579-a241-ef56a190b81f`）は無条件 **`APPROVED`**（詳細は `AUDIT_LOG_NEURO_RSI.md` §5.87）。
+
+
+## 17. Phase M2-v12 ストレス計測付 `TEST_GEN`＋進捗認識型リスタート（封印 `LeetCodeDataset` `Medium` 60 課題 × 16 パターン — 独立 2 軸監査 `APPROVED` / **`G-M2-3 NOT MET (M2-v11 完全再現: +13.33 pt, 9W-1L, p = 0.021484, timeouts = 2)`**）
+
+- **改修と検証結果**: [m2_v12_factorial_abi.py](file:///D:/AI/AGI/m2_hyper_rsi/m2_v12_factorial_abi.py)・[run_m2_v12_step.py](file:///D:/AI/AGI/m2_hyper_rsi/run_m2_v12_step.py) でストレス呼び出し＋`elapsed_ms`/`timed_out` 計測（1 課題最大 1 回上限）と `cur_pr > prev_pr` 時 Step 2 延長を実装。Stage 1 で `m_best_v12.py`（60.00%, MDL=0.0）を確定し、Stage 2（封印 60 課題 × 16 パターン、2 時間 16 分 23 秒、独立キャッシュ）で **M2-v11 の全 16 アーム正答率（`0001=30.00%` → `1111=43.33%`, `+13.33 pt`, `9W-1L`, `p=0.021484`, 主効果 `C'=+12.08pt`, `B'×C'=+2.08pt`）を小数第 4 位まで完全再現**。
+- **対象 3 課題の未達原因確定**：① 1 敗（`lc_find-the-power-of-k-size-subarrays-ii`）は `step 0→1` が `0%→0%` 同値のため進捗判定が未発火、② TLE #1（`lc_find-the-lexicographically-largest-string-from-the-box-i`）は `step 6` 遅発で `TEST_GEN` 自体が未実行（`tg=0`）、③ TLE #2（`lc_minimum-time-to-break-locks-i`）は切替先 `llm_step_7` も指数 TLE。独立 2 軸監査（`auditor` / `pro`, `282ac908-7592-4614-8a5f-e7397d6dde15`）は無条件 **`APPROVED`**（詳細は `AUDIT_LOG_NEURO_RSI.md` §5.88）。
