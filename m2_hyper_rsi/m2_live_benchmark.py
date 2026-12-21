@@ -10,17 +10,19 @@ Pure standard-library module enforcing:
 """
 from __future__ import annotations
 
+import ast
 import itertools
 import json
 import math
 import os
 import random
+import re
 import subprocess
 import tempfile
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Sequence
 
 from m2_hyper_rsi.domain_adapter import DomainAdapter, sanitize_snapshot
 from m2_hyper_rsi.hyper_loop import HyperLoopConfig, ProposerFn, run_hyper_loop
@@ -43,6 +45,7 @@ class DuelConfig:
     rpc_timeout_sec: float = 3.0
     startup_timeout_sec: float = 5.0
     output_dir: str | None = None
+    require_strict_pvalue: bool = False
 
     def __post_init__(self) -> None:
         if self.steps_per_arm < 1 or self.max_consecutive_failures < 1:
@@ -187,7 +190,10 @@ def evaluate_gm2_3_gate(
     no_catastrophic_regression = stats["worst_regression"] >= -cfg.max_allowed_regression
     stat_pass = (
         stats["mean_delta"] > 0.0
-        and (stats["p_value"] < cfg.gm2_3_alpha or stats["mean_delta"] >= cfg.gm2_3_min_mean_delta)
+        and (
+            stats["p_value"] < cfg.gm2_3_alpha
+            or (not cfg.require_strict_pvalue and stats["mean_delta"] >= cfg.gm2_3_min_mean_delta)
+        )
     )
     passed = evolved_safe and no_catastrophic_regression and stat_pass
     return sanitize_snapshot(
@@ -216,6 +222,8 @@ def _final_champion_eval(
     initial_eval: dict[str, Any],
 ) -> dict[str, Any]:
     """Re-obtain per-task eval for the winning champion from loop history or initial eval."""
+    if loop_result.get("champion_eval") is not None:
+        return loop_result["champion_eval"]
     champ_id = loop_result["champion_id"]
     if champ_id == "cand_0":
         return initial_eval
@@ -323,6 +331,206 @@ def run_symmetric_duel(
     )
     if out_dir is not None:
         _atomic_write_json(out_dir / "duel_report.json", report)
+    return report
+
+
+_FIXED_PROMPT = r'''def build_proposal_spec(parent_code: str, diag: dict, stepping_stones: list[dict],
+                        domain_contract: str, budget_state: dict) -> str:
+    import json
+    summary = json.dumps(diag, ensure_ascii=False, sort_keys=True, indent=2)
+    if len(summary) > 4000:
+        summary = json.dumps({"preview": summary[:1900]}, ensure_ascii=False)
+    return "\n".join([
+        "Improve the overall mean score.",
+        "domain_contract", domain_contract,
+        "diag", summary,
+        "stepping_stones", json.dumps(stepping_stones, ensure_ascii=False),
+        "budget_state", json.dumps(budget_state),
+        "parent_code", "```python", parent_code, "```",
+        "Return only a complete ```python ... ``` replacement.",
+    ])
+'''
+
+_CHAMPION_ONLY = '''def select_lineage(archive: list[dict], history: list[dict]) -> dict:
+    champion = next((a for a in reversed(archive) if not a.get("is_stepping_stone")), {})
+    return {"parent_id": champion.get("id", ""), "stepping_stone_ids": []}
+'''
+
+META_V1_FAIR_BASELINE_CODE = '''def diagnose(history: list[dict], eval_report: dict) -> dict:
+    scores = {}
+    rows = eval_report.get("per_task")
+    if isinstance(rows, list):
+        for row in rows:
+            if isinstance(row, dict) and row.get("anon_id") is not None:
+                scores[str(row["anon_id"])] = row.get("score")
+    mapping = eval_report.get("per_task_scores")
+    if isinstance(mapping, dict):
+        scores.update(mapping)
+    scores = {k: float(v) for k, v in scores.items() if k and type(v) in (int, float)}
+    weakest = sorted(scores, key=scores.get)[:3]
+    diagnostics = eval_report.get("anon_diagnostics")
+    if not isinstance(diagnostics, dict):
+        diagnostics = {}
+    stalled = 0
+    for entry in reversed(history):
+        if entry.get("promoted"):
+            break
+        stalled += 1
+    mean = eval_report.get("mean_score", eval_report.get("score"))
+    return {
+        "mean_score": mean if mean is not None else sum(scores.values()) / max(1, len(scores)),
+        "per_task_scores": scores,
+        "weakest": [{"anon_id": k, "score": scores[k]} for k in weakest],
+        "weakest_diagnostics": {k: diagnostics[k] for k in weakest if k in diagnostics},
+        "recent_outcomes": [
+            {k: h.get(k) for k in ("step", "score_delta", "promoted", "crash_count")}
+            for h in history[-3:]
+        ],
+        "stagnation_steps": stalled,
+        "recent_deltas": [h.get("score_delta", 0) for h in history[-3:]],
+    }
+
+
+def select_lineage(archive: list[dict], history: list[dict]) -> dict:
+    if not archive:
+        return {"parent_id": "", "stepping_stone_ids": []}
+    reports = {a["id"]: diagnose([], a["eval"]) for a in archive}
+    parent = max(reports, key=lambda k: reports[k]["mean_score"])
+    champ = next((a["id"] for a in reversed(archive) if not a.get("is_stepping_stone")), parent)
+    gains = {}
+    for key, report in reports.items():
+        for task in reports[champ]["weakest"]:
+            gain = report["per_task_scores"].get(task["anon_id"], task["score"]) - task["score"]
+            if gain > gains.get(key, 0):
+                gains[key] = gain
+    return {"parent_id": parent, "stepping_stone_ids": sorted(gains, key=gains.get, reverse=True)[:2]}
+
+
+def decide_promotion(parent_eval: dict, cand_eval: dict, archive: list[dict], budget_state: dict) -> dict:
+    p, c = diagnose([], parent_eval), diagnose([], cand_eval)
+    scores = c["per_task_scores"]
+    margin = 0.005 * max(0, cand_eval.get("ast_stmts", 0) - parent_eval.get("ast_stmts", 0))
+    safe = all(k in scores and scores[k] - v >= -15.0 for k, v in p["per_task_scores"].items())
+    promote = safe and c["mean_score"] - p["mean_score"] > margin
+    prior = [diagnose([], a["eval"])["per_task_scores"] for a in archive]
+    stone = not promote and any(all(v > old.get(k, float("-inf")) for old in prior)
+                                for k, v in scores.items())
+    return {"promote": promote, "archive_stone": stone, "reason": "mean_and_regression"}
+
+
+''' + _FIXED_PROMPT
+
+
+def _replace_meta_function(meta_code: str, replacement: str) -> str:
+    target = ast.parse(replacement).body[0]
+    assert isinstance(target, ast.FunctionDef)
+    lines = meta_code.splitlines(keepends=True)
+    for node in reversed(ast.parse(meta_code).body):
+        if isinstance(node, ast.FunctionDef) and node.name == target.name:
+            start = (node.decorator_list or [node])[0].lineno - 1
+            lines[start:node.end_lineno] = [replacement]
+    return "".join(lines)
+
+
+def make_ablation_fixed_prompt(meta_code: str) -> str:
+    return _replace_meta_function(meta_code, _FIXED_PROMPT)
+
+
+def make_ablation_no_lineage_stones(meta_code: str) -> str:
+    return _replace_meta_function(meta_code, _CHAMPION_ONLY)
+
+
+def make_local_openai_proposer(
+    *, base_url: str = "http://127.0.0.1:11434/v1", model: str = "qwen2.5-coder:7b",
+    temperature: float = 0.5, seed: int = 42, max_tokens: int = 4096, timeout_sec: float = 180.0,
+) -> ProposerFn:
+    def _propose(prompt: str, _step: int) -> str:
+        payload = {
+            "model": model, "temperature": temperature, "max_tokens": max_tokens,
+            "seed": int(seed) * 1009 + int(_step) * 31,
+            "messages": [{"role": "user", "content": prompt}], "stream": False,
+        }
+        request = urllib.request.Request(
+            base_url.rstrip("/") + "/chat/completions", data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=timeout_sec) as response:
+            content = json.load(response)["choices"][0]["message"]["content"]
+            return re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL | re.IGNORECASE).strip()
+
+    return _propose
+
+
+def run_multiseed_ablation_duel(
+    adapter: DomainAdapter,
+    evolved_meta_code: str,
+    proposer_factory: Callable[[int], ProposerFn],
+    seeds: Sequence[int],
+    config: DuelConfig | None = None,
+) -> dict[str, Any]:
+    """Pair arms by seed and compare task means across seeds."""
+    cfg = replace(config or DuelConfig(), require_strict_pvalue=True)
+    if len(seeds) < 2 or len(set(seeds)) != len(seeds):
+        raise ValueError("Provide at least two distinct seeds")
+    codes = {
+        "m0_fair": META_V1_FAIR_BASELINE_CODE,
+        "m_best": evolved_meta_code,
+        "ablation_fixed_prompt": make_ablation_fixed_prompt(evolved_meta_code),
+        "ablation_no_lineage_stones": make_ablation_no_lineage_stones(evolved_meta_code),
+    }
+    for name, code in codes.items():
+        ok, errors = audit_meta_agent_ast(code)
+        if not ok:
+            raise ValueError(f"{name}: {errors}")
+    sweet = check_sweet_spot(adapter, cfg)
+    if not sweet["ok"]:
+        raise ValueError(sweet["reason"])
+    loop_cfg = HyperLoopConfig(
+        max_steps=cfg.steps_per_arm, max_proposer_calls=cfg.steps_per_arm,
+        max_consecutive_failures=cfg.max_consecutive_failures,
+        rpc_timeout_sec=cfg.rpc_timeout_sec, startup_timeout_sec=cfg.startup_timeout_sec,
+    )
+    arms: dict[str, dict[str, Any]] = {}
+    tasks = sweet["eval"]["per_task_scores"]
+    for name, code in codes.items():
+        runs = []
+        for seed in seeds:
+            result = run_hyper_loop(adapter, code, proposer_factory(seed), loop_cfg)
+            final = _final_champion_eval(adapter, result, sweet["eval"])
+            if final["per_task_scores"].keys() != tasks.keys():
+                raise ValueError(f"Inconsistent tasks for {name}, seed {seed}")
+            runs.append({"seed": seed, "cum_calls": result["cum_calls"], "final_eval": final,
+                         "stop_reason": result["stop_reason"]})
+        arms[name] = {
+            "meta_sha12": sha12_text(code), "runs": runs,
+            "cum_calls": sum(r["cum_calls"] for r in runs),
+            "final_eval": {
+                "per_task_scores": {
+                    k: math.fsum(r["final_eval"]["per_task_scores"][k] for r in runs) / len(runs)
+                    for k in tasks
+                },
+                "crash_count": sum(r["final_eval"]["crash_count"] for r in runs),
+                "timeout_count": sum(r["final_eval"]["timeout_count"] for r in runs),
+            },
+        }
+    totals = {name: arm["cum_calls"] for name, arm in arms.items()}
+    per_seed_calls = {name: [r["cum_calls"] for r in arm["runs"]] for name, arm in arms.items()}
+    per_seed_stop_reasons = {name: [r["stop_reason"] for r in arm["runs"]] for name, arm in arms.items()}
+    if len(set(totals.values())) != 1:
+        raise AssertionError(f"Unequal cum_calls: {totals}, seeds={list(seeds)}, "
+                             f"per_seed_calls={per_seed_calls}, per_seed_stop_reasons={per_seed_stop_reasons}")
+    comparisons = {
+        name: evaluate_gm2_3_gate(arm["final_eval"], arms["m_best"]["final_eval"], cfg)
+        for name, arm in arms.items() if name != "m_best"
+    }
+    gate = comparisons["m0_fair"]
+    report = sanitize_snapshot({
+        "arms": arms, "cum_calls": totals, "comparisons": comparisons,
+        "seeds": list(seeds), "per_seed_calls": per_seed_calls, "per_seed_stop_reasons": per_seed_stop_reasons,
+        "gm2_3_gate": gate, "stats": gate["stats"],
+    }, path="ablation_duel")
+    if cfg.output_dir:
+        _atomic_write_json(Path(cfg.output_dir) / "ablation_duel_report.json", report)
     return report
 
 

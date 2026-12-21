@@ -2472,3 +2472,30 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   - `pytest`（M2+M3 全単体テスト）：**56 passed**、`.ai/verify.ps1`：**PASS**、`verify_invariants.py`：**PASS**（凍結 39/39・不変資産全一致・`rsi/` 純度 `ok=True`）。
   - 独立 2 軸監査（`auditor` / `pro`, `282ac908-7592-4614-8a5f-e7397d6dde15`, `read_file` 専用）：コード衛生・科学公正性・誠実な `NOT MET` 判定の双方で無条件 **`APPROVED`** を取得。
 - **総合裁定**: **Phase M2-v12 `G-M2-3 NOT MET (M2-v11 完全再現: 1111 43.33% vs 0001 30.00%, +13.33 pt, 9W-1L, p = 0.021484, timeouts = 2)` / 独立 2 軸監査 `APPROVED`**。
+
+
+---
+
+## §5.89 Phase M2-v15 Stage 3 確証ラン（`sandbox_outputs/m2_v15_stage3_confirm_vram6656/`）独立監査（2026-12-21）— **`CONDITIONAL`（条件付き受理・`G-M2-3` 正式完了および一般優位主張は不可）**
+
+- **監査対象・判定**:
+  - 対象：M2-v15 Stage 3 確証ラン（`sandbox_outputs/m2_v15_stage3_confirm_vram6656/`）
+  - 判定：**`CONDITIONAL`**（条件付き受理・`G-M2-3` 正式完了および一般優位主張は不可）
+- **成果物ハッシュ（SHA-256 先頭 12 桁）**:
+  - 結果・事前登録：`summary.json`（`0499f8eb04e2`）・`prereg_manifest.json`（`855656d288fa`, `prereg_sha256`=`df535649196f`）・`checkpoint.jsonl`（`de99f6496b8b`, 250 行）
+  - 封印ベンチ・マニフェスト：`lcb_stage3_sealed.json`（`398e41f51a9a`）・`manifest_m2_v15_stage3_lcb.json`（`12fd0fa537b6`）
+  - 実行・評価コード：`m_best_v12.py`（`8ba1e2476a2e`）・`run_m2_v15_stage3_confirm.py`（`6aa445186ebf`）・`eval_v14_hidden_fix.py`（`d51465032bfd`）
+- **結果・McNemar 独立再計算**:
+  - 正答率：`0000` = `109/250 (43.60%)` vs `0010` = `132/250 (52.80%)`、`delta = +23 (+9.20 pt)`
+  - McNemar 分割表：`a = 107, b = 25, c = 2, d = 116`、`exact_p = 379/67108864 (5.65e-6 < 0.01)`
+  - LLM 呼出数：`0000: 942` vs `0010: 890`（`-52`, `-5.5%`）
+- **ゲート検証・不変資産検証**:
+  - **PASS**：`gate_protocol_symmetry` / `gate_hidden_isolation_no_module_not_found` / `gate_stop_tokens` / `gate_mcnemar_confirm`
+  - **FAIL**：`gate_runtime_integrity_and_vram`（`truncation_errors = 649`, `http_errors = 0`, `rpc_errors = 0`, `peak_vram_mib = 6585 <= 6656`）
+  - **不変資産検証（`verify_invariants.py`）**：**PASS**
+- **未解決 Finding（4 件）**:
+  1. **`AUD-20261221-01`（MAJOR）**：`build_m2_v15_stage3_lcb_sealed.py` の除外パス誤りによる既存 LeetCode データとの 75 問重複（厳密未見 175 問感度分析：`0000 = 88/175 (50.29%)` vs `0010 = 103/175 (58.86%)`, `b = 15, c = 0, exact_p = 1/16384 = 6.10e-5 < 0.01`；非 LeetCode 141 問：`b = 13, c = 0, exact_p = 2.44e-4`）。
+  2. **`AUD-20261221-02`（MAJOR）**：`truncation_errors = 649`（`0000: 297`［31.5%, 75 問］、`0010: 352`［39.6%, 97 問］）。両腕 `truncation = 0` の 153 問では `a = 102, b = 17, c = 0, d = 34, exact_p = 1.53e-5`、厳密未見かつ `truncation = 0` の 112 問では `a = 85, b = 12, c = 0, d = 15, exact_p = 4.88e-4`。
+  3. **`AUD-20261221-03`（WARNING）**：HITL=1 承認特例で `vram_cap_mib = 6656`（`peak_vram_mib = 6585`、既定 `5,632 MiB` 超過）。監査後 `ollama stop qwen3.5:4b` で解放済み（VRAM `1,854 MiB / 10,240 MiB`）。
+  4. **`AUD-20261221-04`（MAJOR）**：`0000` が `temp = 0.0` 固定対照であり、確率的 Best-of-N（`temp = 0.55`）および標準多島 Reflexion に対する純優位は未検証。
+- **総合裁定**: **Phase M2-v15 Stage 3 確証ラン `CONDITIONAL`（条件付き受理・`G-M2-3` 正式完了および一般優位主張は不可）**。

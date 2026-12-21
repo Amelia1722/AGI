@@ -80,6 +80,27 @@ def extract_candidate_code(raw_response: str) -> str:
     return text + "\n"
 
 
+def apply_candidate_edit(parent_code: str, raw_reply: str) -> tuple[str, str]:
+    markers = ("<<<<<<< SEARCH", "=======", ">>>>>>> REPLACE")
+    parts = re.split(r"^(<<<<<<< SEARCH|=======|>>>>>>> REPLACE)[ \t]*\r?$",
+                     raw_reply or "", flags=re.MULTILINE)
+    if markers[0] not in parts[1::2]:
+        return extract_candidate_code(raw_reply), "full_code"
+    mismatch = ("", "search_replace_mismatch")
+    code = parent_code
+    for i in range(1, len(parts), 6):
+        if tuple(parts[i:i + 6:2]) != markers:
+            return mismatch
+        search, replacement = (
+            body.removeprefix("\n").removesuffix("\n").removesuffix("\r")
+            for body in (parts[i + 1], parts[i + 3])
+        )
+        if not search or search not in code or code.find(search) != code.rfind(search):
+            return mismatch
+        code = code.replace(search, replacement, 1)
+    return code, "search_replace"
+
+
 def compute_ast_edit_summary(parent_code: str, cand_code: str) -> dict[str, Any]:
     """Compute a real AST-based structural diff summary between parent and candidate."""
     parent_lines = parent_code.splitlines()
@@ -294,12 +315,20 @@ def run_hyper_loop(
                 timeout_sec=cfg.rpc_timeout_sec,
             )
             req_parent_id = champion_id
+            stone_ids: list[str] = []
+            legacy_lineage = False
             if r_lin.get("ok") and isinstance(r_lin.get("result"), dict):
+                legacy_lineage = "stepping_stone_ids" not in r_lin["result"]
                 req_parent_id = str(r_lin["result"].get("parent_id", champion_id))
+                requested = r_lin["result"].get("stepping_stone_ids")
+                if isinstance(requested, list):
+                    stone_ids = [sid for sid in requested if isinstance(sid, str)]
             parent_entry = _select_parent_entry(archive, champion_id, req_parent_id)
             parent_eval = sanitize_snapshot(parent_entry["eval"], path="parent_eval")
 
-            stones = adapter.safe_stepping_stones(archive_view)
+            by_id = {item["id"]: item for item in archive}
+            selected = [by_id[sid] for sid in stone_ids if sid in by_id]
+            stones = adapter.safe_stepping_stones(archive if legacy_lineage else selected)
             r_prop = session.rpc(
                 "build_proposal_spec",
                 {
@@ -331,7 +360,11 @@ def run_hyper_loop(
             )
             _persist_state()
 
-            cand_code = extract_candidate_code(raw_reply)
+            cand_code, edit_mode = apply_candidate_edit(parent_entry["code"], raw_reply)
+            edit_meta = {
+                "edit_mode": edit_mode,
+                "selected_stepping_stone_ids": [item["id"] for item in selected],
+            }
             edit_summary = compute_ast_edit_summary(parent_entry["code"], cand_code)
             cand_id = f"cand_s{step}"
 
@@ -353,7 +386,7 @@ def run_hyper_loop(
                         promoted=False,
                         parent_id=parent_entry["id"],
                         candidate_id=cand_id,
-                        meta={"reject_reason": "invalid_candidate_syntax"},
+                        meta={**edit_meta, "reject_reason": "invalid_candidate_syntax"},
                     )
                 )
                 consecutive_failures += 1
@@ -423,6 +456,7 @@ def run_hyper_loop(
                     parent_id=parent_entry["id"],
                     candidate_id=cand_id,
                     meta={
+                        **edit_meta,
                         "archived_stone": archived_stone,
                         "decision_reason": reason,
                         "hard_safe": hard_safe,
@@ -441,6 +475,8 @@ def run_hyper_loop(
             "cum_calls": cum_calls,
             "champion_id": champion_id,
             "champion_score": final_champion["eval"]["score"],
+            "champion_eval": final_champion["eval"],
+            "champion_code_sha12": final_champion["code_sha12"],
             "archive_size": len(archive),
             "history": history,
             "emitted_prompts": emitted_prompts,
