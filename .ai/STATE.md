@@ -1,27 +1,30 @@
-# STATE（引き継ぎメモ）— 2026-12-15
+## 鮮度・検証状態
+- 保存日時: 2026-12-22T02:54+09:00 / HEAD: `2652cd8`
+- 検証: Step 1 `auditor` `APPROVED`（`pytest` 16〜19 passed、`.ai/verify.ps1` PASS、`verify_invariants.py` PASS）、Step 2 v2 封印セット構築完了（`N=250`, `zero_overlap_verified=true`）
 
-## 1. 現在のフェーズ・最優先目標
-- **Phase M2 継続中（M3 移行は G-M2-3 正式通過＋二重監査 APPROVED まで厳禁）**。
-- 目標：封印時系列 OOD `newfacade/LeetCodeDataset` 純標準ライブラリ `Medium`（凍結 `manifest_m2_v10_algo.json`、全 100 問格納済）で、4 要因直交 $2^4=16$ 完全要因実験により `G-M2-3`（`1111 vs 0001/0000`: `delta > 0`, `paired_signflip_p < 0.01`, `rpc_errors == 0`, `timeouts == 0`＋独立二重監査 `APPROVED`）を突破。
+## 変更ファイル
+- 編集: `scripts/tools/build_m2_v15_stage3_lcb_sealed.py`, `m2_hyper_rsi/run_m2_v15_stage3_confirm.py`, `tests/test_m2_v15_stage3_confirm.py`
+- 新規: `tests/test_build_m2_v15_stage3_lcb_sealed.py`
+- 生成（封印 v2）: `data/external_benchmarks/m2_v15_stage3_lcb_v2/lcb_stage3_sealed.json` (`a820e00ce1ce`), `manifest_m2_v15_stage3_lcb.json` (`task_ids_sha256`: `98013e579afa`, 除外 7 資産・`missing_exclude_files=[]`・`zero_overlap_verified=true`)
+- カナリア出力: `sandbox_outputs/m2_v15_stage3_v2_canary10/`, `sandbox_outputs/m2_v15_stage3_v2_canary4_fix/`, `sandbox_outputs/m2_v15_stage3_v2_canary4_sys/`
+- 既存維持: `AUDIT_LOG_NEURO_RSI.md` (`§5.89` v1 `CONDITIONAL` 記録済み)
 
-## 2. 本スレッドの決定事項・主な変更点（すべて二重監査 `APPROVED`・明示パスコミット済）
-- `1942b59`（M2-v6b, §5.84）：決定論ディスクキャッシュ＋`stop_fence` 実装。1D-ARC 54 問 `40.74% vs 22.22% (+18.52pt, 12W-2L, p=0.0129 NOT MET)`。
-- `99ad278`（M2-v9, §5.85）：汎用 Python ユニットテスト ABI 実装。HumanEval+MBPP 113 問は 91% 天井飽和＋1 例偽陽性で `NO-GO`。
-- `69c981b`（M2-v10, §5.86＋`GEMINI.md` ルール 7 追加）：4 要因直交 $2^4=16$ ABI＋凍結 LeetCode Medium OOD（Train 20 / Sealed 60, `budget_llm=5, eval=20`）。`1111=31.67% vs 0001=30.00% (+1.67pt, p=1.0, NO-GO)`。主効果 `C=+2.50pt, A=-0.83pt, B=0.00pt(未発火), D=0.00pt`。スイング幅 `4/60`。
-- `5e26982`（M2-v11, §5.87）：4 要因刷新（**A'**: `budget_llm` 内課金 `TEST_GEN`＋正規化 AST 重複排除＋禁止名走査＋MAP 重み付 MBR、**B'**: prelude 対応純粋ヘルパー庫、**C'**: 多島＋確率的 Reflexion クリーン UCB、**D'**: トレース限定外科的修復、`budget_llm=8, eval=24`）。封印 60 問で **`1111=43.33% (26/60) vs 0001=30.00% (18/60) (+13.33pt, 9W-1L, p=0.021484, timeouts=2, NOT MET)`**。主効果 `C'=+12.08pt (p=0.0146)`, `B'=+0.42pt (B'xC'=+2.08pt, drop_B=+3.33pt/2W-0L, helpers=9/inj=20)`, `A'=+0.42pt (drop_A=+1.67pt/1W-0L)`, `D'=0.00pt`。スイング幅 **`11/60`** へ拡大。
-- `60d9bf4`（M2-v12, §5.88）：ストレス計測付 `TEST_GEN`（1 課題最大 1 回上限）＋進捗認識型 Step 2 延長。独立キャッシュ上で **M2-v11 全 16 アームを小数第 4 位まで完全再現**（`+13.33pt, 9W-1L, p=0.021484, timeouts=2, NOT MET`）。
+## 決定事項
+- M2 突破には `G-M2-3`（Stage 3 再確証＋独立再監査）と `G-M2-4`（M3 パートナー直結性）の双方が必要。方針 1（`G-M2-3` 再確証優先）を実行中。
+- Step 1 実装＋`auditor` `APPROVED` 完了: 除外 7 資産 fail-closed・`lc_<slug>` タイトル抽出・`verify_zero_overlap`・`_verify_dataset_manifest_hygiene`・`MAX_PUBLIC_ASSERT_CHARS=1200`・`_sanitize_parent_for_prompt`・4 腕（`0000`, `bon_s55`, `mi_refl_s55`, `0010`）・巡回ラテン方格・Holm-Bonferroni・VRAM 5,632 MiB オーバーライド fail-closed。
+- Step 2 封印セット v2 構築完了: `N=250`（`atcoder:199, leetcode:48, codeforces:3` / `easy:113, medium:56, hard:81`）。
+- 1 呼出診断プローブで `truncated_output_errors` の真因を確定: `len_thinking=0` だが、`qwen3.5:4b` が ```` ```python ```` ブロック内の Python `#` コメントで長大な CoT 推論を書いて `num_predict=3072` に到達していた。
+- 逆効果だったペナルティ 5 項目の既定値を `None` へ戻し、`DEFAULT_SYSTEM_PROMPT`（`#` コメント・docstring・説明・CoT 禁止）を追加・`prereg_manifest.json` 固定。4 タスク集中スモークで所要 `30m31s -> 12m38s (-59%)`、`truncated_output_errors` `45 -> 4 (-91%)`、`truncated_input_errors=0`、`peak_vram_mib=5542 / 5632 MiB`（特例なし PASS）。
 
-## 3. 未達（残り 1 敗＋2 TLE）の確定原因
-1. **唯一の 1 敗（`lc_find-the-power-of-k-size-subarrays-ii`）**：`step 0→1` が `0%→0%` 同値のため進捗判定が未発火となり、`step 2` 強制島リセットが `0001` の 2 段決定論 Reflexion 正解経路を切断。
-2. **TLE #1（`lc_find-the-lexicographically-largest-string-from-the-box-i`）**：`step 6` 遅発通過時に `llm_step <= budget_llm - 2` で `TEST_GEN` 未実行（`tg=0`）。
-3. **TLE #2（`lc_minimum-time-to-break-locks-i`）**：`TEST_GEN` で切替えた `llm_step_7` も $N=8$ 順列で 4.0 秒超過。
-4. **検出力の壁**：`n=60` では `+13.33pt (9W-1L)` でも `p=0.0215` に留まる（凍結済 `leetcode_test_mh_sealed.json` には Medium 全 **100 問**格納済）。
+## 残タスク
+- Step 3 仕上げ: `canary4_sys` の残り `truncated_output_errors=4` の確認（必要なら解消）、および 10 タスク再現スモーク（`operational_gates_passed=true` 確認）。
+- Step 4: `--prereg-only` 固定後に v2 封印セット `N=250`（4 腕）本番ランを実行し、Step 5 独立監査で `G-M2-3` 正式裁定・`AUDIT_LOG_NEURO_RSI.md` 記録。
+- 後続: `G-M2-4`（M3 パートナーへの 0 バイト無改変接続・検証）。
+- 不可侵資産・凍結 39 ファイル・不変 3 ファイル・`app/`・`m_best_v12.py` の無改変維持。
 
-## 4. 次の 1 手（次スレッドで方針選択）
-1. **案 A（最小改修＋検出力最大化・M2-v13）**：`step 3` 島開始（`step 0→1→2` 保護）＋遅発通過時も `TEST_GEN` 許容＋計算量見積りガード＋封印 Medium **全 100 問**（既存凍結データそのまま）で `G-M2-3` 突破を狙う。
-2. **案 B（構造レバー拡張）**：`always_fail=33/60` 突破に向け、2 段階「アルゴリズム設計→実装」または小入力総当たりオラクルによる自動反例発見（ストレステスト）を 2 階実行グラフへ導入。
+## 既知の地雷・却下案
+- `repeat_penalty=1.1` / `presence_penalty=0.5` / `top_p=0.85` / `top_k=20` は `#` コメント CoT を収束させず悪化（4 タスクで切詰 `45` 件・`30m31s`）。既定値 `None` へ戻し済み。
+- `qwen3.5:4b` の `num_ctx=6144` はアイドル VRAM 1,480 MiB 付近なら `peak_vram_mib=5,542〜5,600 MiB` で 5,632 MiB 以内に収まるが余裕は小さい。
 
-## 5. 引き継ぎ時の推奨事項・運用制約
-- 推論標準：`qwen3.5:9b`（`num_gpu=99`, `num_ctx=4096`, `num_predict=768`, `temp=0.0`, `explore_temp=0.55`, `stop_fence=True`, ユーザー承認済特例 `--vram-cap-mib 9950`, `vram_check_interval=8`）。`plana-research-qwen35:9b-q4km`・`BigCodeBench`・`LiveCodeBench(pickle)`・`HumanEval/MBPP`・1 例全関数スキル短絡は棄却済（再試行禁止）。
-- 実装・テスト（`pytest` 56 passed＋`.ai/verify.ps1`＋`verify_invariants.py`）は親スレッドで実施し、監査は必ず読み取り専用 `auditor`（`pro`, `read_file` のみ）へ委譲すること。
-- **GEMINI.md ルール 6（科学公正・二重監査前 PASS 禁止）およびルール 7（具体的ミス・確定/仮説分離・作用経路・見立てと限界の 4 点明記）を厳守**。Git コミット時は既存の未追跡ファイル群を混ぜず明示パス指定すること。
+## 次の1手
+- 新スレッドで `/ctx-load` 実行後、`canary4_sys` の残り `truncated_output_errors=4` を確認し、10 タスク再現スモーク → 本番 v2 250 問ラン（`--prereg-only` → `--verify-prereg`）へ進む。
