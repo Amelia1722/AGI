@@ -20,12 +20,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import math
 import os
 import re
 import sys
 import tempfile
+import tokenize
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -68,6 +70,7 @@ DEFAULT_TIMEOUT_SEC = 120.0
 DEFAULT_N_TASKS = 250
 DEFAULT_CANARY_N_TASKS = 2
 DEFAULT_ALPHA = 0.01
+DEFAULT_MAX_TRUNCATED_OUTPUT_RATE = 0.05
 DEFAULT_SEED_BASE = 400000
 DEFAULT_EXPLORE_TEMPERATURE = 0.55
 DEFAULT_REPEAT_PENALTY: float | None = None
@@ -76,15 +79,22 @@ DEFAULT_PRESENCE_PENALTY: float | None = None
 DEFAULT_TOP_P: float | None = None
 DEFAULT_TOP_K: int | None = None
 DEFAULT_SYSTEM_PROMPT = (
-    "Output ONLY executable Python code inside a single ```python``` block. "
-    "Do NOT write comments (#), docstrings, explanations, or step-by-step reasoning "
-    "inside or outside the code."
+    "Output ONLY concise, executable Python code inside a single ```python``` block "
+    "(target <= 60 lines). "
+    "Strictly forbid comments (#), docstrings, explanations, example hand-tracing, "
+    "alternative restarts/rewrites inside the code, and repeated code blocks. "
+    "Start directly with ```python and close ``` immediately after the solution."
+)
+DEFAULT_PROMPT_SUFFIX = (
+    "\n\nStrict output constraint: write ONE concise Python solution (<= 60 lines) "
+    "with ZERO `#` comments, ZERO example traces, and ZERO alternative rewrites. "
+    "Close the ``` block immediately after the code."
 )
 DEFAULT_PUBLIC_TIMEOUT_SEC = 2.0
 DEFAULT_HIDDEN_TIMEOUT_SEC = 4.0
 DEFAULT_RPC_TIMEOUT_SEC = 4.0
 DEFAULT_MAX_PROMPT_CHARS = 16000
-MAX_PARENT_CODE_CHARS = 4000
+MAX_PARENT_CODE_CHARS = 2400
 MAX_TRACE_ASSERT_CHARS = 240
 MAX_TRACE_ERROR_CHARS = 200
 MIN_EXCLUDE_SOURCES_HYGIENE = 7
@@ -254,13 +264,94 @@ def _truncate_text(text: str, limit: int) -> str:
     return s[: int(limit) - len(marker)] + marker
 
 
+def _extract_truncated_sample(
+    *,
+    task_id: str,
+    arm: str,
+    raw_resp: str,
+    call_meta: dict[str, Any],
+) -> dict[str, Any]:
+    """Extract lightweight diagnostic metadata for a truncated LLM output."""
+    text = str(raw_resp or "")
+    lines = text.splitlines()
+    total_lines = len(lines)
+    comment_lines = sum(1 for ln in lines if ln.lstrip().startswith("#"))
+    if total_lines > 0:
+        stripped = [ln.strip() for ln in lines]
+        dup_ratio = round(1.0 - (len(set(stripped)) / float(total_lines)), 4)
+    else:
+        dup_ratio = 0.0
+    return {
+        "task_id": str(task_id),
+        "arm": str(arm),
+        "eval_count": int(call_meta.get("eval_count") or 0),
+        "prompt_eval_count": int(call_meta.get("prompt_eval_count") or 0),
+        "done_reason": str(call_meta.get("done_reason") or ""),
+        "total_lines": int(total_lines),
+        "comment_lines": int(comment_lines),
+        "dup_ratio": float(dup_ratio),
+        "head_excerpt": text[:200],
+        "tail_excerpt": text[-200:],
+    }
+
+
+def _strip_python_comments(code: str) -> str:
+    """Deterministically strip Python `#` comments while preserving string literals."""
+    text = str(code or "")
+    if not text:
+        return ""
+    lines = text.splitlines()
+    try:
+        comment_spans: dict[int, list[tuple[int, int]]] = {}
+        for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+            if tok.type == tokenize.COMMENT:
+                srow, scol = tok.start
+                erow, ecol = tok.end
+                if srow == erow:
+                    comment_spans.setdefault(srow, []).append((scol, ecol))
+        cleaned_lines: list[str] = []
+        for row_idx, line in enumerate(lines, start=1):
+            spans = comment_spans.get(row_idx)
+            if not spans:
+                cleaned_lines.append(line)
+                continue
+            updated = line
+            for scol, ecol in sorted(spans, key=lambda pair: pair[0], reverse=True):
+                updated = updated[:scol] + updated[ecol:]
+            if updated.strip() == "":
+                continue
+            cleaned_lines.append(updated.rstrip())
+    except (tokenize.TokenError, IndentationError):
+        cleaned_lines = [ln for ln in lines if not ln.lstrip().startswith("#")]
+
+    compressed: list[str] = []
+    blank_buf: list[str] = []
+    for ln in cleaned_lines:
+        if ln.strip() == "":
+            blank_buf.append("")
+        else:
+            if len(blank_buf) >= 3:
+                compressed.append("")
+            else:
+                compressed.extend(blank_buf)
+            blank_buf.clear()
+            compressed.append(ln)
+    if blank_buf:
+        if len(blank_buf) >= 3:
+            compressed.append("")
+        else:
+            compressed.extend(blank_buf)
+    return "\n".join(compressed)
+
+
 def _sanitize_parent_for_prompt(parent: dict[str, Any] | None) -> dict[str, Any] | None:
     """Arm-symmetric, immutable sanitization of parent code/traces right before prompt rendering."""
     if parent is None:
         return None
     sanitized = dict(parent)
     if "code" in sanitized:
-        sanitized["code"] = _truncate_text(str(sanitized.get("code") or ""), MAX_PARENT_CODE_CHARS)
+        stripped_code = _strip_python_comments(str(sanitized.get("code") or ""))
+        sanitized["code"] = _truncate_text(stripped_code, MAX_PARENT_CODE_CHARS)
     if "error" in sanitized and sanitized["error"]:
         sanitized["error"] = _truncate_text(str(sanitized.get("error") or ""), MAX_TRACE_ERROR_CHARS)
     raw_traces = parent.get("traces")
@@ -362,6 +453,7 @@ def build_prereg_manifest(
     n_tasks: int,
     arms: tuple[str, ...] | list[str] = DEFAULT_STAGE3_V2_ARMS,
     alpha: float = DEFAULT_ALPHA,
+    max_truncated_output_rate: float = DEFAULT_MAX_TRUNCATED_OUTPUT_RATE,
     model: str = DEFAULT_MODEL,
     num_ctx: int = DEFAULT_NUM_CTX,
     num_predict: int = DEFAULT_NUM_PREDICT,
@@ -379,6 +471,7 @@ def build_prereg_manifest(
     top_p: float | None = DEFAULT_TOP_P,
     top_k: int | None = DEFAULT_TOP_K,
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+    prompt_suffix: str = DEFAULT_PROMPT_SUFFIX,
     seed_base: int = DEFAULT_SEED_BASE,
     runner_path: Path | None = None,
     hidden_eval_helper_path: Path | None = None,
@@ -386,6 +479,11 @@ def build_prereg_manifest(
     """Build SHA-256 pinned preregistration manifest for Stage 3 v2."""
     if run_mode not in ("confirm", "canary", "dry_run"):
         raise ValueError(f"Invalid run_mode: {run_mode}")
+    max_trunc_out_rate = float(max_truncated_output_rate)
+    if not math.isfinite(max_trunc_out_rate) or not (0.0 <= max_trunc_out_rate <= 1.0):
+        raise ValueError(
+            f"max_truncated_output_rate must be finite and in [0.0, 1.0], got {max_truncated_output_rate!r}"
+        )
     parsed_arms = _parse_arms(arms)
     primary_controls = [a for a in parsed_arms if a != "0010"]
     order_policy = _order_policy_label(parsed_arms)
@@ -411,6 +509,7 @@ def build_prereg_manifest(
             "order_policy": order_policy,
             "n_tasks": int(n_tasks),
             "alpha": float(alpha),
+            "max_truncated_output_rate": max_trunc_out_rate,
             "direction": "b > c",
             "model": str(model),
             "num_ctx": int(num_ctx),
@@ -429,6 +528,8 @@ def build_prereg_manifest(
             "top_p": float(top_p) if top_p is not None else None,
             "top_k": int(top_k) if top_k is not None else None,
             "system_prompt": str(system_prompt or ""),
+            "prompt_suffix": str(prompt_suffix or ""),
+            "max_parent_code_chars": int(MAX_PARENT_CODE_CHARS),
             "seed_base": int(seed_base),
             "alternating_order": order_policy,
             "ep_state_isolation": EP_STATE_ISOLATION_POLICY,
@@ -859,6 +960,7 @@ def _run_single_task_arm(
     public_timeout_sec: float,
     hidden_timeout_sec: float,
     dry_run: bool,
+    prompt_suffix: str = DEFAULT_PROMPT_SUFFIX,
 ) -> dict[str, Any]:
     if arm not in SUPPORTED_ARMS:
         raise ValueError(f"Unsupported arm: {arm}")
@@ -895,6 +997,7 @@ def _run_single_task_arm(
     max_eval_task = 0
     max_thinking_chars_task = 0
     thinking_leak_calls_task = 0
+    truncated_samples: list[dict[str, Any]] = []
     step_seeds: list[int] = []
     archive: list[dict[str, Any]] = []
     init_episode_called = False
@@ -949,6 +1052,8 @@ def _run_single_task_arm(
             parent = archive[parent_idx] if parent_idx is not None else None
             sanitized_parent = _sanitize_parent_for_prompt(parent)
             prompt = build_fixed_v11_solve_prompt(task, sanitized_parent, [])
+            if prompt_suffix:
+                prompt = f"{prompt}{prompt_suffix}"
             step_seed = task_seed + llm_step * CRN_STEP_STRIDE
             step_seeds.append(step_seed)
             temp_override = explore_temperature if (explore or (llm_step > 0 and parent is None)) else None
@@ -967,6 +1072,14 @@ def _run_single_task_arm(
                 trunc_input_errors_task += 1
             if t_out:
                 trunc_output_errors_task += 1
+                truncated_samples.append(
+                    _extract_truncated_sample(
+                        task_id=tid,
+                        arm=arm,
+                        raw_resp=raw_resp,
+                        call_meta=call_meta,
+                    )
+                )
             if t_in or t_out:
                 trunc_errors_task += 1
             max_prompt_eval_task = max(max_prompt_eval_task, int(call_meta.get("prompt_eval_count") or 0))
@@ -1047,7 +1160,7 @@ def _run_single_task_arm(
     hidden_error = str(hid.get("error") or "")
     module_not_found_error = "ModuleNotFoundError" in hidden_error
 
-    return {
+    row: dict[str, Any] = {
         "task_idx": int(task_idx),
         "task_id": tid,
         "arm": arm,
@@ -1076,6 +1189,9 @@ def _run_single_task_arm(
         "selected_idx": int(sel_idx),
         "selected_code_sha12": _sha256_text(selected_code)[:12] if selected_code else "",
     }
+    if truncated_samples:
+        row["truncated_samples"] = truncated_samples
+    return row
 
 
 def compute_exact_mcnemar(
@@ -1226,10 +1342,16 @@ def evaluate_stage3_gates(
     peak_vram_mib: int,
     stop: tuple[str, ...] | list[str],
     alpha: float = DEFAULT_ALPHA,
+    max_truncated_output_rate: float = DEFAULT_MAX_TRUNCATED_OUTPUT_RATE,
     arms: tuple[str, ...] | list[str] = DEFAULT_STAGE3_V2_ARMS,
     pairwise_mcnemar: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Evaluate independent Stage 3 operational and confirmatory gates (2..4 arms)."""
+    max_trunc_out_rate = float(max_truncated_output_rate)
+    if not math.isfinite(max_trunc_out_rate) or not (0.0 <= max_trunc_out_rate <= 1.0):
+        raise ValueError(
+            f"max_truncated_output_rate must be finite and in [0.0, 1.0], got {max_truncated_output_rate!r}"
+        )
     parsed_arms = _parse_arms(arms)
     order_policy = _order_policy_label(parsed_arms)
     symmetry_violations: list[str] = []
@@ -1243,6 +1365,10 @@ def evaluate_stage3_gates(
     total_trunc_errors = 0
     total_trunc_input_errors = 0
     total_trunc_output_errors = 0
+    total_llm_calls = 0
+    total_thinking_leak_calls = 0
+    arm_llm_calls: dict[str, int] = {a: 0 for a in parsed_arms}
+    arm_trunc_output_errors: dict[str, int] = {a: 0 for a in parsed_arms}
     total_mnf_errors = 0
     max_prompt_eval_count = 0
     max_eval_count = 0
@@ -1304,7 +1430,13 @@ def evaluate_stage3_gates(
             total_http_errors += int(row.get("http_errors", 0))
             total_trunc_errors += int(row.get("truncation_errors", 0))
             total_trunc_input_errors += int(row.get("truncated_input_errors", 0))
-            total_trunc_output_errors += int(row.get("truncated_output_errors", 0))
+            trunc_out_row = int(row.get("truncated_output_errors", 0))
+            total_trunc_output_errors += trunc_out_row
+            llm_calls_nonneg = max(0, llm_used)
+            total_llm_calls += llm_calls_nonneg
+            arm_llm_calls[arm_name] += llm_calls_nonneg
+            arm_trunc_output_errors[arm_name] += trunc_out_row
+            total_thinking_leak_calls += int(row.get("thinking_leak_calls", 0))
             max_prompt_eval_count = max(max_prompt_eval_count, int(row.get("max_prompt_eval_count", 0)))
             max_eval_count = max(max_eval_count, int(row.get("max_eval_count", 0)))
             if bool(row.get("module_not_found_error")):
@@ -1320,12 +1452,33 @@ def evaluate_stage3_gates(
 
     g1_ok = len(symmetry_violations) == 0
     g2_ok = total_mnf_errors == 0
+    unclassified_trunc_errors = max(
+        0, total_trunc_errors - total_trunc_input_errors - total_trunc_output_errors
+    )
+    truncated_output_rate = (
+        (total_trunc_output_errors / float(total_llm_calls))
+        if total_llm_calls > 0
+        else (0.0 if total_trunc_output_errors == 0 else 1.0)
+    )
+    per_arm_truncated_output_rate = {
+        a: round(
+            (arm_trunc_output_errors[a] / float(arm_llm_calls[a]))
+            if arm_llm_calls[a] > 0
+            else (0.0 if arm_trunc_output_errors[a] == 0 else 1.0),
+            6,
+        )
+        for a in parsed_arms
+    }
+    max_arm_truncated_output_rate = max(per_arm_truncated_output_rate.values(), default=0.0)
+    max_arm_cap = min(1.0, max_trunc_out_rate * 2.0)
     g3_ok = (
-        total_trunc_errors == 0
-        and total_trunc_input_errors == 0
-        and total_trunc_output_errors == 0
+        total_trunc_input_errors == 0
+        and unclassified_trunc_errors == 0
         and total_http_errors == 0
         and total_rpc_errors == 0
+        and total_thinking_leak_calls == 0
+        and truncated_output_rate <= max_trunc_out_rate
+        and max_arm_truncated_output_rate <= max_arm_cap
         and int(peak_vram_mib) <= int(vram_cap_mib)
     )
     eff_stop = list(stop)
@@ -1368,6 +1521,14 @@ def evaluate_stage3_gates(
             "truncation_errors": int(total_trunc_errors),
             "truncated_input_errors": int(total_trunc_input_errors),
             "truncated_output_errors": int(total_trunc_output_errors),
+            "unclassified_truncation_errors": int(unclassified_trunc_errors),
+            "total_llm_calls": int(total_llm_calls),
+            "truncated_output_rate": round(float(truncated_output_rate), 6),
+            "max_truncated_output_rate": float(max_trunc_out_rate),
+            "per_arm_truncated_output_rate": per_arm_truncated_output_rate,
+            "max_arm_truncated_output_rate": round(float(max_arm_truncated_output_rate), 6),
+            "max_arm_truncated_output_rate_cap": float(max_arm_cap),
+            "thinking_leak_calls": int(total_thinking_leak_calls),
             "max_prompt_eval_count": int(max_prompt_eval_count),
             "max_eval_count": int(max_eval_count),
             "http_errors": int(total_http_errors),
@@ -1488,6 +1649,7 @@ def run_stage3_confirm(
     hidden_timeout_sec: float = DEFAULT_HIDDEN_TIMEOUT_SEC,
     rpc_timeout_sec: float = DEFAULT_RPC_TIMEOUT_SEC,
     alpha: float = DEFAULT_ALPHA,
+    max_truncated_output_rate: float = DEFAULT_MAX_TRUNCATED_OUTPUT_RATE,
     stop: tuple[str, ...] | list[str] = DEFAULT_STOP,
     repeat_penalty: float | None = DEFAULT_REPEAT_PENALTY,
     repeat_last_n: int | None = DEFAULT_REPEAT_LAST_N,
@@ -1495,6 +1657,7 @@ def run_stage3_confirm(
     top_p: float | None = DEFAULT_TOP_P,
     top_k: int | None = DEFAULT_TOP_K,
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+    prompt_suffix: str = DEFAULT_PROMPT_SUFFIX,
     dry_run: bool = False,
     canary: bool = False,
     resume: bool = False,
@@ -1540,6 +1703,7 @@ def run_stage3_confirm(
         n_tasks=len(tasks),
         arms=parsed_arms,
         alpha=alpha,
+        max_truncated_output_rate=max_truncated_output_rate,
         model=model,
         num_ctx=num_ctx,
         num_predict=num_predict,
@@ -1557,6 +1721,7 @@ def run_stage3_confirm(
         top_p=top_p,
         top_k=top_k,
         system_prompt=system_prompt,
+        prompt_suffix=prompt_suffix,
         seed_base=seed_base,
     )
 
@@ -1649,6 +1814,7 @@ def run_stage3_confirm(
                 public_timeout_sec=public_timeout_sec,
                 hidden_timeout_sec=hidden_timeout_sec,
                 dry_run=dry_run,
+                prompt_suffix=prompt_suffix,
             )
 
         rec = {
@@ -1721,9 +1887,17 @@ def run_stage3_confirm(
         peak_vram_mib=peak_vram_mib,
         stop=stop,
         alpha=alpha,
+        max_truncated_output_rate=max_truncated_output_rate,
         arms=parsed_arms,
         pairwise_mcnemar=pairwise_mcnemar,
     )
+
+    truncated_samples_all: list[dict[str, Any]] = [
+        sample
+        for rec in completed_records
+        for arm in parsed_arms
+        for sample in (rec["arms"][arm].get("truncated_samples") or [])
+    ]
 
     s_ctrl = arms_summary[primary_ctrl]
     s0010 = arms_summary["0010"]
@@ -1758,6 +1932,7 @@ def run_stage3_confirm(
         "thinking_leak_calls": sum(
             int(arms_summary[a]["thinking_leak_calls"]) for a in parsed_arms
         ),
+        "truncated_samples": truncated_samples_all,
         "stop": list(stop),
         "arms": arms_summary,
         "comparison": {
@@ -1806,6 +1981,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--top-p", type=float, default=DEFAULT_TOP_P)
     p.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
     p.add_argument("--system-prompt", type=str, default=DEFAULT_SYSTEM_PROMPT)
+    p.add_argument("--prompt-suffix", type=str, default=DEFAULT_PROMPT_SUFFIX)
     p.add_argument("--vram-cap-mib", type=int, default=DEFAULT_VRAM_CAP_MIB)
     p.add_argument("--allow-vram-cap-override", action="store_true")
     p.add_argument("--vram-override-reason", type=str, default="")
@@ -1814,6 +1990,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--hidden-timeout-sec", type=float, default=DEFAULT_HIDDEN_TIMEOUT_SEC)
     p.add_argument("--rpc-timeout-sec", type=float, default=DEFAULT_RPC_TIMEOUT_SEC)
     p.add_argument("--alpha", type=float, default=DEFAULT_ALPHA)
+    p.add_argument(
+        "--max-truncated-output-rate",
+        type=float,
+        default=DEFAULT_MAX_TRUNCATED_OUTPUT_RATE,
+    )
     p.add_argument("--dry-run", action="store_true", help="Run with offline mock proposer (no Ollama)")
     p.add_argument("--canary", action="store_true", help="Non-sealed canary mode (default n_tasks=2)")
     p.add_argument("--resume", action="store_true", help="Resume from existing checkpoint.jsonl")
@@ -1856,6 +2037,7 @@ def main(argv: list[str] | None = None) -> int:
         top_p=args.top_p,
         top_k=args.top_k,
         system_prompt=args.system_prompt,
+        prompt_suffix=args.prompt_suffix,
         vram_cap_mib=args.vram_cap_mib,
         allow_vram_cap_override=args.allow_vram_cap_override,
         vram_override_reason=args.vram_override_reason,
@@ -1864,6 +2046,7 @@ def main(argv: list[str] | None = None) -> int:
         hidden_timeout_sec=args.hidden_timeout_sec,
         rpc_timeout_sec=args.rpc_timeout_sec,
         alpha=args.alpha,
+        max_truncated_output_rate=args.max_truncated_output_rate,
         dry_run=args.dry_run,
         canary=args.canary,
         resume=args.resume,

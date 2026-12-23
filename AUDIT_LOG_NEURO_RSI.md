@@ -2499,3 +2499,33 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   3. **`AUD-20261221-03`（WARNING）**：HITL=1 承認特例で `vram_cap_mib = 6656`（`peak_vram_mib = 6585`、既定 `5,632 MiB` 超過）。監査後 `ollama stop qwen3.5:4b` で解放済み（VRAM `1,854 MiB / 10,240 MiB`）。
   4. **`AUD-20261221-04`（MAJOR）**：`0000` が `temp = 0.0` 固定対照であり、確率的 Best-of-N（`temp = 0.55`）および標準多島 Reflexion に対する純優位は未検証。
 - **総合裁定**: **Phase M2-v15 Stage 3 確証ラン `CONDITIONAL`（条件付き受理・`G-M2-3` 正式完了および一般優位主張は不可）**。
+
+
+---
+
+## §5.90 M2-v15 Stage 3 v2 封印本番ラン（N=250）Step 5 独立監査 — `G-M2-3 = FAIL`（`NO-GO` / `STOP・PIVOT RECOMMENDED`）
+- 日時: 2026-12-23
+- 対象: `sandbox_outputs/m2_v15_stage3_v2_prod250/`（`N=250`, `qwen3.5:4b`, `budget_llm=6`, `seed_base=400000`, `alpha=0.01`, `prereg_sha256: 3071b892f055`, `dataset_sha256: a820e00ce1ce`, `meta_graph_sha256: 8ba1e2476a2e`）
+- **正式裁定**: **`G-M2-3 = FAIL`（`NO-GO` / マイルストーン昇格不可・`STOP / PIVOT RECOMMENDED`）**
+- **結果要約**:
+  - 腕別正答率: `0000 = 80/250 (32.00%, 1113 calls)` / `bon_s55 = 80/250 (32.00%, 1136 calls)` / **`mi_refl_s55 = 92/250 (36.80%, 1105 calls)`** / `0010 = 86/250 (34.40%, 1123 calls)`
+  - McNemar 厳密両側検定＋Holm-Bonferroni（`alpha=0.01`）:
+    - 対 `bon_s55`（Rank 1）: `a=78, b=8, c=2, d=162`, `exact_p=0.109375`, `holm_p=0.328125`（非有意）
+    - 対 `0000`（Rank 2）: `a=72, b=14, c=8, d=156`, `exact_p=0.286279`, `holm_p=0.572557`（非有意）
+    - 対 `mi_refl_s55`（Rank 3）: `a=78, b=8, c=14, d=150`, `exact_p=0.286279`, `holm_p=0.572557`（負方向 `b < c`・非有意）
+  - 運用ゲート: `operational_gates_passed=false`（全体出力切詰率 `472/4477 = 10.54% > 5.0%`、単一腕 `bon_s55=14.35%`, `0010=14.34% > 10.0%`）
+  - VRAM/インフラ衛生: `peak_vram_mib=5588 <= 5632 MiB`, `truncated_input_errors=0`, `http_errors=0`, `rpc_errors=0`, `thinking_leak_calls=0`, `module_not_found_errors=0`, `gate_protocol_symmetry=PASS`, `gate_stop_tokens=PASS`
+  - 途中再開（HITL 開示）: `resumed=true, resumed_from_task_idx=188`（`hitl_interventions >= 1`）
+  - 親環境一次証跡: `audit/run_all_audits.py --mode frozen` = `PASS`（凍結 39 ファイル無改変）、`ollama ps` = 0 モデル、`nvidia-smi` = `1251 MiB / 10240 MiB`
+- **根本原因（確定事実）**:
+  - v2 データの `stdin` 課題（202/250 問）で `qwen3.5:4b` が頻出させる `import sys` が `forbidden_import:sys` (`ast_ok=False`) で棄却され、`m_best_v12.py:L105-107` が `parent_idx=None, explore=True` を強制して `0010` が `bon_s55` へ退化（Reflexion 修復喪失＋切詰増）。
+  - 切詰主因は `qwen3.5:4b`（`think=False`）による `#` コメント CoT 暴走（v1 から 2 連続再発）。
+  - `m_best_v12.py` の Factor C 単体はステップ番号規則に過ぎず、標準多島 Reflexion（`mi_refl_s55`）を超える原理的優位の表現力が不足。
+- **Finding 棚卸し**:
+  - `AUD-20261221-01`（75 問重複）: `VERIFIED_CLOSED`（v2 マニフェスト `zero_overlap_verified=true`）
+  - `AUD-20261221-03`（VRAM 6656 特例）: `VERIFIED_CLOSED`（`5588 <= 5632 MiB`）
+  - `AUD-20261221-04`（強対照欠如）: 検証完了（`0010` 優位仮説を反証）
+  - `AUD-20261222-01`（BLOCKER / OPEN）: 出力切詰率超過の 2 連続再発（`10.54% > 5.0%`）
+  - `AUD-20261222-02`（BLOCKER / OPEN）: `G-M2-3` 統計ゲート全敗（`0010 < mi_refl_s55`, `b=8, c=14`）
+  - `AUD-20261222-03`（WARNING）: 親環境で凍結 39 ファイル PASS・GPU 解放確認済み（`CLOSED`）
+- **次フェーズ**: M2-v15（`m_best_v12` 単一 Factor C 路線）の微調整を終了し、`architect` と次フェーズ（計算グラフ水準刷新の新 M2 RFC、または M3 ライブ実証への合流）を裁定する。

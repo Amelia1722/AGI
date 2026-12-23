@@ -1,30 +1,29 @@
 ## 鮮度・検証状態
-- 保存日時: 2026-12-22T02:54+09:00 / HEAD: `2652cd8`
-- 検証: Step 1 `auditor` `APPROVED`（`pytest` 16〜19 passed、`.ai/verify.ps1` PASS、`verify_invariants.py` PASS）、Step 2 v2 封印セット構築完了（`N=250`, `zero_overlap_verified=true`）
+- 保存日時: 2026-12-23T11:11+09:00 / HEAD: `e0a54aa`（未コミット: 既存 4 ファイル＋新規 `ulla/`・`tests/test_ulla_*.py`）
+- 検証: `pytest tests/test_ulla_m3_adapter.py tests/test_ulla_core.py tests/test_ulla_m2_sidecar.py --basetemp=sandbox_outputs/.pytest_tmp -v` `36 passed in 38.18s` / `verify_invariants.py` `OVERALL BASELINE INVARIANTS: PASS`
 
 ## 変更ファイル
-- 編集: `scripts/tools/build_m2_v15_stage3_lcb_sealed.py`, `m2_hyper_rsi/run_m2_v15_stage3_confirm.py`, `tests/test_m2_v15_stage3_confirm.py`
-- 新規: `tests/test_build_m2_v15_stage3_lcb_sealed.py`
-- 生成（封印 v2）: `data/external_benchmarks/m2_v15_stage3_lcb_v2/lcb_stage3_sealed.json` (`a820e00ce1ce`), `manifest_m2_v15_stage3_lcb.json` (`task_ids_sha256`: `98013e579afa`, 除外 7 資産・`missing_exclude_files=[]`・`zero_overlap_verified=true`)
-- カナリア出力: `sandbox_outputs/m2_v15_stage3_v2_canary10/`, `sandbox_outputs/m2_v15_stage3_v2_canary4_fix/`, `sandbox_outputs/m2_v15_stage3_v2_canary4_sys/`
-- 既存維持: `AUDIT_LOG_NEURO_RSI.md` (`§5.89` v1 `CONDITIONAL` 記録済み)
+- 本スレッド新規作成（既存資産・`m3_partner/*`・既存 `ulla/` コアは 0 バイト差分）: `ulla/m2_sidecar.py`, `ulla/m3_adapter.py`, `tests/test_ulla_m2_sidecar.py`, `tests/test_ulla_m3_adapter.py`
+- 既存新規（未コミット）: `ulla/{__init__,core,curvature,gate,serialization}.py`, `ulla/benchmark/{__init__,models,profiler,tasks,run_3axis}.py`, `tests/test_ulla_core.py`
+- 既存未コミット（本作業未接触）: `AUDIT_LOG_NEURO_RSI.md`, `m2_hyper_rsi/run_m2_v15_stage3_confirm.py`, `tests/test_m2_v15_stage3_confirm.py`
+- 出力: `sandbox_outputs/ulla_3axis_seed{42,43,44}/results_3axis.json`, `sandbox_outputs/ulla_gate_u1/seed_{42,43,44}.json`, `sandbox_outputs/ulla_gate_u1_v2/{seed_42,seed_43,seed_44,s1200_seed_42,s1200_seed_43,s1200_seed_44}.json`
+- 維持: `specs/RFC_ULLA.md`, `data/external_benchmarks/m2_v15_stage3_lcb_v2/lcb_stage3_sealed.json` (`N=250`)
 
 ## 決定事項
-- M2 突破には `G-M2-3`（Stage 3 再確証＋独立再監査）と `G-M2-4`（M3 パートナー直結性）の双方が必要。方針 1（`G-M2-3` 再確証優先）を実行中。
-- Step 1 実装＋`auditor` `APPROVED` 完了: 除外 7 資産 fail-closed・`lc_<slug>` タイトル抽出・`verify_zero_overlap`・`_verify_dataset_manifest_hygiene`・`MAX_PUBLIC_ASSERT_CHARS=1200`・`_sanitize_parent_for_prompt`・4 腕（`0000`, `bon_s55`, `mi_refl_s55`, `0010`）・巡回ラテン方格・Holm-Bonferroni・VRAM 5,632 MiB オーバーライド fail-closed。
-- Step 2 封印セット v2 構築完了: `N=250`（`atcoder:199, leetcode:48, codeforces:3` / `easy:113, medium:56, hard:81`）。
-- 1 呼出診断プローブで `truncated_output_errors` の真因を確定: `len_thinking=0` だが、`qwen3.5:4b` が ```` ```python ```` ブロック内の Python `#` コメントで長大な CoT 推論を書いて `num_predict=3072` に到達していた。
-- 逆効果だったペナルティ 5 項目の既定値を `None` へ戻し、`DEFAULT_SYSTEM_PROMPT`（`#` コメント・docstring・説明・CoT 禁止）を追加・`prereg_manifest.json` 固定。4 タスク集中スモークで所要 `30m31s -> 12m38s (-59%)`、`truncated_output_errors` `45 -> 4 (-91%)`、`truncated_input_errors=0`、`peak_vram_mib=5542 / 5632 MiB`（特例なし PASS）。
+- `Gate U-0` 3 シード確認（`42,43,44`）完了: 全シード `nan_inf_zero=true`, VRAM `89.556 MiB`。`BP-ULLA-Hybrid` は B1 `final_avg_acc=0.3490 (bwt=-0.0480)`、C1 `h_acc=0.3527 (bwt=-0.0156)` で最良（B2 `post_shift_acc=0.2276` は改善余地）。
+- `Gate U-1`（`ulla/m2_sidecar.py`）v2 完了: CPU 固定（VRAM `0 MiB`）、`d_in<=64`、公開信号限定。3 シード平均 `mean=2.2500ms / p95=3.1147ms`（`<5ms` 達成）、`samples=600` accuracy `0.5639->0.5944`（オラクル L-BFGS 上限 `0.700`）、`samples=1200` accuracy `0.6486`、`change_points 9.0->3.0`。
+- `Gate U-3`（`ulla/m3_adapter.py`）完了: `m3_partner` 非 import・`Protocol` 疎結合、CPU 固定（`u_goal mean=2.024ms` / `u_fact mean=1.892ms`）、`U_goal`/`U_fact` 4 軸物理分離、ホワイトリスト更新・記号層優先。
+- 独立監査 `CONDITIONAL PASS` の MEDIUM 2 件（`candidate_code` 特徴量／ラベル一致化、`allow_direct_triggered_updates=False` 既定ガード）を修正し回帰テスト 2 件追加済み。
 
 ## 残タスク
-- Step 3 仕上げ: `canary4_sys` の残り `truncated_output_errors=4` の確認（必要なら解消）、および 10 タスク再現スモーク（`operational_gates_passed=true` 確認）。
-- Step 4: `--prereg-only` 固定後に v2 封印セット `N=250`（4 腕）本番ランを実行し、Step 5 独立監査で `G-M2-3` 正式裁定・`AUDIT_LOG_NEURO_RSI.md` 記録。
-- 後続: `G-M2-4`（M3 パートナーへの 0 バイト無改変接続・検証）。
-- 不可侵資産・凍結 39 ファイル・不変 3 ファイル・`app/`・`m_best_v12.py` の無改変維持。
+- ULLA 残: 監査 LOW 指摘（任意: `cpu_threads` 既定 `None` / ローカル RNG / `metadata.json` ハッシュ化等）、`Gate U-2`（M2 独立 A/B）、軸 B2 改善または Attention 拡張。
+- M2 Stage 3 残タスク: `#` コメント CoT 暴走対策（切詰率 `13/138 = 9.42%`）→ `canary10` 通過 → v2 封印セット `N=250` 本番ラン → 独立再監査 → `G-M2-4`。
+- 未コミットファイル（既存 4 ファイル＋`ulla/`・`tests/test_ulla_*.py`）の整理・コミット。
+- 不可侵資産・凍結 39 ファイル・不変 3 ファイル・`app/` の無改変維持。
 
 ## 既知の地雷・却下案
-- `repeat_penalty=1.1` / `presence_penalty=0.5` / `top_p=0.85` / `top_k=20` は `#` コメント CoT を収束させず悪化（4 タスクで切詰 `45` 件・`30m31s`）。既定値 `None` へ戻し済み。
-- `qwen3.5:4b` の `num_ctx=6144` はアイドル VRAM 1,480 MiB 付近なら `peak_vram_mib=5,542〜5,600 MiB` で 5,632 MiB 以内に収まるが余裕は小さい。
+- `tests/` 実行時は Windows Temp 権限エラー回避のため `--basetemp=sandbox_outputs/.pytest_tmp` を指定する。
+- `m2_sidecar` の `samples=600, d_in=64, d_out=4, regimes=2` は等方 64 次元・Regime 1 訓練 180 件の劣決定条件でオラクル上限 `0.700` のため、絶対 `>=0.75` 基準は統計的に不能。
 
 ## 次の1手
-- 新スレッドで `/ctx-load` 実行後、`canary4_sys` の残り `truncated_output_errors=4` を確認し、10 タスク再現スモーク → 本番 v2 250 問ラン（`--prereg-only` → `--verify-prereg`）へ進む。
+- 新スレッドで `/ctx-load` 後、M2 Stage 3 残タスク（CoT 暴走対策）、`Gate U-2`、軸 B2 改善、または未コミット整理のいずれかを選択する。

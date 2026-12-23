@@ -127,7 +127,8 @@
   - **Stage II（後段ローカル内面化）**：2 階層進化で蓄積した検証済み高スコア解・成功軌跡をローカルモデルへ蒸留・固定ベースアダプタ化する。
 - **廃止・損切り済み構成**：`ollama:qwen3.5:9b`（Peak GPU `9,704 MiB`）、Colab A100 手動運用（Stage R2-E 損切り）、単一ローカル 1.5B〜8B の重み微調整のみによるフロンティア探索（Stage R2-0〜R2-G）、高頻度進化ループ内側への外部 API 直接投入（Stage R2-H Step 0-ARC 週間制限到達により廃止）。
 - **排他 GPU 衛生**：推論・学習は独立サブプロセス（`generate_with_local_model_in_subprocess` 等）で実行し、開始前・終了後に `unload_all_ollama_models()` にて `ollama ps == 0.0 MiB` を確認する。
-- **VRAM ハード上限**：`Peak Process Allocated VRAM <= 5,632 MiB (5.5 GB)`、`Peak GPU Total <= 9,216 MiB (9.0 GB)`、終了後に `nvidia-smi --query-compute-apps` 上の `python.exe` GPU プロセスが **`0` 件** かつ **サブプロセス単位の直前・直後 GPU 差分中央値 `<= 32 MiB`**（目標 `0 MiB`）。
+- **VRAM ハード上限（既定：学習・LoRA・一般推論）**：`Peak Process Allocated VRAM <= 5,632 MiB (5.5 GB)`、`Peak GPU Total <= 9,216 MiB (9.0 GB)`、終了後に `nvidia-smi --query-compute-apps` 上の `python.exe` GPU プロセスが **`0` 件** かつ **サブプロセス単位の直前・直後 GPU 差分中央値 `<= 32 MiB`**（目標 `0 MiB`）。
+  - **明示スコープ付き例外（凍結 4-bit NF4 推論専用）**：`torch.no_grad()`・`batch_size=1`・勾配およびオプティマイザ状態ゼロの凍結 4-bit NF4 推論専用実行（対象：`Qwen/Qwen2.5-Coder-7B-Instruct` 等）に限り、**`Peak Process Allocated VRAM <= 6,912 MiB (6.75 GiB)` かつ `Peak GPU Total <= 9,216 MiB (9.0 GiB)`（据置）** を適用する（Pre-run Idle VRAM `<= 1,500 MiB` および終了後 GPU 衛生は完全据置。学習・LoRA・一般推論への緩和は禁止）。
 - **永続化禁止事項**：`pickle`・`torch.save`・`torch.load` は全ファイルで絶対禁止。重みは `safetensors`（SHA-256 検証付）、状態・マニフェスト・ログは JSON（SHA-256 検証付）のみ。
 
 ### 3.2 不変カーネル・既存再利用資産

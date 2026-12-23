@@ -111,10 +111,18 @@ def test_stage3_defaults_and_stop_tokens() -> None:
     assert s3.DEFAULT_TOP_P is None
     assert s3.DEFAULT_TOP_K is None
     assert s3.DEFAULT_SYSTEM_PROMPT == (
-        "Output ONLY executable Python code inside a single ```python``` block. "
-        "Do NOT write comments (#), docstrings, explanations, or step-by-step reasoning "
-        "inside or outside the code."
+        "Output ONLY concise, executable Python code inside a single ```python``` block "
+        "(target <= 60 lines). "
+        "Strictly forbid comments (#), docstrings, explanations, example hand-tracing, "
+        "alternative restarts/rewrites inside the code, and repeated code blocks. "
+        "Start directly with ```python and close ``` immediately after the solution."
     )
+    assert s3.DEFAULT_PROMPT_SUFFIX == (
+        "\n\nStrict output constraint: write ONE concise Python solution (<= 60 lines) "
+        "with ZERO `#` comments, ZERO example traces, and ZERO alternative rewrites. "
+        "Close the ``` block immediately after the code."
+    )
+    assert s3.MAX_PARENT_CODE_CHARS == 2400
     assert s3.DEFAULT_STOP == (
         "\n```\n",
         "\n```\r\n",
@@ -1108,5 +1116,422 @@ def test_thinking_leak_and_truncated_output_aggregation(tmp_path: Path) -> None:
     )
     assert g["gate_runtime_integrity_and_vram"]["truncated_output_errors"] == 1
     assert g["gate_runtime_integrity_and_vram"]["passed"] is False
+
+
+def test_truncated_output_diagnostic_samples_recorded_only_on_truncation(tmp_path: Path) -> None:
+    head_marker = "HEAD_" + ("A" * 210)
+    tail_marker = ("Z" * 210) + "_TAIL"
+    long_trunc_resp = "\n".join(
+        [
+            "```python",
+            f"# {head_marker}",
+            "    # repeated comment",
+            "    # repeated comment",
+            "class Solution:",
+            "    def solve(self, x):",
+            "        return x",
+            f"# {tail_marker}",
+        ]
+    )
+
+    class _ToggleTruncProposer:
+        def __init__(self, *, truncate_step0: bool) -> None:
+            self.truncate_step0 = truncate_step0
+            self.peak_vram_mib = 1200
+            self.total_calls = 0
+            self.http_errors = 0
+            self.truncation_errors = 0
+
+        def generate(
+            self,
+            prompt: str,
+            step_idx: int,
+            seed: int,
+            *,
+            temperature_override: float | None = None,
+        ) -> tuple[str, dict[str, Any]]:
+            _ = (prompt, seed, temperature_override)
+            self.total_calls += 1
+            if self.truncate_step0 and step_idx == 0:
+                return long_trunc_resp, {
+                    "http_error": "",
+                    "truncated_input": False,
+                    "truncated_output": True,
+                    "eval_count": 3072,
+                    "prompt_eval_count": 450,
+                    "done_reason": "length",
+                    "thinking_chars": 0,
+                    "response_chars": len(long_trunc_resp),
+                    "has_think_tag": False,
+                }
+            ok_resp = "```python\nclass Solution:\n    def solve(self, x):\n        return x\n```\n"
+            return ok_resp, {
+                "http_error": "",
+                "truncated_input": False,
+                "truncated_output": False,
+                "eval_count": 24,
+                "prompt_eval_count": 120,
+                "done_reason": "stop",
+                "thinking_chars": 0,
+                "response_chars": len(ok_resp),
+                "has_think_tag": False,
+            }
+
+    meta_code, _ = s3._load_meta_graph_code(s3.DEFAULT_META_GRAPH_PATH)
+    task = _make_dummy_tasks(1)[0]
+
+    # Case 1: Normal non-truncated run does not store truncated_samples
+    row_ok = s3._run_single_task_arm(
+        task=task,
+        task_idx=0,
+        arm="0000",
+        meta_code=meta_code,
+        proposer=_ToggleTruncProposer(truncate_step0=False),
+        budget_llm=2,
+        seed_base=400000,
+        explore_temperature=0.55,
+        rpc_timeout_sec=4.0,
+        public_timeout_sec=2.0,
+        hidden_timeout_sec=4.0,
+        dry_run=True,
+    )
+    assert "truncated_samples" not in row_ok
+
+    # Case 2: Truncated step records diagnostic metadata with all required fields
+    row_trunc = s3._run_single_task_arm(
+        task=task,
+        task_idx=0,
+        arm="0010",
+        meta_code=meta_code,
+        proposer=_ToggleTruncProposer(truncate_step0=True),
+        budget_llm=2,
+        seed_base=400000,
+        explore_temperature=0.55,
+        rpc_timeout_sec=4.0,
+        public_timeout_sec=2.0,
+        hidden_timeout_sec=4.0,
+        dry_run=True,
+    )
+    samples = row_trunc.get("truncated_samples")
+    assert isinstance(samples, list) and len(samples) == 1
+    sample = samples[0]
+    assert sample["task_id"] == task["task_id"]
+    assert sample["arm"] == "0010"
+    assert sample["eval_count"] == 3072
+    assert sample["prompt_eval_count"] == 450
+    assert sample["done_reason"] == "length"
+    assert sample["total_lines"] == 8
+    assert sample["comment_lines"] == 4
+    assert sample["dup_ratio"] == pytest.approx(round(1.0 - 7 / 8, 4))
+    assert len(sample["head_excerpt"]) == 200
+    assert sample["head_excerpt"] == long_trunc_resp[:200]
+    assert len(sample["tail_excerpt"]) == 200
+    assert sample["tail_excerpt"] == long_trunc_resp[-200:]
+
+    # Case 3: Dry-run summary has empty truncated_samples list when no truncation occurs
+    ds_path = _write_dummy_dataset(tmp_path, n=1)
+    summary = s3.run_stage3_confirm(
+        dataset_path=ds_path,
+        meta_graph_path=s3.DEFAULT_META_GRAPH_PATH,
+        output_dir=tmp_path / "no_trunc_summary",
+        n_tasks=1,
+        budget_llm=2,
+        dry_run=True,
+    )
+    assert summary["truncated_samples"] == []
+
+
+def test_strip_python_comments_and_sanitize_parent_preserves_strings_and_fallback() -> None:
+    assert s3._strip_python_comments("") == ""
+
+    sample_code = (
+        "# standalone header comment\n"
+        "class Solution:\n"
+        "    # indented comment\n"
+        "    def solve(self, x):  # inline comment\n"
+        '        msg = "keep # hash in string"  # trailing comment\n'
+        "\n\n\n\n"
+        "        return msg\n"
+    )
+    stripped = s3._strip_python_comments(sample_code)
+    assert "# standalone header comment" not in stripped
+    assert "# indented comment" not in stripped
+    assert "# inline comment" not in stripped
+    assert "# trailing comment" not in stripped
+    assert 'msg = "keep # hash in string"' in stripped
+    assert "    def solve(self, x):" in stripped
+    assert "\n\n\n" not in stripped
+
+    # Fallback on truncated / syntactically broken code (TokenError)
+    broken_code = (
+        "# top comment\n"
+        "def f(x):\n"
+        "    # inner comment\n"
+        '    s = "unterminated string # still kept\n'
+    )
+    stripped_broken = s3._strip_python_comments(broken_code)
+    assert "# top comment" not in stripped_broken
+    assert "# inner comment" not in stripped_broken
+    assert '    s = "unterminated string # still kept' in stripped_broken
+
+    # _sanitize_parent_for_prompt strips comments without mutating original parent dict
+    parent = {"code": sample_code, "public_pass_rate": 50.0}
+    sanitized = s3._sanitize_parent_for_prompt(parent)
+    assert sanitized is not None
+    assert "# inline comment" not in sanitized["code"]
+    assert 'msg = "keep # hash in string"' in sanitized["code"]
+    assert parent["code"] == sample_code
+
+
+def test_evaluate_stage3_gates_truncated_output_rate_and_thinking_leak() -> None:
+    two_arms = ("0000", "0010")
+    sig_mc = s3.compute_exact_mcnemar([(False, True)] * 10, alpha=0.01)
+
+    # 10 tasks x 2 arms x 2 calls = 40 total_llm_calls (20 per arm)
+    base_records = _make_valid_task_records(10, arms=two_arms)
+
+    # 1. truncated_output_errors=2 (1 per arm): total rate = 2/40 = 0.05 <= 0.05, per-arm = 1/20 = 0.05 <= 0.10 -> PASS
+    recs_ok = copy.deepcopy(base_records)
+    recs_ok[0]["arms"]["0000"]["truncation_errors"] = 1
+    recs_ok[0]["arms"]["0000"]["truncated_output_errors"] = 1
+    recs_ok[1]["arms"]["0010"]["truncation_errors"] = 1
+    recs_ok[1]["arms"]["0010"]["truncated_output_errors"] = 1
+    g_ok = s3.evaluate_stage3_gates(
+        task_records=recs_ok,
+        mcnemar=sig_mc,
+        expected_n_tasks=10,
+        budget_llm=6,
+        seed_base=s3.DEFAULT_SEED_BASE,
+        vram_cap_mib=5632,
+        peak_vram_mib=3200,
+        stop=s3.DEFAULT_STOP,
+        arms=two_arms,
+    )
+    g3_ok = g_ok["gate_runtime_integrity_and_vram"]
+    assert g3_ok["passed"] is True
+    assert g3_ok["total_llm_calls"] == 40
+    assert g3_ok["unclassified_truncation_errors"] == 0
+    assert g3_ok["truncated_output_rate"] == pytest.approx(0.05)
+    assert g3_ok["max_truncated_output_rate"] == pytest.approx(0.05)
+    assert g3_ok["max_arm_truncated_output_rate"] == pytest.approx(0.05)
+    assert g3_ok["max_arm_truncated_output_rate_cap"] == pytest.approx(0.10)
+    assert g3_ok["per_arm_truncated_output_rate"] == {"0000": 0.05, "0010": 0.05}
+    assert g3_ok["thinking_leak_calls"] == 0
+
+    # 2. Overall rate > 0.05 (3/40 = 0.075) -> FAIL
+    recs_high_total = copy.deepcopy(recs_ok)
+    recs_high_total[2]["arms"]["0000"]["truncation_errors"] = 1
+    recs_high_total[2]["arms"]["0000"]["truncated_output_errors"] = 1
+    g_high_total = s3.evaluate_stage3_gates(
+        task_records=recs_high_total,
+        mcnemar=sig_mc,
+        expected_n_tasks=10,
+        budget_llm=6,
+        seed_base=s3.DEFAULT_SEED_BASE,
+        vram_cap_mib=5632,
+        peak_vram_mib=3200,
+        stop=s3.DEFAULT_STOP,
+        arms=two_arms,
+    )
+    assert g_high_total["gate_runtime_integrity_and_vram"]["passed"] is False
+
+    # 3. Overall <= 0.05, but single arm > 0.10:
+    # 4 arms x 10 tasks x 2 calls = 80 total_llm_calls (20 per arm);
+    # 3 truncated_output_errors all in arm "0000" -> overall = 3/80 = 0.0375 <= 0.05, arm "0000" = 3/20 = 0.15 > 0.10 -> FAIL
+    four_arms = s3.DEFAULT_STAGE3_V2_ARMS
+    recs_skew = _make_valid_task_records(10, arms=four_arms)
+    for t_i in range(3):
+        recs_skew[t_i]["arms"]["0000"]["truncation_errors"] = 1
+        recs_skew[t_i]["arms"]["0000"]["truncated_output_errors"] = 1
+    g_skew = s3.evaluate_stage3_gates(
+        task_records=recs_skew,
+        mcnemar=sig_mc,
+        expected_n_tasks=10,
+        budget_llm=6,
+        seed_base=s3.DEFAULT_SEED_BASE,
+        vram_cap_mib=5632,
+        peak_vram_mib=3200,
+        stop=s3.DEFAULT_STOP,
+        arms=four_arms,
+    )
+    g3_skew = g_skew["gate_runtime_integrity_and_vram"]
+    assert g3_skew["truncated_output_rate"] == pytest.approx(3 / 80)
+    assert g3_skew["max_arm_truncated_output_rate"] == pytest.approx(0.15)
+    assert g3_skew["passed"] is False
+
+    # 4. truncated_input_errors > 0 -> FAIL
+    recs_in = copy.deepcopy(base_records)
+    recs_in[0]["arms"]["0000"]["truncation_errors"] = 1
+    recs_in[0]["arms"]["0000"]["truncated_input_errors"] = 1
+    g_in = s3.evaluate_stage3_gates(
+        task_records=recs_in,
+        mcnemar=sig_mc,
+        expected_n_tasks=10,
+        budget_llm=6,
+        seed_base=s3.DEFAULT_SEED_BASE,
+        vram_cap_mib=5632,
+        peak_vram_mib=3200,
+        stop=s3.DEFAULT_STOP,
+        arms=two_arms,
+    )
+    assert g_in["gate_runtime_integrity_and_vram"]["passed"] is False
+
+    # 5. thinking_leak_calls > 0 -> FAIL
+    recs_think = copy.deepcopy(base_records)
+    recs_think[0]["arms"]["0010"]["thinking_leak_calls"] = 1
+    g_think = s3.evaluate_stage3_gates(
+        task_records=recs_think,
+        mcnemar=sig_mc,
+        expected_n_tasks=10,
+        budget_llm=6,
+        seed_base=s3.DEFAULT_SEED_BASE,
+        vram_cap_mib=5632,
+        peak_vram_mib=3200,
+        stop=s3.DEFAULT_STOP,
+        arms=two_arms,
+    )
+    assert g_think["gate_runtime_integrity_and_vram"]["thinking_leak_calls"] == 1
+    assert g_think["gate_runtime_integrity_and_vram"]["passed"] is False
+
+    # 6. max_truncated_output_rate=0.0 fails immediately on truncated_output_errors=1
+    recs_one = copy.deepcopy(base_records)
+    recs_one[0]["arms"]["0000"]["truncation_errors"] = 1
+    recs_one[0]["arms"]["0000"]["truncated_output_errors"] = 1
+    g_zero_tol = s3.evaluate_stage3_gates(
+        task_records=recs_one,
+        mcnemar=sig_mc,
+        expected_n_tasks=10,
+        budget_llm=6,
+        seed_base=s3.DEFAULT_SEED_BASE,
+        vram_cap_mib=5632,
+        peak_vram_mib=3200,
+        stop=s3.DEFAULT_STOP,
+        max_truncated_output_rate=0.0,
+        arms=two_arms,
+    )
+    assert g_zero_tol["gate_runtime_integrity_and_vram"]["passed"] is False
+
+
+def test_prereg_manifest_pins_max_truncated_output_rate_and_rejects_resume_change(
+    tmp_path: Path,
+) -> None:
+    ds_path = _write_dummy_dataset(tmp_path, n=2)
+    out_dir = tmp_path / "prereg_trunc_rate"
+    s3.run_stage3_confirm(
+        dataset_path=ds_path,
+        meta_graph_path=s3.DEFAULT_META_GRAPH_PATH,
+        output_dir=out_dir,
+        n_tasks=2,
+        budget_llm=2,
+        dry_run=True,
+    )
+    manifest = json.loads((out_dir / "prereg_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["protocol"]["max_truncated_output_rate"] == pytest.approx(
+        s3.DEFAULT_MAX_TRUNCATED_OUTPUT_RATE
+    )
+
+    with pytest.raises(ValueError, match="Preregistration manifest mismatch"):
+        s3.run_stage3_confirm(
+            dataset_path=ds_path,
+            meta_graph_path=s3.DEFAULT_META_GRAPH_PATH,
+            output_dir=out_dir,
+            n_tasks=2,
+            budget_llm=2,
+            max_truncated_output_rate=0.02,
+            dry_run=True,
+            resume=True,
+        )
+
+
+def test_prompt_suffix_symmetry_across_all_four_arms_and_manifest_resume_pinning(
+    tmp_path: Path,
+) -> None:
+    captured_by_arm: dict[str, list[str]] = {}
+
+    class _CaptureProposer:
+        def __init__(self, arm: str) -> None:
+            self._arm = arm
+            self.peak_vram_mib = 1200
+            self.total_calls = 0
+            self.http_errors = 0
+            self.truncation_errors = 0
+
+        def generate(
+            self,
+            prompt: str,
+            step_idx: int,
+            seed: int,
+            *,
+            temperature_override: float | None = None,
+        ) -> tuple[str, dict[str, Any]]:
+            _ = (step_idx, seed, temperature_override)
+            captured_by_arm.setdefault(self._arm, []).append(prompt)
+            self.total_calls += 1
+            resp = "```python\nclass Solution:\n    def solve(self, x):\n        return x\n```\n"
+            return resp, {
+                "http_error": "",
+                "truncated_input": False,
+                "truncated_output": False,
+                "eval_count": 20,
+                "prompt_eval_count": 100,
+                "done_reason": "stop",
+                "thinking_chars": 0,
+                "response_chars": len(resp),
+                "has_think_tag": False,
+            }
+
+    meta_code, _ = s3._load_meta_graph_code(s3.DEFAULT_META_GRAPH_PATH)
+    task = _make_dummy_tasks(1)[0]
+    for arm in s3.DEFAULT_STAGE3_V2_ARMS:
+        s3._run_single_task_arm(
+            task=task,
+            task_idx=0,
+            arm=arm,
+            meta_code=meta_code,
+            proposer=_CaptureProposer(arm),
+            budget_llm=2,
+            seed_base=400000,
+            explore_temperature=0.55,
+            rpc_timeout_sec=4.0,
+            public_timeout_sec=2.0,
+            hidden_timeout_sec=4.0,
+            dry_run=True,
+        )
+
+    assert set(captured_by_arm.keys()) == set(s3.DEFAULT_STAGE3_V2_ARMS)
+    first_prompts = [captured_by_arm[a][0] for a in s3.DEFAULT_STAGE3_V2_ARMS]
+    for p in first_prompts:
+        assert p.endswith(s3.DEFAULT_PROMPT_SUFFIX)
+    assert len(set(first_prompts)) == 1
+
+    # prereg_manifest.json pins prompt_suffix and max_parent_code_chars and fails closed on --resume change
+    ds_path = _write_dummy_dataset(tmp_path, n=2)
+    out_dir = tmp_path / "prereg_prompt_suffix"
+    s3.run_stage3_confirm(
+        dataset_path=ds_path,
+        meta_graph_path=s3.DEFAULT_META_GRAPH_PATH,
+        output_dir=out_dir,
+        n_tasks=2,
+        budget_llm=2,
+        dry_run=True,
+    )
+    manifest = json.loads((out_dir / "prereg_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["protocol"]["prompt_suffix"] == s3.DEFAULT_PROMPT_SUFFIX
+    assert manifest["protocol"]["max_parent_code_chars"] == 2400
+
+    with pytest.raises(ValueError, match="Preregistration manifest mismatch"):
+        s3.run_stage3_confirm(
+            dataset_path=ds_path,
+            meta_graph_path=s3.DEFAULT_META_GRAPH_PATH,
+            output_dir=out_dir,
+            n_tasks=2,
+            budget_llm=2,
+            prompt_suffix="\n\nTampered suffix",
+            dry_run=True,
+            resume=True,
+        )
+
+
+
 
 

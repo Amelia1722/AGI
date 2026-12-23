@@ -1,0 +1,63 @@
+"""M2-CG Unified 2nd-Order Computation Graph package."""
+
+from m2_hyper_rsi.m2_cg.contracts import (
+    Blackboard,
+    BudgetExceededError,
+    BudgetLedger,
+    BudgetLimits,
+    DomainAdapter,
+    GraphEdge,
+    GraphIR,
+    GraphNode,
+    NodeDelta,
+)
+from m2_hyper_rsi.m2_cg.runtime import (
+    ExecutionReport,
+    GraphRuntime,
+    RuntimeConfig,
+    RuntimeViolationError,
+    build_graph_v0,
+    count_ast_statements,
+    load_graph_from_spec,
+    measure_graph_mdl,
+    measure_graph_mdl_breakdown,
+)
+from m2_hyper_rsi.m2_cg.sandbox import (
+    ASTCheckResult,
+    ASTViolation,
+    META_ALLOWED_MODULES,
+    SAFE_SYS_ATTRS,
+    SandboxRunResult,
+    check_meta_ast,
+    check_task_ast,
+    run_in_sandbox,
+)
+
+__all__ = [
+    "ASTCheckResult",
+    "ASTViolation",
+    "Blackboard",
+    "BudgetExceededError",
+    "BudgetLedger",
+    "BudgetLimits",
+    "DomainAdapter",
+    "ExecutionReport",
+    "GraphEdge",
+    "GraphIR",
+    "GraphNode",
+    "GraphRuntime",
+    "META_ALLOWED_MODULES",
+    "NodeDelta",
+    "RuntimeConfig",
+    "RuntimeViolationError",
+    "SAFE_SYS_ATTRS",
+    "SandboxRunResult",
+    "build_graph_v0",
+    "check_meta_ast",
+    "check_task_ast",
+    "count_ast_statements",
+    "load_graph_from_spec",
+    "measure_graph_mdl",
+    "measure_graph_mdl_breakdown",
+    "run_in_sandbox",
+]
