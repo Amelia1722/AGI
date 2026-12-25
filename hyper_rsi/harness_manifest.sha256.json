@@ -1,0 +1,18 @@
+{
+  "schema_version": "hyper_rsi_harness_manifest_v1",
+  "rfc_ref": "specs/RFC_M2_TRUE_2ND_ORDER_META_RSI.md",
+  "hash_algorithm": "sha256",
+  "harness_root": "hyper_rsi/harness",
+  "files": {
+    "hyper_rsi/harness/__init__.py": "f3cc5a9d17b408b45c5e20ce8144bbad72eb38983dbe89ee190b3bd72a1d698e",
+    "hyper_rsi/harness/ast_guard.py": "5a4fc1094e601c829362aa0b5a7a09713cc512e87e5aec9fb2a6635cb7d496e1",
+    "hyper_rsi/harness/budget.py": "767041ff2528534746c1fee740d7cb7bb30de50564db0830bb20290e74af57ed",
+    "hyper_rsi/harness/isolation.py": "8a24358347564120eca485ec7d0cfe8073f25823852c9ae2c173687528f8a71d",
+    "hyper_rsi/harness/ledger.py": "517225c298dc81317b10e8915a192902f6de50df73069bbb51b6bc7e03b87b9e",
+    "hyper_rsi/harness/manifest.py": "2b35d8b28f87114a099033089d15bb132e8bdb172df40cf0b7a06c014e324ec6",
+    "hyper_rsi/harness/outer.py": "c2c331e11a64b76c04b66c47a23212953f677444e11ccf6bccca537354cbd77a",
+    "hyper_rsi/harness/primitives.py": "880f500d3b828ca5a68c40063f4c322a4b4b0696954e194a017f1b79cb3493ec",
+    "hyper_rsi/harness/sandbox.py": "7b290f5ac73bd45387ebddfc5e8eab1df202c098ae6a847045d44e38f5b1fc15"
+  },
+  "manifest_digest_sha256": "220755ea4a9c836f5c993269d7bba7cdcc62f63b7e62973150fdfc9ab2cc6d92"
+}

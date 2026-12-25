@@ -1,6 +1,6 @@
 # 新 M2 RFC：`RFC_M2_CG_UNIFIED_GRAPH` — 非ラッパー「タスク＋メタ一体」2 階計算グラフ自己改変コア設計
 
-- **ステータス**: `ACCEPTED`（Stage 0・Stage 2 完了、Stage 1 基盤実装完了・実機モデル資格測定は Stage 4 前実施／KC-1 未確認、Stage 3 実装移行）
+- **ステータス**: `FROZEN (archived at Stage 1 v2 / KC-1 PASS; Stage 4 unexecuted)`（ピボット方針 B により凍結・`m2_hyper_rsi/` は `archive/m2_legacy_v2_to_v15/m2_hyper_rsi/` へ物理隔離済み。`AUDIT_LOG_NEURO_RSI.md` §5.91 参照）
 - **上位憲章**: `SPEC_NEURO_RSI.md`（§0 北極星・§0.5 M2 定義・§1 六大禁止逸脱・§2.1 八大構造壁・§3.1 環境制約）
 - **根拠記録**: `AUDIT_LOG_NEURO_RSI.md` §5.90（`G-M2-3 = FAIL`）
 - **不可侵前提**: 凍結 39 ファイル（`git diff v0.5-step5-pass == 0`）、不変 3 ファイル（`rsi/constitution.py`, `rsi/task_protocol.py`, `rsi/math_algo_arena.py`）、凍結マニフェスト、`app/`、既存履歴ファイルは無改変

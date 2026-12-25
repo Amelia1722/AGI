@@ -5,7 +5,8 @@ description: >-
   experimental reports, evolved genomes, and strategic governance against
   SPEC_NEURO_RSI.md (§0 North-Star, §1 Six Prohibited Drifts, §2.1 Eight Walls)
   and immutable asset invariants. Uses progressive disclosure: load references/
-  modules ONLY as required by the active Audit Tier.
+  modules ONLY as required by the active Audit Tier, and optional scoped
+  profiles/ for track-specific breakthrough/drift audits.
 ---
 
 # NEURO-RSI Independent Audit Skill
@@ -30,6 +31,18 @@ Select the active Tier before reading references. NEVER load out-of-tier `refere
 | **Tier 2** | **Pre-Run Design / RFC Gate** (before implementation or compute spend) | `SKILL.md` (§1–§3, Step 0 all 5 gates, Step 3, Step 5) | Load [empirical-rigor.md](./references/empirical-rigor.md) §1, §4 (pre-registered seeds/`n`/HITL) and [strategic-external.md](./references/strategic-external.md) §1, §3 (baseline freshness, Stop/Pivot) | `AUDIT_LOG_NEURO_RSI.md` + Conversation |
 | **Tier 3** | **Full Experiment / Benchmark Audit** (report JSON, evolved genome, benchmark) | `SKILL.md` (all), [empirical-rigor.md](./references/empirical-rigor.md) (all), [governance-process.md](./references/governance-process.md) (§2–§3) | Load [strategic-external.md](./references/strategic-external.md) §1, §3 if claiming `M*` promotion or baseline superiority | `AUDIT_LOG_NEURO_RSI.md` + Conversation (no `PASS` before Dual-Audit) |
 | **Tier 4** | **Periodic Strategic & Governance Audit** (milestone / phase transition / health review) | `SKILL.md` (§1–§3, Step 3, Step 5), [governance-process.md](./references/governance-process.md) (all), [strategic-external.md](./references/strategic-external.md) (all) | Load [empirical-rigor.md](./references/empirical-rigor.md) §2, §5 (cumulative regression, ROI) on recent reports if needed | `AUDIT_LOG_NEURO_RSI.md` + `SPEC_NEURO_RSI.md` / RFC proposal if needed |
+
+### §3.1 Local Audit Profiles (`profiles/<id>.md`)
+- **Progressive Disclosure & Activation**: Load ZERO files under `profiles/` unless activated by: (1) explicit `profile=<id>` (highest priority), or (2) automatic scope match during Tier 2–4 or `/run-workflow` Step 4 when target files match an `ACTIVE` row's `scope_paths` below.
+- **Active Profile Registry**:
+
+| `profile_id` | `status` | `scope_paths` | `file` |
+| :--- | :--- | :--- | :--- |
+| `m2-unified-core` | `SUPERSEDED` | `ulla/**, scripts/stage0_*, tests/test_ulla_*, tests/test_stage0_*, specs/RFC_m2*` | [m2-unified-core.md](./profiles/m2-unified-core.md) |
+
+- **Core Supremacy & Strict Verdict Composition (AND)**: Profiles are strictening add-ons ONLY; any clause relaxing `SKILL.md` (§1–§2, Step 0–5), `verify_invariants.py`, or immutable assets is void (`MAJOR` / `SPEC DRIFT`). Composition: `PROFILE NO-GO` -> forces `REJECTED / NO-GO`; `LOCAL-DRIFT WARNING` -> caps final verdict at `CONDITIONAL`; `ON-TRACK` -> never upgrades a core `REJECTED`/`CONDITIONAL`/`UNVERIFIED`. Tag profile findings with `AUD-YYYYMMDD-NN [profile:<id>]`. During Read-Only audits, NEVER edit `profiles/*.md`.
+- **Edge Cases**: Unregistered/missing `profile=<id>` -> report `UNVERIFIED` and offer numbered options (generic audit vs. new profile). `SUPERSEDED`/`ARCHIVED` profile -> warn and confirm switch to `ACTIVE` (no silent apply). Multiple `ACTIVE` scope overlaps -> emit `WARNING` and apply up to 2 via strict AND or ask user to pick one. Divergence from canonical spec/RFC -> emit `SPEC DRIFT` proposal without editing.
+- **On-Demand Construction** (separate maintenance task): (1) Read [\_template.md](./profiles/_template.md) and up to 2–3 canonical track refs, (2) create `profiles/<id>.md` (<= 80 lines), (3) verify Core Supremacy non-relaxation, (4) register in the Registry above and mark superseded profiles `SUPERSEDED`.
 
 ## Step-by-Step Audit Procedure
 
@@ -72,6 +85,7 @@ Every experiment/strategic audit report and `AUDIT_LOG_NEURO_RSI.md` entry MUST 
 3. **End-to-End Real Efficacy**: Separate offline proxy/replay gains from live cross-domain/real-task utility.
 4. **Six Prohibited Drifts (§1 ①–⑥) & Eight Walls (§2.1)**: Check all 6 drifts; any real drift triggers `CONDITIONAL` / `DRIFT WARNING` or `REJECTED / NO-GO`.
 5. **Anti-Inferior-Copy & Non-`if`-Wrapper Substance**: Confirm genuine verifiable computation/search/falsification superiority over a vanilla commercial LLM/IDE (`WRAPPER NO-GO` / `INFERIOR-COPY NO-GO`).
+6. **Local Profile Alignment (when a §3.1 profile is active)**: Immediately after 「北極星・上位目標乖離監査」, execute the active profile's bottleneck alignment, breakthrough contribution rubric, and dead-end regression gates, and output the mandatory **「局所監査（Profile: `<id>`）」** section.
 
 ### Step 4: Three-Layer Root Cause & 4-Point Failure Reporting (`.agents/rules/scientific-audit.md §3`)
 Classify every failure or shortfall with primary evidence and exact `file:line`:
@@ -88,4 +102,5 @@ For any failure or shortfall, report all **4 mandatory points** (`.agents/rules/
 ### Step 5: Log, Finding ID & Report Format (`GEMINI.md §1`)
 - **Verdict Vocabulary**: `APPROVED` / `PASS`, `CONDITIONAL`, `REJECTED` / `NO-GO`, `UNVERIFIED`.
 - **Finding ID & Logging**: Assign `AUD-YYYYMMDD-NN` to every unresolved issue and append a concise entry with SHA-256 (first 12 hex chars) to `AUDIT_LOG_NEURO_RSI.md` per the active Tier.
+- **Local Profile Attribution (when active)**: Record `Profile: <id>` and the local verdict (`ON-TRACK` / `LOCAL-DRIFT WARNING` / `PROFILE NO-GO`) in both the audit report and `AUDIT_LOG_NEURO_RSI.md`, tagging profile-originated findings with `[profile:<id>]` (for Tier 1 / `/run-workflow` Step 4 when a profile applies, also include `### 局所監査（Profile: <id>）` in Step 5 and enforce the profile's §3–§5 diff gates).
 - **Report Structure**: Conclusion first -> Evidence-backed audit results -> Unresolved/critical caveats (with Finding IDs) -> Numbered next-step options with time estimates (`GEMINI.md §1`).

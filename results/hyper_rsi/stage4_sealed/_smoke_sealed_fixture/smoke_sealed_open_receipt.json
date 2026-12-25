@@ -1,0 +1,14 @@
+{
+  "dataset_files_sha256": {
+    "evalplus_mbppplus_sealed.json": "07d564c4ccbc0e7bdfd2fcd707d76f69c32f029bd573b171898937bcba3a745b",
+    "leetcode_test_mh_sealed.json": "9fd30712a10e36ab80bc54897a645969d27cbaf90e0cb736f780c347b2d15ee1"
+  },
+  "is_real_sealed_repo": false,
+  "opened_at_utc": "2026-12-25T01:00:28.639736+00:00",
+  "subset_counts": {
+    "evalplus_mbppplus": 12,
+    "leetcode_test_mh_medium": 12
+  },
+  "task_count": 24,
+  "task_ids_sha256": "51debdd393778f3b4a4c044bb9eea149b399ac53e0aeef32723c62db50e6e594"
+}

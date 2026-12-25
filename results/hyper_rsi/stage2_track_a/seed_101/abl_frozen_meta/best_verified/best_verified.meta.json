@@ -1,0 +1,11 @@
+{
+  "candidate_sha256": "b87b3b4437841a2c0cd90e30a10b6efdc4b784c058825d83ab29eacfaf73898a",
+  "generation": 0,
+  "ledger_entry_id": "eval_000001",
+  "pass_rate": 0.0,
+  "passed_count": 0,
+  "timeouts": 0,
+  "total_count": 2,
+  "trunc_rate": 0.0,
+  "updated_at_utc": "2026-12-25T00:48:27.092844+00:00"
+}

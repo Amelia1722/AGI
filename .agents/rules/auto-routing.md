@@ -29,7 +29,7 @@ description: Neuro リポジトリの 4 層自動ルーティング規約（親�
 以下のいずれかに該当するファイルを作成・変更する場合、変更規模に関わらず **無条件で `/run-workflow`（`auditor` 監査必須）へルーティング** する。
 
 - **SPEC・仕様関連**: `SPEC_*.md`, `spec_*.md`, `.ai/SPEC.md`, `specs/**`
-- **コアモジュール**: `scripts/m2_core/**`, `m2_hyper_rsi/**`, `scripts/m2_b1/**`, `scripts/m2_b1_sym/**`, `scripts/m2_b1_gym/**`, `scripts/m2_b2/**`, `core/**`, `rsi/**`, `world_model/**`, `m3_partner/**`
+- **コアモジュール**: `scripts/m2_core/**`, `m2_hyper_rsi/**`, `hyper_rsi/**`, `scripts/m2_b1/**`, `scripts/m2_b1_sym/**`, `scripts/m2_b1_gym/**`, `scripts/m2_b2/**`, `core/**`, `rsi/**`, `world_model/**`, `m3_partner/**`
 - **監査・不変資産検証**: `audit/**`, `scripts/run_audit.py`, `scripts/tools/audit_*.py`, `.agents/skills/neuro-rsi-audit/scripts/**`, `AUDIT_LOG_NEURO_RSI.md`
 
 ※ `.ai/SPEC.md` に定める不可侵資産（凍結 39 ファイル、不変 3 ファイル、凍結マニフェスト、`app/`）の改変禁止は本規約より上位の絶対制約として維持する。

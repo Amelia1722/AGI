@@ -2529,3 +2529,192 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
   - `AUD-20261222-02`（BLOCKER / OPEN）: `G-M2-3` 統計ゲート全敗（`0010 < mi_refl_s55`, `b=8, c=14`）
   - `AUD-20261222-03`（WARNING）: 親環境で凍結 39 ファイル PASS・GPU 解放確認済み（`CLOSED`）
 - **次フェーズ**: M2-v15（`m_best_v12` 単一 Factor C 路線）の微調整を終了し、`architect` と次フェーズ（計算グラフ水準刷新の新 M2 RFC、または M3 ライブ実証への合流）を裁定する。
+
+
+---
+
+## §5.91 Phase M2-CG Stage 1 v2（KC-1 モデル資格ゲート）合格記録およびピボット方針 B による凍結・隔離（2026-12-23）
+
+- **対象・仕様改定**:
+  - `m2_hyper_rsi/m2_cg/`（`Qwen/Qwen2.5-Coder-7B-Instruct`, 4-bit NF4, `N=30`, `split=dev`）
+  - 二重ゲート仕様改定（`SPEC_NEURO_RSI.md` §3.1 凍結 4-bit NF4 推論専用例外：`peak_process_allocated_mib <= 6,912 MiB` / `peak_gpu_total_mib <= 9,216 MiB`、`specs/RFC_M2_CG_UNIFIED_GRAPH.md` §4）：独立監査 `APPROVED`。
+  - 事前登録：`prereg_stage1_qualify_v2.json`（SHA-256: `9b3054e0fdc3541eca1fe93d8d6c0de97cbe69d50bf2257b6f80e9b96f910757`、`prereg_verified=true`）
+- **KC-1（Stage 1 v2）実測結果（合格）**:
+  - `base_pass_rate = 33.3% (10/30)`、`truncation_rate = 0.0%`
+  - VRAM：`allocated = 6,344.67 MiB (<= 6,912 MiB)`、`reserved = 6,724.00 MiB`、`gpu_total = 8,287.25 MiB (<= 9,216 MiB)`
+  - 整合性：`eval_leak_count = 0`、`budget_violations = 0`
+- **ピボット裁定・隔離事実**:
+  - KC-1 合格後、ピボット方針 B（[neuro_rsi_m2_pivot_master_summary.md](file:///D:/AI/AGI/neuro_rsi_m2_pivot_master_summary.md)：2 重時間スケール・メタ可塑性 × 離散競合結晶化 × 3 段階ライフサイクルの `ulla/` 統一コア路線への一本化）を採用。
+  - これに伴い、`m2_cg` は **Stage 4 本番統計評価を未実施のまま凍結** し、`m2_hyper_rsi/`・関連テスト・旧ドキュメント一式を `archive/m2_legacy_v2_to_v15/` へ物理隔離した（不変資産・`sandbox_outputs/m2_hyper_rsi/` 等は無改変・非移動）。
+
+---
+
+## §5.92 M2 v6 `--mode full` 確定監査結果（2026-12-24）
+
+- **実行・証跡**:
+  - コマンド: `python scripts/run_m2_v6_full_audit.py --mode full`（`820.05s`, exit 0）
+  - 出力: `sandbox_outputs/m2_v6/audit_full_report.json`（SHA-256: `9652e6e799144c46c601b8e978a86f1f60ba57c0b0404f58dd4b66a302a17864`）
+- **ゲート判定**:
+  - `G-M2v6-0 = true`（`eval_nan_inf_total=0`, `search_rejected_nan_inf=1344`, `total_budget_overshoot=0`）
+  - `G-M2v6-1 = true`（`gt_mean_util=1.0`, `gt_mean_lib_usage=0.3029`, `mean_meta_val_fitness=0.5786`）
+  - `G-M2v6-2 = false`（4 ベンチ中 2 ベンチで全 4 対照 `p_holm < 0.05` 勝利）
+- **ベンチマーク確定値（低値良）**:
+  - Bench 1 (`12d_comp16_dist12`): `GT=0.2292` vs `BP=0.2134` / `ULLA=0.2134` / `Human=0.2308` / `G0=0.2134`（`Human` に微小勝、他 3 対照に `+7.4%`, `p_holm=0.428`）
+  - Bench 2 (`track4a_nonstationary`): **`GT=0.5340`** vs `BP=0.6685` / `ULLA=0.7035` / `Human=0.6743` / `G0=0.6685`（**`-20.1〜-24.1%`, 全 4 対照 `p_holm=0.0004`, 勝率 97.9–100%**）
+  - Bench 3 (`track4b_64d_cls`): **`GT=1.9894`** vs `BP=2.4060` / `ULLA=2.4102` / `Human=2.4985` / `G0=2.4060`（**`-17.3〜-20.4%`, 全 4 対照 `p_holm=0.0004`, 勝率 100%**）
+  - Bench 4 (`phase5c_closedloop_mppi`): `GT=1.4484` vs `BP=1.3504` / `ULLA=1.3517` / `Human=1.4149` / `G0=1.3504`（`+2.4〜+7.3%`, `p_holm=0.334–0.611`）
+- **敗因分析**:
+  - 3 シードの `prog_update` がスケールを歪めた（`SAFE_DIV(g_norm, 0.2487)` や `z_surp` 減算等）。
+  - 探索中発散 `search_rejected_nan_inf=1344`。
+  - シード間戦略分裂（`lib_usage`: `seed0=0.3927, seed1=0.0000, seed2=0.0844`）。
+- **次手**: v6.1 最小改善により、Bench 2/3 の優位性を維持しつつ Bench 1/4 を改善して `G-M2v6-2 = true` を狙う。
+
+
+---
+
+## §5.93 M2 v6 `--mode full` Tier 3 独立監査（`Profile: m2-unified-core`）（2026-12-24）
+
+- **対象・判定**: `sandbox_outputs/m2_v6/audit_full_report.json`（ファイル SHA-256: `0732b8b63388`, 内部 `report` SHA-256: `9652e6e79914`）
+  - **総合判定**: **`CONDITIONAL`**（`G-M2v6-0/1 = true`, `G-M2v6-2 = false` / `READY FOR M3` 昇格不可）
+  - **局所判定（`Profile: m2-unified-core`）**: **`LOCAL-DRIFT WARNING`**（Dead-End 6 項目違反なし・利用率は解消も Bench 1/4 敗北と `G-M4-4` 未検証）
+- **不変資産・静的監査**:
+  - `verify_invariants.py --json sandbox_outputs/m2_v6/audit_full_report.json`: **PASS**（凍結 39/39 無改変、不変資産 PASS、`audit_rsi_core_purity ok=True`）
+  - `static_zero_byte_audit`: `passed=true`, `violations=[]`（`ulla/ast_vm.py`, `ulla/m2_v6_core.py`, `ulla/m2_v6_meta_evolver.py`）
+  - `integrity`: `eval_nan_inf_total=0`, `search_rejected_nan_inf=1344`, `total_budget_overshoot=0`, `gt_mean_util=1.0`, `gt_mean_lib_usage=0.302854`, `mean_meta_val_fitness=0.578593`
+- **北極星・上位目標乖離監査**:
+  - M1→M4 進捗: 非定常・高次元（Bench 2/3）では全 4 対照に `p_holm=0.0004` で有意勝利（`-17.3〜-24.1%`）し前進。一方、 Bench 1/4 では `BP_RMSProp` 比 `+7.3〜+7.4%` 劣後。
+  - 六禁則・八壁: 違反なし（`total_budget_overshoot=0`, 3 シード × 16 エピソード = 48 ペア, Holm 補正）。
+- **未解決 Finding**:
+  1. `AUD-20261224-01`（**MAJOR**, `OPEN`, `[profile:m2-unified-core]`）: `G-M2v6-2 = false`。Bench 1（`p_holm=0.4284`, 勝率 `33.3%`）および Bench 4（`p_holm=0.3340`, 勝率 `39.6%`）で `BP_RMSProp` に未勝利。
+  2. `AUD-20261224-02`（**WARNING**, `OPEN`, `[profile:m2-unified-core]`）: 探索中発散 `search_rejected_nan_inf = 1344`（評価時 0 件だが探索効率を毀損）。
+  3. `AUD-20261224-03`（**WARNING**, `OPEN`, `[profile:m2-unified-core]`）: `G-M4-4`（ローカル RTX 3080, VRAM `<= 5,632 MiB`）および §3.2 自己言及閉包は `UNVERIFIED` / `PENDING_LOCAL_RTX3080`。
+
+---
+
+## §5.94 M2 v6.1 `--mode full` 確定結果・不変資産検証（2026-12-24）
+
+- **実行・証跡**:
+  - コマンド: `python -B -X utf8 scripts/run_m2_v6_full_audit.py --mode full --output-dir sandbox_outputs/m2_v6_1`（`1037.52s`, exit 0）
+  - 出力: `sandbox_outputs/m2_v6_1/audit_full_report.json`（ファイル SHA-256: `8600e318da47`, 内部 `report` SHA-256: `1cea167cb5a0`）
+  - `verify_invariants.py --json sandbox_outputs/m2_v6_1/audit_full_report.json`: **PASS**（凍結 39/39 無改変、不変資産 PASS、`audit_rsi_core_purity ok=True`）
+- **ゲート判定（全 3 ゲート達成）**:
+  - **`G-M2v6-0 = true`**（`eval_nan_inf_total=0`, **`search_rejected_nan_inf=0`**［旧 `1344`］, `total_budget_overshoot=0`）
+  - **`G-M2v6-1 = true`**（`gt_mean_util=1.0`, **`gt_mean_lib_usage=0.6667`**［旧 `0.3029`］, `mean_meta_val_fitness=0.8518`）
+  - **`G-M2v6-2 = true`**（4 ベンチ中 **3 ベンチ** で全 4 対照 `p_holm < 0.05` 勝利）
+- **ベンチマーク確定値（低値良・Holm 補正 4 対照）**:
+  - Bench 1 (`12d_comp16_dist12`): **`GT=0.1780`** vs `BP=0.2134` / `ULLA=0.2134` / `Human=0.2308` / `G0=0.2134`（**`-16.56%`, `p_holm=0.0004`, 勝率 `100%`**［旧 `+7.39%` 劣後から完全逆転］）
+  - Bench 2 (`track4a_nonstationary`): **`GT=0.5531`** vs `BP=0.6685` / `ULLA=0.7035` / `Human=0.6743` / `G0=0.6685`（**`-17.26%`, `p_holm=0.0004`, 勝率 `100%`**）
+  - Bench 3 (`track4b_64d_cls`): **`GT=2.1364`** vs `BP=2.4060` / `ULLA=2.4102` / `Human=2.4985` / `G0=2.4060`（**`-11.21%`, `p_holm=0.0004`, 勝率 `100%`**）
+  - Bench 4 (`phase5c_closedloop_mppi`): `GT=1.4076` vs `BP=1.3504` / `ULLA=1.3517` / `Human=1.4149` / `G0=1.3504`（`+4.24%` vs `BP`, `p_holm=0.7339`, 勝率 `52.1%`, `Human` には勝利）
+- **Finding 状況**:
+  - `AUD-20261224-01`（`G-M2v6-2 = false`）: **解消候補（独立 Tier 3 監査で `VERIFIED_CLOSED` 判定待ち）**
+  - `AUD-20261224-02`（`search_rejected_nan_inf = 1344`）: **解消候補（`0` 件確認済み）**
+  - `AUD-20261224-03`（`G-M4-4` RTX 3080 / §3.2 閉包）: **`OPEN` 継続**
+
+---
+
+## §5.95 M2 v6.1 Tier 3 独立監査および交絡切り分けアブレーション確定結果（2026-12-24）
+
+- **総合判定**: **`CONDITIONAL`（`G-M2v6-0/1/2 = true` は達成も、`AUD-20261224-04/05` 確定のため `PASS` / `READY FOR M3` 昇格不可）**
+- **局所判定（`Profile: m2-unified-core`）**: **`LOCAL-DRIFT WARNING`**
+- **証跡**:
+  - 独立監査（`auditor`）および交絡切り分けアブレーション（`sandbox_outputs/m2_v6_1/ablation_report.json`, SHA-256: `ca4d8bdcdd7f`, `209.75s`, 既存ファイル変更ゼロ）
+- **アブレーション結果（48 ペア平均・低値良）**:
+  - Bench 1 (`12d_comp16`): `BP(0.01)=0.2134` / **`BP(0.02)=0.1730`** / `GT=0.1780` / `GT_scale1=0.2133` / `GT_nolib=0.1753`
+  - Bench 2 (`track4a`): `BP(0.01)=0.6685` / **`BP(0.02)=0.5480`** / `GT=0.5531` / `GT_scale1=0.6520` / `GT_nolib=0.5631`
+  - Bench 3 (`track4b`): `BP(0.01)=2.4060` / **`BP(0.02)=2.1014`** / `GT=2.1364` / `GT_scale1=2.4154` / `GT_nolib=2.1351`
+  - Bench 4 (`mppi`): `BP(0.01)=1.3504` / **`BP(0.02)=1.3422`** / `GT=1.4076` / `GT_scale1=1.3944` / `GT_nolib=1.4137`
+- **確定結論**:
+  1. **`BP_RMSProp(lr=0.02)` が全 4 ベンチ平均で `GT` を上回る**（Bench 3 は 48/48 全勝）。`GT_scale1` では Bench 1 の改善が `+16.56% -> +0.04%` へ消失。**見かけの優位の主因は `max_step_scale=2.0` による実質 2 倍学習率交絡**。
+  2. **ライブラリ寄与は `seed0/seed2` で完全ゼロ（`delta=0.000000`）**。`seed1` のみ Bench 2 で `-0.0301` 改善（対 `BP(0.02)` でも `-0.0180` 優位）する一方 Bench 1 で `+0.0081` 悪化。
+- **Finding 更新**:
+  - `AUD-20261224-01`: **`VERIFIED_CLOSED`**（`G-M2v6-2 = true`）
+  - `AUD-20261224-02`: **`VERIFIED_CLOSED`**（`search_rejected_nan_inf = 0`）
+  - `AUD-20261224-03`: **`OPEN`**（`G-M4-4` RTX 3080 / §3.2 閉包未検証・M3 昇格 `BLOCKER`）
+  - `AUD-20261224-04`: **`OPEN`（`MAJOR`・交絡確定）**（2 倍学習率交絡）
+  - `AUD-20261224-05`: **`OPEN`（`MAJOR`・空洞化確定）**（`seed0/2` ライブラリ寄与ゼロ、`burst_rate=0.0`）
+  - `AUD-20261224-06`: **`OPEN`（`WARNING`）**（Bench 4 未勝利、ゲートしきい値 `0.05` vs `0.01`）
+
+---
+
+## §5.96 M2 v6.2 `--mode full` 確定結果 — **`Layer ③ STOP / PIVOT TRIGGERED`**（2026-12-25）
+
+- **実行・証跡**:
+  - コマンド: `python -B -X utf8 scripts/run_m2_v6_full_audit.py --mode full --output-dir sandbox_outputs/m2_v6_2`（`1053.95s`, exit 0）
+  - 出力: `sandbox_outputs/m2_v6_2/audit_full_report.json`（ファイル SHA-256: `c82cb78b977d`, 内部 `report` SHA-256: `0e1de92bafde`）
+  - `verify_invariants.py --json sandbox_outputs/m2_v6_2/audit_full_report.json`: **PASS**（凍結 39/39 無改変、不変資産 PASS、`audit_rsi_core_purity ok=True`）
+- **ゲート判定**:
+  - `G-M2v6-0 = true`（`eval_nan_inf_total=0`, `search_rejected_nan_inf=0`, `total_budget_overshoot=0`）
+  - `G-M2v6-1 = true`（`gt_mean_util=0.9971`, `gt_mean_lib_usage=0.0238`, `gt_mean_route_adopt_rate=0.0182`, `gt_mean_consolidate_rate=0.0056`, `gt_mean_burst_rate=0.0127`, `mean_meta_val_fitness=0.9854`）
+  - **`G-M2v6-2 = false`**（`benches_gt_beats_all5_mean = 0`, **`benches_gt_dominates_all5_holm_p001 = 0`**）
+- **ベンチマーク確定値（低値良・Holm 補正 5 対照）**:
+  - Bench 1 (`12d_comp16`): `GT=0.1781` vs `GT_nolib=0.1749` / `BP(0.02)=0.1730` / **`BestLR(0.03)=0.1552`**（`BestLR` に `p_holm_5=0.0005` で有意劣後）
+  - Bench 2 (`track4a`): `GT=0.5365` vs `GT_nolib=0.5360` / `BP(0.02)=0.5480` / **`BestLR(0.03)=0.5051`**（`BestLR` に `p_holm_5=0.0005` で有意劣後）
+  - Bench 3 (`track4b`): `GT=2.0927` vs `GT_nolib=2.0927` / `BP(0.02)=2.1014` / **`BestLR(0.03)=1.9811`**（`BestLR` に `p_holm_5=0.0005` で有意劣後）
+  - Bench 4 (`mppi`): `GT=1.3982` vs `GT_nolib=1.3944` / **`BestLR(0.02)=1.3422`**（`p_holm_5=0.6415`, 平均 `+4.17%` 劣後）
+- **Layer ③ Kill Criteria 判定（`STOP / PIVOT RECOMMENDED`）**:
+  1. **対 `BP_RMSProp_BestLR` 有意勝利 `0 / 4`**（`<= 1 / 4` に該当・全 4 ベンチ平均で劣後）
+  2. **非 LR 構造（`GT_vs_GT_nolib`）の再現不能**（Bench 1: `p=0.0224` 悪化、Bench 2–4: `p=0.8208, 1.0, 0.6085` 非有意）
+- **結論**: **8-Head 記号 AST 進化（`ulla/m2_v6_*`）のパラメータ微調整を打ち切り、Layer ③ Stop / Pivot を発動する。**
+
+---
+
+## §5.97 M2 v6.2 Tier 4 + Tier 3 独立監査（`Profile: m2-unified-core`）— **`REJECTED / NO-GO`（`STOP / PIVOT RECOMMENDED` 確定）**（2026-12-25）
+
+- **総合判定**: **`REJECTED / NO-GO`**（`STOP / PIVOT RECOMMENDED` 確定・`READY FOR M3` 昇格不可）
+- **局所判定（`Profile: m2-unified-core`）**: **`PROFILE NO-GO`**（`status: SUPERSEDED` 化を勧告）
+- **証跡**: `sandbox_outputs/m2_v6_2/audit_full_report.json`（内部 `report` SHA-256: `0e1de92bafde`, ファイル本体 SHA-256: `c82cb78b977d`）
+- **理論監査（Layer ③ 主因確定）**:
+  1. `rate=4.0, c_fwd=1.0, c_step=3.0` 下で通常ステップ余剰トークンが厳密に `0.0` となり、`c_consolidate=1.0` 課金化により `k_exec=0` の事前貯蓄なしではライブラリ・バーストが実行不能。
+  2. `max_step_scale=1.0` 下で全 3 シードが `prog_update = VAR("belief_norm")` へ収束し、無状態スカラー AST・重み丸ごとスナップショット切替では `BP_RMSProp_BestLR` を超過不可（`0/4` 勝利）。
+  3. 短期ホライズン（`40〜96` 歩）では 3 段階昇格＋ルーティング投資を回収不能、`seed 0/1` は `lib_usage=0.0, burst_rate=0.0` へ崩壊。
+- **北極星・M2 目標逸脱監査（`DRIFT WARNING`）**:
+  - `SPEC_NEURO_RSI.md §0.5` の M2 本旨（メタ手順そのものを自己改変する HyperAgents 型 2 階再帰・合成ミニパズル非量産）から逸脱し、極小合成 MLP 最適化式探索（v6→v6.1→v6.2, 計 `3,122s`, `ROI WARNING`）に陥っていた。
+- **Finding 更新**:
+  - `AUD-20261224-02`: **`VERIFIED_CLOSED`**（`search_rejected_nan_inf = 0`）
+  - `AUD-20261224-04`: **`VERIFIED_CLOSED`**（`max_step_scale = 1.0`・`c_consolidate = 1.0`・`BP_RMSProp_BestLR` 導入確認）
+  - `AUD-20261224-03`: **`OPEN`（`BLOCKER`）**（`G-M4-4` RTX 3080 / §3.2 閉包未着手）
+  - `AUD-20261224-05`: **`OPEN`（`BLOCKER` 昇格）**（2 連続再発・`GT_vs_GT_nolib` 改善ゼロ）
+  - `AUD-20261224-06`: **`OPEN`（`MAJOR`）**（`0.01` 厳格化済も Bench 4 未勝利）
+  - `AUD-20261225-01`: **`OPEN`（`BLOCKER`）**（Layer ③ 原理限界確定・`STOP / PIVOT`）
+  - `AUD-20261225-02`: **`OPEN`（`MAJOR`, `SPEC DRIFT`）**（`SPEC §0.5` M2 本旨との戦略乖離）
+  - `AUD-20261225-03`: **`OPEN`（`WARNING`）**（`G0` Meta-Val 脱落バグ、`BestLR` 事後選択非対称、統計詳細未出力等）
+
+---
+
+## §5.98 `RFC_M2_HYPER_RSI_V2.md` Tier 2 Pre-Run 独立監査 — **`REJECTED`（未保存・要改訂）**（2026-12-25）
+
+- **事前判定**: **`REJECTED`**（一次文書未保存および `AUD-20261225-04..10` のブロッカーにより、実装・計算資源投入は不可）
+- **適用プロファイル**: なし（`hyper_rsi/` は `m2-unified-core` 範囲外、同プロファイルは §5.97 で `SUPERSEDED` 化勧告済み）
+- **主な Finding**:
+  - `AUD-20261225-04`（**BLOCKER**）: `specs/RFC_M2_HYPER_RSI_V2.md` がリポジトリに未保存、かつ監査役へ要約のみ引渡し（`auto-routing.md §3` / `SKILL.md §2` 違反）。
+  - `AUD-20261225-05`（**BLOCKER**）: ホスト 5 プリミティブ（特に `patch_and_audit`）と `meta_agent.py` 7 関数の責務境界・Step 0 機械アサートの全文検証未了。
+  - `AUD-20261225-06`（**BLOCKER**）: 計算グラフ改変実質・Anti-Inferior-Copy 仮説・全腕同一原始予算アサートの全文検証未了。
+  - `AUD-20261225-07`（**BLOCKER**）: Outer Proposer 隔離詳細・`<= 8` 呼出配分・`hitl_interventions==0` 計上仕様の全文検証未了。
+  - `AUD-20261225-08`（**BLOCKER**）: Track B の `lcb_stage3_sealed` に v1（75 問重複汚染）と v2（既開封・`stdin` 202/250）の二重パス地雷、`leetcode_train_mh`（`class Solution`）との I/O ABI 乖離。完全未接触主審判として `evalplus_mbppplus_sealed.json`（`d748752f7467`, `N=200`）の位置づけが必要。
+  - `AUD-20261225-09`（**MAJOR**）: 3 シードの意味・統計検定式・RTX 3080 時間見積・Stage 別 Kill Criteria の詳細確定が必要。
+  - `AUD-20261225-10`（**WARNING**）: `.ai/SPEC.md` §1/§4 および `SKILL.md §3.1`（`m2-unified-core` `SUPERSEDED` 化）との不整合解消手順の明記が必要。
+
+---
+
+## §5.99 `specs/RFC_M2_TRUE_2ND_ORDER_META_RSI.md` Tier 2 Pre-Run 独立監査 — **`CONDITIONAL`（設計方向 `ON-TRACK`・軽微補訂で `APPROVED` 可）**（2026-12-25）
+
+- **対象**: `specs/RFC_M2_TRUE_2ND_ORDER_META_RSI.md`（SHA-256: `5086aff6ce75`, 全 233 行）
+- **総合事前判定**: **`CONDITIONAL`**（Stage 0 着手は下記 `BLOCKER` 1 件・`MAJOR` 4 件の補訂後）
+- **評価**: 4 原始プリミティブ × 3 エントリポイント `hyper_agent.py` 境界は `HOST-ADAS NO-GO` を構造的に回避し、`SPEC_NEURO_RSI.md §0.5` 北極星へ正面回帰（`ON-TRACK`）。
+- **Finding 更新**:
+  - `AUD-20261225-04`: **`VERIFIED_CLOSED`**（一次文書実在・全文読込確認）
+  - `AUD-20261225-07`: **`OPEN`（`BLOCKER`）**（Stage 2 `15 Outer 呼出` vs `SPEC §3.1 <= 8` の矛盾、隔離強制手段・`EvalLeak==0`・HITL 再開規定の明記）
+  - `AUD-20261225-05/06/08/09`: **`OPEN`（`MAJOR`）**（具体 dict キー仕様、`ABL_FROZEN_META` 等予算明記、`Medium 60..99` 件数確認・`stdin` 記述→`class Solution` / `def <ep>` 修正、厳密シード列・`Pre-run Idle <= 1,500 MiB`）
+  - `AUD-20261225-10`: **`OPEN`（`WARNING`）**（`.ai/SPEC.md` §1/§2/§4 整合手順、L4 `SPEC §3.2` 誤引用修正）
+
+---
+
+## §5.100 `specs/RFC_M2_TRUE_2ND_ORDER_META_RSI.md` v1.1 Tier 2 差分再監査 — **`APPROVED`（`GO FOR STAGE 0`）**（2026-12-25）
+
+- **対象**: `specs/RFC_M2_TRUE_2ND_ORDER_META_RSI.md`（SHA-256: `fde2ad28dc98`, 全 252 行）、`.ai/SPEC.md`（§1/§2/§4 整合改訂）
+- **最終事前判定**: **`APPROVED`**（Tier 2 Pre-Run 設計ゲート・Step 0 全 5 ゲート通過・**Stage 0 実装着手可**）
+- **北極星整合**: `SPEC_NEURO_RSI.md §0.5` の M2 本旨（`hyper_rsi/` におけるメタ手順そのものの 2 階自己書き換え）へ正面回帰（**`ON-TRACK`**）。`.ai/SPEC.md` 改訂による不可侵資産保護の緩和なし。
+- **Finding 更新**:
+  - `AUD-20261225-05 / 06 / 07 / 08 / 09 / 10`: **全 6 件 `VERIFIED_CLOSED`**
+  - `AUD-20261224-03`: **`OPEN`（据置）**（Stage 1 `G-M4-4` および Stage 2 `G-M2-CL` の一次証跡で解消予定）

@@ -1,0 +1,422 @@
+[
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_0",
+    "method_name": "mul_k_0",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 4,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 6,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 10,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 2.",
+    "task_id": "syn_lc_000",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_1",
+    "method_name": "mul_k_1",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 6,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 9,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 15,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 3.",
+    "task_id": "syn_lc_001",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_2",
+    "method_name": "mul_k_2",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 8,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 12,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 20,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 4.",
+    "task_id": "syn_lc_002",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_3",
+    "method_name": "mul_k_3",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 10,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 15,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 25,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 5.",
+    "task_id": "syn_lc_003",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_4",
+    "method_name": "mul_k_4",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 12,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 18,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 30,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 6.",
+    "task_id": "syn_lc_004",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_5",
+    "method_name": "mul_k_5",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 14,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 21,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 35,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 7.",
+    "task_id": "syn_lc_005",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_6",
+    "method_name": "mul_k_6",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 16,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 24,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 40,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 8.",
+    "task_id": "syn_lc_006",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_7",
+    "method_name": "mul_k_7",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 18,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 27,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 45,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 9.",
+    "task_id": "syn_lc_007",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_8",
+    "method_name": "mul_k_8",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 20,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 30,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 50,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 10.",
+    "task_id": "syn_lc_008",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_9",
+    "method_name": "mul_k_9",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 22,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 33,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 55,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 11.",
+    "task_id": "syn_lc_009",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_10",
+    "method_name": "mul_k_10",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 24,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 36,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 60,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 12.",
+    "task_id": "syn_lc_010",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "leetcode_algo",
+    "entry_point": "Solution().mul_k_11",
+    "method_name": "mul_k_11",
+    "prelude": "",
+    "public_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 26,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          3
+        ],
+        "expected": 39,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 65,
+        "kwargs": {}
+      }
+    ],
+    "spec_prompt": "Return x * 13.",
+    "task_id": "syn_lc_011",
+    "test_imports": []
+  }
+]

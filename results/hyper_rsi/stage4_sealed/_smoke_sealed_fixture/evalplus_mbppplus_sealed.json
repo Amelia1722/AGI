@@ -1,0 +1,398 @@
+[
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_0",
+    "prompt": "Return x + 1.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 2,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 3,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 11,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_000",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_1",
+    "prompt": "Return x + 2.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 3,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 4,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 12,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_001",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_2",
+    "prompt": "Return x + 3.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 4,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 5,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 13,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_002",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_3",
+    "prompt": "Return x + 4.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 5,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 6,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 14,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_003",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_4",
+    "prompt": "Return x + 5.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 6,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 7,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 15,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_004",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_5",
+    "prompt": "Return x + 6.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 7,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 8,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 16,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_005",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_6",
+    "prompt": "Return x + 7.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 8,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 9,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 17,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_006",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_7",
+    "prompt": "Return x + 8.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 9,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 10,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 18,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_007",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_8",
+    "prompt": "Return x + 9.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 10,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 11,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 19,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_008",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_9",
+    "prompt": "Return x + 10.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 11,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 12,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 20,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_009",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_10",
+    "prompt": "Return x + 11.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 12,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 13,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 21,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_010",
+    "test_imports": []
+  },
+  {
+    "difficulty": "Medium",
+    "domain": "python_func",
+    "entry_point": "add_k_11",
+    "prompt": "Return x + 12.",
+    "public_tests": [
+      {
+        "args": [
+          1
+        ],
+        "expected": 13,
+        "kwargs": {}
+      }
+    ],
+    "sealed_tests": [
+      {
+        "args": [
+          2
+        ],
+        "expected": 14,
+        "kwargs": {}
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 22,
+        "kwargs": {}
+      }
+    ],
+    "task_id": "syn_mbpp_011",
+    "test_imports": []
+  }
+]

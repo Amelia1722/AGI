@@ -1,0 +1,111 @@
+"""Public exports for hyper_rsi.harness."""
+
+from hyper_rsi.harness.ast_guard import (
+    ALLOWED_STDLIB_IMPORTS,
+    DEFAULT_EVAL_LEAK_TERMS,
+    FORBIDDEN_ATTR_NAMES,
+    FORBIDDEN_CALL_NAMES,
+    MAX_AGENT_BYTES,
+    MAX_AGENT_LINES,
+    MAX_STATE_BYTES,
+    SAFE_CLASS_DUNDER_DEFS,
+    ASTSafetyBoundary,
+    ASTSafetyResult,
+    EvalLeakError,
+    compute_ast_control_flow_diff,
+    compute_function_ast_sha256,
+    validate_json_state,
+)
+from hyper_rsi.harness.budget import (
+    BudgetConfig,
+    BudgetExceededError,
+    BudgetLedger,
+    OuterCallLimitError,
+)
+from hyper_rsi.harness.isolation import (
+    IsolationViolationError,
+    ProposerIsolationVerifier,
+)
+from hyper_rsi.harness.ledger import (
+    BestVerifiedCheckpointer,
+    EvaluationLedger,
+    LedgerIntegrityError,
+)
+from hyper_rsi.harness.manifest import (
+    HarnessTamperedError,
+    build_harness_manifest,
+    verify_harness_manifest,
+    write_harness_manifest,
+)
+from hyper_rsi.harness.outer import (
+    OuterBackendProtocol,
+    OuterPrimitivesRuntime,
+    RecursiveOuterCallError,
+    load_agent_module_isolated,
+)
+from hyper_rsi.harness.primitives import (
+    REQUIRED_SCHEMA_KEYS,
+    DisabledPrimitiveError,
+    HarnessPrimitives,
+    LLMBackendProtocol,
+    PrimitivesABI,
+    assert_schema_keys,
+    create_isolated_primitives_facade,
+)
+from hyper_rsi.harness.sandbox import (
+    LEETCODE_STDLIB_PRELUDE,
+    Win32JobSandbox,
+    compose_candidate_source,
+    composed_source_sha256,
+    eval_public_code,
+    sandbox_run_script,
+    sealed_judge_code,
+)
+
+__all__ = [
+    "ALLOWED_STDLIB_IMPORTS",
+    "ASTSafetyBoundary",
+    "ASTSafetyResult",
+    "BestVerifiedCheckpointer",
+    "BudgetConfig",
+    "BudgetExceededError",
+    "BudgetLedger",
+    "DEFAULT_EVAL_LEAK_TERMS",
+    "DisabledPrimitiveError",
+    "EvalLeakError",
+    "EvaluationLedger",
+    "FORBIDDEN_ATTR_NAMES",
+    "FORBIDDEN_CALL_NAMES",
+    "HarnessPrimitives",
+    "HarnessTamperedError",
+    "IsolationViolationError",
+    "LEETCODE_STDLIB_PRELUDE",
+    "LLMBackendProtocol",
+    "LedgerIntegrityError",
+    "MAX_AGENT_BYTES",
+    "MAX_AGENT_LINES",
+    "MAX_STATE_BYTES",
+    "OuterBackendProtocol",
+    "OuterCallLimitError",
+    "OuterPrimitivesRuntime",
+    "PrimitivesABI",
+    "ProposerIsolationVerifier",
+    "REQUIRED_SCHEMA_KEYS",
+    "RecursiveOuterCallError",
+    "SAFE_CLASS_DUNDER_DEFS",
+    "Win32JobSandbox",
+    "assert_schema_keys",
+    "build_harness_manifest",
+    "compose_candidate_source",
+    "composed_source_sha256",
+    "compute_ast_control_flow_diff",
+    "compute_function_ast_sha256",
+    "create_isolated_primitives_facade",
+    "eval_public_code",
+    "load_agent_module_isolated",
+    "sandbox_run_script",
+    "sealed_judge_code",
+    "validate_json_state",
+    "verify_harness_manifest",
+    "write_harness_manifest",
+]

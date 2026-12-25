@@ -50,3 +50,6 @@ venv*/
 .venv_solvers/
 .sandbox_tmp/
 sandbox_outputs/
+
+# Multi-slot handover states (ctx-save / ctx-load)
+.ai/states/

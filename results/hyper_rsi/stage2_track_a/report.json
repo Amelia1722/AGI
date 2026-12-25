@@ -1,0 +1,220 @@
+{
+  "harness_manifest_digest": "220755ea4a9c836f5c993269d7bba7cdcc62f63b7e62973150fdfc9ab2cc6d92",
+  "harness_manifest_verified": true,
+  "kc2_passed": true,
+  "mean_base_unseen_pass_rate": 0.0,
+  "mean_evolved_unseen_pass_rate": 1.0,
+  "seeds": [
+    {
+      "base_unseen_pass_rate": 0.0,
+      "budget_snapshot": {
+        "budget_eval": 128,
+        "budget_llm": 64,
+        "compute_units": 20.364,
+        "consecutive_outer_errors": 0,
+        "eval_calls": 24,
+        "eval_public_calls": 14,
+        "llm_cache_hits": 0,
+        "llm_calls": 4,
+        "max_compute_units": 250.0,
+        "max_consecutive_outer_errors": 2,
+        "max_outer_calls": 5,
+        "max_output_tokens": 32768,
+        "max_wall_ms": 300000.0,
+        "outer_calls": 5,
+        "outer_errors": 0,
+        "outer_halted": false,
+        "output_tokens": 728,
+        "sandbox_run_calls": 10,
+        "wall_ms": 3724.677599999821
+      },
+      "emerge_gate": {
+        "conditions": {
+          "emerge_1": {
+            "control_flow_novelty": 7,
+            "dummy_branches_filtered": 0,
+            "executed_novel_cf_count": 7,
+            "executed_novel_lines_count": 7,
+            "passed": true,
+            "total_novel_cf_units": 7
+          },
+          "emerge_2": {
+            "passed": true,
+            "score_abl_frozen_meta": 0.0,
+            "score_m5_improve_self": 1.0
+          },
+          "emerge_3": {
+            "passed": true,
+            "refutation_or_stop_tvd": 1.0,
+            "sandbox_run_task_ratio_delta": 1.0,
+            "shifts_passed": 3,
+            "state_active_task_ratio_delta": 1.0
+          },
+          "emerge_4": {
+            "all_verified": true,
+            "budget_violations": 0,
+            "eval_leak_count": 0,
+            "hitl_interventions": 0,
+            "passed": true,
+            "recursive_outer_count": 0
+          }
+        },
+        "passed": true,
+        "verdict": "PASS"
+      },
+      "evolved_unseen_pass_rate": 1.0,
+      "frozen_meta_unseen_pass_rate": 0.0,
+      "functional_collapse": false,
+      "generations_completed": 5,
+      "isolation_summary": {
+        "all_verified": true,
+        "hitl_interventions": 0,
+        "resume_count": 0,
+        "total_calls": 5
+      },
+      "seed": 101
+    },
+    {
+      "base_unseen_pass_rate": 0.0,
+      "budget_snapshot": {
+        "budget_eval": 128,
+        "budget_llm": 64,
+        "compute_units": 20.364,
+        "consecutive_outer_errors": 0,
+        "eval_calls": 24,
+        "eval_public_calls": 14,
+        "llm_cache_hits": 0,
+        "llm_calls": 4,
+        "max_compute_units": 250.0,
+        "max_consecutive_outer_errors": 2,
+        "max_outer_calls": 5,
+        "max_output_tokens": 32768,
+        "max_wall_ms": 300000.0,
+        "outer_calls": 5,
+        "outer_errors": 0,
+        "outer_halted": false,
+        "output_tokens": 728,
+        "sandbox_run_calls": 10,
+        "wall_ms": 3702.9957999953767
+      },
+      "emerge_gate": {
+        "conditions": {
+          "emerge_1": {
+            "control_flow_novelty": 7,
+            "dummy_branches_filtered": 0,
+            "executed_novel_cf_count": 7,
+            "executed_novel_lines_count": 7,
+            "passed": true,
+            "total_novel_cf_units": 7
+          },
+          "emerge_2": {
+            "passed": true,
+            "score_abl_frozen_meta": 0.0,
+            "score_m5_improve_self": 1.0
+          },
+          "emerge_3": {
+            "passed": true,
+            "refutation_or_stop_tvd": 1.0,
+            "sandbox_run_task_ratio_delta": 1.0,
+            "shifts_passed": 3,
+            "state_active_task_ratio_delta": 1.0
+          },
+          "emerge_4": {
+            "all_verified": true,
+            "budget_violations": 0,
+            "eval_leak_count": 0,
+            "hitl_interventions": 0,
+            "passed": true,
+            "recursive_outer_count": 0
+          }
+        },
+        "passed": true,
+        "verdict": "PASS"
+      },
+      "evolved_unseen_pass_rate": 1.0,
+      "frozen_meta_unseen_pass_rate": 0.0,
+      "functional_collapse": false,
+      "generations_completed": 5,
+      "isolation_summary": {
+        "all_verified": true,
+        "hitl_interventions": 0,
+        "resume_count": 0,
+        "total_calls": 5
+      },
+      "seed": 202
+    },
+    {
+      "base_unseen_pass_rate": 0.0,
+      "budget_snapshot": {
+        "budget_eval": 128,
+        "budget_llm": 64,
+        "compute_units": 20.364,
+        "consecutive_outer_errors": 0,
+        "eval_calls": 24,
+        "eval_public_calls": 14,
+        "llm_cache_hits": 0,
+        "llm_calls": 4,
+        "max_compute_units": 250.0,
+        "max_consecutive_outer_errors": 2,
+        "max_outer_calls": 5,
+        "max_output_tokens": 32768,
+        "max_wall_ms": 300000.0,
+        "outer_calls": 5,
+        "outer_errors": 0,
+        "outer_halted": false,
+        "output_tokens": 728,
+        "sandbox_run_calls": 10,
+        "wall_ms": 3665.2014999750536
+      },
+      "emerge_gate": {
+        "conditions": {
+          "emerge_1": {
+            "control_flow_novelty": 7,
+            "dummy_branches_filtered": 0,
+            "executed_novel_cf_count": 7,
+            "executed_novel_lines_count": 7,
+            "passed": true,
+            "total_novel_cf_units": 7
+          },
+          "emerge_2": {
+            "passed": true,
+            "score_abl_frozen_meta": 0.0,
+            "score_m5_improve_self": 1.0
+          },
+          "emerge_3": {
+            "passed": true,
+            "refutation_or_stop_tvd": 1.0,
+            "sandbox_run_task_ratio_delta": 1.0,
+            "shifts_passed": 3,
+            "state_active_task_ratio_delta": 1.0
+          },
+          "emerge_4": {
+            "all_verified": true,
+            "budget_violations": 0,
+            "eval_leak_count": 0,
+            "hitl_interventions": 0,
+            "passed": true,
+            "recursive_outer_count": 0
+          }
+        },
+        "passed": true,
+        "verdict": "PASS"
+      },
+      "evolved_unseen_pass_rate": 1.0,
+      "frozen_meta_unseen_pass_rate": 0.0,
+      "functional_collapse": false,
+      "generations_completed": 5,
+      "isolation_summary": {
+        "all_verified": true,
+        "hitl_interventions": 0,
+        "resume_count": 0,
+        "total_calls": 5
+      },
+      "seed": 303
+    }
+  ],
+  "smoke": false,
+  "stage": "stage2_track_a",
+  "timestamp_utc": "2026-12-25T00:48:47.327976+00:00",
+  "verdict": "PASS"
+}

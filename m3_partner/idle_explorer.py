@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -423,7 +424,13 @@ def check_m2_v4_zero_byte_bridge(
     p = Path(meta_path)
     if not p.exists():
         return {"available": False, "path": str(p), "error": "file_not_found"}
-    from m2_hyper_rsi.m3_partner_adapter import M3ModalityFreeFalsificationBridge
+    try:
+        from m2_hyper_rsi.m3_partner_adapter import M3ModalityFreeFalsificationBridge
+    except ModuleNotFoundError:
+        legacy_root = Path(__file__).resolve().parents[1] / "archive" / "m2_legacy_v2_to_v15"
+        if legacy_root.is_dir() and str(legacy_root) not in sys.path:
+            sys.path.append(str(legacy_root))
+        from m2_hyper_rsi.m3_partner_adapter import M3ModalityFreeFalsificationBridge
 
     bridge = M3ModalityFreeFalsificationBridge(p, expected_sha256=expected_sha256)
     res: dict[str, Any] = {
