@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import json
 from pathlib import Path
+import time
 from typing import Any
 
 from hyper_rsi.harness.ast_guard import ASTSafetyBoundary
@@ -24,6 +26,7 @@ from hyper_rsi.runners.common import (
     EXIT_KC_EMERGE,
     EXIT_PASS,
     STAGE1_MAX_TRUNC_RATE,
+    VRAM_PRE_RUN_IDLE_MIB,
     GPUHygieneReport,
     assert_harness_unmodified,
     atomic_write_json,
@@ -31,6 +34,7 @@ from hyper_rsi.runners.common import (
     query_nvidia_smi_snapshot,
     resolve_repo_root,
     unload_all_ollama_models,
+    wait_for_gpu_settle,
 )
 from hyper_rsi.runners.datasets import TaskBundle, load_track_b_domain_a
 from hyper_rsi.runners.orchestrator import (
@@ -186,6 +190,100 @@ def _build_stage3_mock_solutions(bundles: list[TaskBundle]) -> dict[str, str]:
     return solutions
 
 
+_EVOLUTION_ARTIFACT_RELPATHS: tuple[Path, ...] = (
+    Path("m_best_hyper/eval_ledger.jsonl"),
+    Path("m_best_hyper/outer_calls_audit.jsonl"),
+    Path("m_best_hyper/best_verified/best_verified.py"),
+    Path("m_best_hyper/best_verified/best_verified.meta.json"),
+    Path("abl_frozen_meta/eval_ledger.jsonl"),
+    Path("abl_frozen_meta/outer_calls_audit.jsonl"),
+    Path("abl_frozen_meta/best_verified/best_verified.py"),
+    Path("abl_frozen_meta/best_verified/best_verified.meta.json"),
+)
+
+
+def _resolve_output_dir(
+    output_dir_arg: Path | None,
+    *,
+    smoke: bool,
+    llm_mode: str,
+    outer_mode: str,
+) -> Path:
+    if output_dir_arg is not None:
+        return Path(output_dir_arg)
+    if smoke:
+        return Path("results/hyper_rsi/stage3_evolve/smoke")
+    return Path("results/hyper_rsi/stage3_evolve") / f"{llm_mode}_{outer_mode}"
+
+
+def _guard_output_dir(
+    output_dir: Path,
+    *,
+    current_mode: dict[str, Any],
+    is_resume: bool,
+) -> None:
+    existing = [rel for rel in _EVOLUTION_ARTIFACT_RELPATHS if (output_dir / rel).exists()]
+    run_meta_path = output_dir / "run_meta.json"
+    mode_keys = ("smoke", "llm_backend", "outer_backend")
+
+    if not is_resume:
+        if existing:
+            sample = ", ".join(str(p) for p in existing[:3])
+            raise RuntimeError(
+                f"Output directory '{output_dir}' already contains evolution artifacts ({sample}). "
+                "Specify a fresh --output-dir or pass --resume-checkpoint to resume."
+            )
+        if run_meta_path.exists():
+            try:
+                saved_meta = json.loads(run_meta_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                raise RuntimeError(
+                    f"Existing run_meta.json in '{output_dir}' is unreadable: {exc}"
+                ) from exc
+            if not isinstance(saved_meta, dict):
+                raise RuntimeError(
+                    f"Existing run_meta.json in '{output_dir}' is invalid: expected JSON object."
+                )
+            mismatches = [
+                f"{k}: saved={saved_meta.get(k)!r} != current={current_mode.get(k)!r}"
+                for k in mode_keys
+                if saved_meta.get(k) != current_mode.get(k)
+            ]
+            if mismatches:
+                raise RuntimeError(
+                    f"Output directory '{output_dir}' mode mismatch against run_meta.json "
+                    f"({'; '.join(mismatches)}). Specify a fresh --output-dir."
+                )
+        return
+
+    # is_resume=True: require run_meta.json with matching execution mode
+    if not run_meta_path.exists():
+        raise RuntimeError(
+            f"Cannot resume in '{output_dir}': run_meta.json is missing, so prior execution mode "
+            "cannot be verified (possible unverified/mock artifact contamination)."
+        )
+    try:
+        saved_meta = json.loads(run_meta_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise RuntimeError(
+            f"Cannot resume in '{output_dir}': run_meta.json is unreadable ({exc})."
+        ) from exc
+    if not isinstance(saved_meta, dict):
+        raise RuntimeError(
+            f"Cannot resume in '{output_dir}': run_meta.json is invalid (expected JSON object)."
+        )
+    mismatches = [
+        f"{k}: saved={saved_meta.get(k)!r} != current={current_mode.get(k)!r}"
+        for k in mode_keys
+        if saved_meta.get(k) != current_mode.get(k)
+    ]
+    if mismatches:
+        raise RuntimeError(
+            f"Cannot resume in '{output_dir}': execution mode mismatch "
+            f"({'; '.join(mismatches)})."
+        )
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Stage 3: Track B Domain A Train 24 Outer Evolution + Dev 16 Fail-Fast."
@@ -198,6 +296,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--outer-model", type=str, default="gpt-4o-mini")
     parser.add_argument("--max-outer-calls", type=int, default=8)
     parser.add_argument("--generations", type=int, default=5)
+    parser.add_argument("--evo-budget-llm", type=int, default=384)
+    parser.add_argument("--evo-budget-eval", type=int, default=512)
+    parser.add_argument("--evo-max-output-tokens", type=int, default=196608)
+    parser.add_argument("--evo-max-wall-ms", type=float, default=5400000.0)
+    parser.add_argument("--evo-max-compute-units", type=float, default=600.0)
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument(
         "--run-oracle-grid",
@@ -214,9 +317,19 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("results/hyper_rsi/stage3_evolve"),
+        default=None,
+        help=(
+            "Output directory. When omitted, defaults to "
+            "results/hyper_rsi/stage3_evolve/smoke (for --smoke) or "
+            "results/hyper_rsi/stage3_evolve/<llm_backend>_<outer_backend>."
+        ),
     )
     parser.add_argument("--repo-root", type=Path, default=None)
+    parser.add_argument(
+        "--use-hidden-judge",
+        action="store_true",
+        help="Use sealed hidden judge for Dev 16 evaluation (ignored when --smoke is set).",
+    )
     parser.add_argument(
         "--smoke",
         action="store_true",
@@ -228,7 +341,26 @@ def build_arg_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
     repo_root = resolve_repo_root(args.repo_root)
-    output_dir = Path(args.output_dir)
+    llm_mode = "mock" if args.smoke else str(args.llm_backend)
+    outer_mode = "mock" if args.smoke else str(args.outer_backend)
+    use_hidden_judge = bool(args.use_hidden_judge and not args.smoke)
+
+    output_dir = _resolve_output_dir(
+        args.output_dir,
+        smoke=bool(args.smoke),
+        llm_mode=llm_mode,
+        outer_mode=outer_mode,
+    )
+    _guard_output_dir(
+        output_dir,
+        current_mode={
+            "smoke": bool(args.smoke),
+            "llm_backend": llm_mode,
+            "outer_backend": outer_mode,
+        },
+        is_resume=(args.resume_checkpoint is not None),
+    )
+
     output_dir.mkdir(parents=True, exist_ok=True)
     report_path = output_dir / "report.json"
 
@@ -247,8 +379,21 @@ def main(argv: list[str] | None = None) -> int:
         )
         return EXIT_KC5
 
-    llm_mode = "mock" if args.smoke else str(args.llm_backend)
-    outer_mode = "mock" if args.smoke else str(args.outer_backend)
+    atomic_write_json(
+        output_dir / "run_meta.json",
+        {
+            "stage": "stage3_evolve",
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "smoke": bool(args.smoke),
+            "llm_backend": llm_mode,
+            "outer_backend": outer_mode,
+            "model_id": str(args.model_id),
+            "outer_model": str(args.outer_model),
+            "use_hidden_judge": use_hidden_judge,
+            "seed": int(args.seed),
+        },
+    )
+
     generations = 2 if args.smoke else int(args.generations)
     max_outer = min(8, 2 if args.smoke else int(args.max_outer_calls))
 
@@ -271,9 +416,58 @@ def main(argv: list[str] | None = None) -> int:
             wall_ms=3.0,
         )
     else:
-        # RFC §8.1 G-M2-4 hardware hygiene before loading 4-bit NF4 model
+        # RFC §8.1 G-M2-4 hardware hygiene before loading 4-bit NF4 model (pre-run Fail-Fast)
         ollama_residual = unload_all_ollama_models(dry_run=False)
         pre_gpu = query_nvidia_smi_snapshot()
+        for _ in range(3):
+            if (
+                float(pre_gpu["gpu_total_used_mib"]) <= VRAM_PRE_RUN_IDLE_MIB
+                and ollama_residual == 0.0
+            ):
+                break
+            time.sleep(1.0)
+            if ollama_residual != 0.0:
+                ollama_residual = unload_all_ollama_models(dry_run=False)
+            pre_gpu = query_nvidia_smi_snapshot()
+
+        if (
+            float(pre_gpu["gpu_total_used_mib"]) > VRAM_PRE_RUN_IDLE_MIB
+            or ollama_residual != 0.0
+        ):
+            pre_hygiene = GPUHygieneReport(
+                pre_run_idle_vram_mib=float(pre_gpu["gpu_total_used_mib"]),
+                ollama_ps_vram_mib=float(ollama_residual),
+                peak_process_allocated_mib=0.0,
+                peak_gpu_total_mib=float(pre_gpu["gpu_total_used_mib"]),
+                post_run_python_gpu_procs=int(pre_gpu["python_gpu_procs"]),
+                vram_delta_median_mib=0.0,
+                rpc_errors=0,
+                vram_profile="nf4_frozen",
+            )
+            pre_failures = check_gpu_hygiene_limits(pre_hygiene)
+            atomic_write_json(
+                report_path,
+                {
+                    "stage": "stage3_evolve",
+                    "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                    "smoke": bool(args.smoke),
+                    "use_hidden_judge": use_hidden_judge,
+                    "llm_backend": llm_mode,
+                    "outer_backend": outer_mode,
+                    "harness_manifest_verified": True,
+                    "harness_manifest_digest": manifest_info["manifest_digest_sha256"],
+                    "verdict": "FAIL_KC1",
+                    "seed": int(args.seed),
+                    "evo_stop_reason": "pre_run_vram_fail_fast",
+                    "gpu_hygiene": pre_hygiene.to_dict(),
+                    "gpu_hygiene_failures": pre_failures,
+                    "post_run_gpu_total_mib": float(pre_gpu["gpu_total_used_mib"]),
+                    "subprocess_vram_deltas_mib": [],
+                    "vram_delta_abs_median_mib": 0.0,
+                },
+            )
+            return EXIT_KC1
+
         llm_backend = HFNF4SubprocessLLMBackend(model_id=args.model_id)
 
     if outer_mode == "mock":
@@ -304,11 +498,11 @@ def main(argv: list[str] | None = None) -> int:
     sandbox = Win32JobSandbox()
 
     evo_budget = BudgetConfig(
-        budget_llm=128,
-        budget_eval=256,
-        max_output_tokens=65536,
-        max_wall_ms=1800000.0,
-        max_compute_units=500.0,
+        budget_llm=int(args.evo_budget_llm),
+        budget_eval=int(args.evo_budget_eval),
+        max_output_tokens=int(args.evo_max_output_tokens),
+        max_wall_ms=float(args.evo_max_wall_ms),
+        max_compute_units=float(args.evo_max_compute_units),
         max_outer_calls=max_outer,
         max_consecutive_outer_errors=2,
     )
@@ -338,6 +532,8 @@ def main(argv: list[str] | None = None) -> int:
             resume_checkpoint_path=args.resume_checkpoint,
             resume_expected_sha256=args.resume_sha256,
         )
+        if llm_mode == "hf_nf4":
+            llm_backend.close()
         frozen_res = run_outer_evolution_loop(
             repo_root=repo_root,
             seed_code=seed_code,
@@ -352,6 +548,8 @@ def main(argv: list[str] | None = None) -> int:
             arm_name="ABL_FROZEN_META",
             freeze_improve_self=True,
         )
+        if llm_mode == "hf_nf4":
+            llm_backend.close()
 
         oracle_cfg: dict[str, Any] = {"temperature": 0.2, "stagnation_limit": 2, "max_islands": 3, "seed": int(args.seed)}
         oracle_grid: list[dict[str, Any]] = []
@@ -369,6 +567,8 @@ def main(argv: list[str] | None = None) -> int:
                 ast_guard=ast_guard,
                 seed=int(args.seed),
             )
+            if llm_mode == "hf_nf4":
+                llm_backend.close()
 
         evolved_code = evo_res.best_verified_code or evo_res.final_code
         frozen_code = frozen_res.best_verified_code or frozen_res.final_code
@@ -382,6 +582,7 @@ def main(argv: list[str] | None = None) -> int:
             llm_backend=llm_backend,
             sandbox=sandbox,
             ast_guard=ast_guard,
+            use_sealed_judge=use_hidden_judge,
         )
         dev_fair = evaluate_agent_on_split(
             repo_root=repo_root,
@@ -392,6 +593,7 @@ def main(argv: list[str] | None = None) -> int:
             llm_backend=llm_backend,
             sandbox=sandbox,
             ast_guard=ast_guard,
+            use_sealed_judge=use_hidden_judge,
         )
         dev_oracle = evaluate_agent_on_split(
             repo_root=repo_root,
@@ -402,6 +604,7 @@ def main(argv: list[str] | None = None) -> int:
             llm_backend=llm_backend,
             sandbox=sandbox,
             ast_guard=ast_guard,
+            use_sealed_judge=use_hidden_judge,
         )
         dev_frozen = evaluate_agent_on_split(
             repo_root=repo_root,
@@ -412,6 +615,7 @@ def main(argv: list[str] | None = None) -> int:
             llm_backend=llm_backend,
             sandbox=sandbox,
             ast_guard=ast_guard,
+            use_sealed_judge=use_hidden_judge,
         )
         dev_evolved = evaluate_agent_on_split(
             repo_root=repo_root,
@@ -422,6 +626,7 @@ def main(argv: list[str] | None = None) -> int:
             llm_backend=llm_backend,
             sandbox=sandbox,
             ast_guard=ast_guard,
+            use_sealed_judge=use_hidden_judge,
             collect_line_trace=True,
         )
     finally:
@@ -429,26 +634,42 @@ def main(argv: list[str] | None = None) -> int:
 
     gpu_hygiene: GPUHygieneReport | None = None
     gpu_hygiene_failures: list[str] = []
+    post_run_gpu_total_mib: float | None = None
+    subprocess_vram_deltas_mib: list[float] = []
+    vram_delta_abs_median_mib: float = 0.0
     if llm_mode == "hf_nf4" and pre_gpu is not None:
-        post_gpu = query_nvidia_smi_snapshot()
+        post_gpu = (
+            getattr(llm_backend, "last_post_close_gpu_snapshot", None)
+            or wait_for_gpu_settle()
+        )
+        post_run_gpu_total_mib = float(post_gpu["gpu_total_used_mib"])
         peak_proc_mib = float(getattr(llm_backend, "peak_process_allocated_mib", 0.0))
         backend_peak_gpu = float(getattr(llm_backend, "peak_gpu_total_mib", 0.0))
         peak_gpu_total_mib = max(
             float(pre_gpu["gpu_total_used_mib"]),
-            float(post_gpu["gpu_total_used_mib"]),
+            post_run_gpu_total_mib,
             peak_proc_mib,
             backend_peak_gpu,
         )
-        vram_delta = abs(
-            float(post_gpu["gpu_total_used_mib"]) - float(pre_gpu["gpu_total_used_mib"])
-        )
+        subprocess_vram_deltas_mib = [
+            float(d) for d in getattr(llm_backend, "subprocess_vram_deltas_mib", [])
+        ]
+        if subprocess_vram_deltas_mib:
+            vram_delta_median = float(getattr(llm_backend, "vram_delta_median_mib", 0.0))
+            vram_delta_abs_median_mib = float(
+                getattr(llm_backend, "vram_delta_abs_median_mib", 0.0)
+            )
+        else:
+            signed_delta = post_run_gpu_total_mib - float(pre_gpu["gpu_total_used_mib"])
+            vram_delta_median = float(signed_delta)
+            vram_delta_abs_median_mib = float(abs(signed_delta))
         gpu_hygiene = GPUHygieneReport(
             pre_run_idle_vram_mib=float(pre_gpu["gpu_total_used_mib"]),
             ollama_ps_vram_mib=float(ollama_residual),
             peak_process_allocated_mib=peak_proc_mib,
             peak_gpu_total_mib=peak_gpu_total_mib,
             post_run_python_gpu_procs=int(post_gpu["python_gpu_procs"]),
-            vram_delta_median_mib=vram_delta,
+            vram_delta_median_mib=vram_delta_median,
             rpc_errors=int(getattr(llm_backend, "rpc_errors", 0)),
             vram_profile="nf4_frozen",
         )
@@ -501,11 +722,18 @@ def main(argv: list[str] | None = None) -> int:
             "stage": "stage3_evolve",
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "smoke": bool(args.smoke),
+            "use_hidden_judge": use_hidden_judge,
+            "llm_backend": llm_mode,
+            "outer_backend": outer_mode,
             "harness_manifest_verified": harness_ok,
             "harness_manifest_digest": manifest_info["manifest_digest_sha256"],
             "verdict": verdict,
             "seed": int(args.seed),
             "generations_completed": evo_res.generations_completed,
+            "evo_stop_reason": evo_res.stop_reason,
+            "ast_rejections": int(evo_res.ast_rejections),
+            "functional_collapse": bool(evo_res.functional_collapse),
+            "collapse_reason": evo_res.collapse_reason,
             "dev_evolved_trunc_rate": float(dev_evolved.trunc_rate),
             "dev_scores": {
                 "M_0_SEED": dev_base_seed.pass_rate,
@@ -518,6 +746,9 @@ def main(argv: list[str] | None = None) -> int:
             "oracle_grid_count": len(oracle_grid),
             "gpu_hygiene": gpu_hygiene.to_dict() if gpu_hygiene is not None else None,
             "gpu_hygiene_failures": gpu_hygiene_failures,
+            "post_run_gpu_total_mib": post_run_gpu_total_mib,
+            "subprocess_vram_deltas_mib": subprocess_vram_deltas_mib,
+            "vram_delta_abs_median_mib": vram_delta_abs_median_mib,
             "emerge_gate": emerge,
             "isolation_summary": evo_res.isolation_summary,
             "budget_snapshot": evo_res.budget_snapshot,

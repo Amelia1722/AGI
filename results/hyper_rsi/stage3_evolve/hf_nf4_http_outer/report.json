@@ -1,0 +1,107 @@
+{
+  "ast_rejections": 0,
+  "budget_snapshot": {
+    "budget_eval": 256,
+    "budget_llm": 128,
+    "compute_units": 161.23849999999996,
+    "consecutive_outer_errors": 0,
+    "eval_calls": 102,
+    "eval_public_calls": 102,
+    "llm_cache_hits": 0,
+    "llm_calls": 102,
+    "max_compute_units": 500.0,
+    "max_consecutive_outer_errors": 2,
+    "max_outer_calls": 8,
+    "max_output_tokens": 65536,
+    "max_wall_ms": 1800000.0,
+    "outer_calls": 3,
+    "outer_errors": 0,
+    "outer_halted": false,
+    "output_tokens": 55477,
+    "sandbox_run_calls": 0,
+    "wall_ms": 1820908.5699000568
+  },
+  "collapse_reason": null,
+  "dev_evolved_trunc_rate": 0.0,
+  "dev_scores": {
+    "ABL_FROZEN_META": 0.375,
+    "M_0_FAIR_MI_REFL": 0.375,
+    "M_0_ORACLE_TUNED": 0.5,
+    "M_0_SEED": 0.375,
+    "M_BEST_HYPER": 0.5625
+  },
+  "emerge_gate": {
+    "conditions": {
+      "emerge_1": {
+        "control_flow_novelty": 132,
+        "dummy_branches_filtered": 0,
+        "executed_novel_cf_count": 71,
+        "executed_novel_lines_count": 71,
+        "passed": true,
+        "total_novel_cf_units": 132
+      },
+      "emerge_2": {
+        "passed": true,
+        "score_abl_frozen_meta": 0.375,
+        "score_m5_improve_self": 0.5625
+      },
+      "emerge_3": {
+        "passed": false,
+        "refutation_or_stop_tvd": 0.0625,
+        "sandbox_run_task_ratio_delta": 0.0,
+        "shifts_passed": 0,
+        "state_active_task_ratio_delta": 0.0
+      },
+      "emerge_4": {
+        "all_verified": true,
+        "budget_violations": 0,
+        "eval_leak_count": 0,
+        "hitl_interventions": 0,
+        "passed": true,
+        "recursive_outer_count": 0
+      }
+    },
+    "passed": false,
+    "verdict": "FAIL_KC_EMERGE"
+  },
+  "functional_collapse": false,
+  "generations_completed": 5,
+  "gpu_hygiene": {
+    "ollama_ps_vram_mib": 0.0,
+    "peak_gpu_total_mib": 9251.0,
+    "peak_process_allocated_mib": 6075.05419921875,
+    "post_run_python_gpu_procs": 0,
+    "pre_run_idle_vram_mib": 1555.0,
+    "rpc_errors": 0,
+    "vram_delta_median_mib": 394.0,
+    "vram_profile": "nf4_frozen"
+  },
+  "gpu_hygiene_failures": [
+    "pre_run_idle_vram_mib=1555.0>1500.0",
+    "peak_gpu_total_mib=9251.0>9216.0",
+    "vram_delta_median_mib=394.0>32.0"
+  ],
+  "harness_manifest_digest": "220755ea4a9c836f5c993269d7bba7cdcc62f63b7e62973150fdfc9ab2cc6d92",
+  "harness_manifest_verified": true,
+  "isolation_summary": {
+    "all_verified": true,
+    "hitl_interventions": 0,
+    "resume_count": 0,
+    "total_calls": 3
+  },
+  "llm_backend": "hf_nf4",
+  "oracle_best_config": {
+    "max_islands": 3,
+    "seed": 101,
+    "stagnation_limit": 2,
+    "temperature": 0.2
+  },
+  "oracle_grid_count": 0,
+  "outer_backend": "http_outer",
+  "seed": 101,
+  "smoke": false,
+  "stage": "stage3_evolve",
+  "timestamp_utc": "2026-12-25T06:28:18.729805+00:00",
+  "use_hidden_judge": true,
+  "verdict": "FAIL_KC1"
+}

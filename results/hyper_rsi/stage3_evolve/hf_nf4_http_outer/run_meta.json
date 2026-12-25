@@ -1,0 +1,11 @@
+{
+  "llm_backend": "hf_nf4",
+  "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "outer_backend": "http_outer",
+  "outer_model": "gemini-helium",
+  "seed": 101,
+  "smoke": false,
+  "stage": "stage3_evolve",
+  "timestamp_utc": "2026-12-25T04:56:42.906548+00:00",
+  "use_hidden_judge": true
+}

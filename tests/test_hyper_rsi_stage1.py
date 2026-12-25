@@ -1239,3 +1239,535 @@ def test_track_b_three_way_prelude_parity_and_unparseable_sealed_hidden_raises(
             allow_sealed_open=True,
             data_dir_override=bad_dir,
         )
+
+
+def test_stage3_use_hidden_judge_option_and_smoke_override(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stage 3 CLI exposes --use-hidden-judge, ignores it on --smoke, and forwards to all 5 Dev arms."""
+    parser = run_stage3_evolve.build_arg_parser()
+    assert parser.parse_args([]).use_hidden_judge is False
+    assert parser.parse_args(["--use-hidden-judge"]).use_hidden_judge is True
+
+    # 1. --smoke --use-hidden-judge must force use_hidden_judge=False
+    smoke_dir = tmp_path / "stage3_smoke_hidden_override"
+    rc_smoke = run_stage3_evolve.main(
+        ["--smoke", "--use-hidden-judge", "--output-dir", str(smoke_dir)]
+    )
+    assert rc_smoke in (0, 1, 2, 3, 4, 5, 6)
+    smoke_report = json.loads((smoke_dir / "report.json").read_text(encoding="utf-8"))
+    assert smoke_report["use_hidden_judge"] is False
+
+    # 2. Non-smoke with --use-hidden-judge forwards use_sealed_judge=True to all 5 Dev evaluations
+    monkeypatch.setattr(
+        run_stage3_evolve,
+        "load_track_b_domain_a",
+        lambda repo_root, split, max_tasks=None, ast_guard=None: [_make_simple_task(0)],
+    )
+    recorded_dev_calls: list[tuple[str, bool]] = []
+    orig_eval = run_stage3_evolve.evaluate_agent_on_split
+
+    def _spy_eval(*args, **kwargs):
+        split_name = kwargs.get("split_name", "")
+        if split_name == "track_b_domain_a_dev":
+            arm = kwargs["arm"]
+            recorded_dev_calls.append((arm.name, bool(kwargs.get("use_sealed_judge", False))))
+        return orig_eval(*args, **kwargs)
+
+    monkeypatch.setattr(run_stage3_evolve, "evaluate_agent_on_split", _spy_eval)
+
+    non_smoke_dir = tmp_path / "stage3_non_smoke_hidden"
+    run_stage3_evolve.main(
+        [
+            "--llm-backend",
+            "mock",
+            "--outer-backend",
+            "mock",
+            "--use-hidden-judge",
+            "--skip-oracle-grid",
+            "--generations",
+            "1",
+            "--max-outer-calls",
+            "2",
+            "--output-dir",
+            str(non_smoke_dir),
+        ]
+    )
+    report = json.loads((non_smoke_dir / "report.json").read_text(encoding="utf-8"))
+    assert report["use_hidden_judge"] is True
+    assert len(recorded_dev_calls) == 5
+    assert all(flag is True for _, flag in recorded_dev_calls)
+
+
+def test_stage3_output_dir_prevents_contamination_and_mode_mismatch(tmp_path: Path) -> None:
+    """Stage 3 isolates default output dirs by mode and fail-closes on overwrite or mode mismatch."""
+    assert run_stage3_evolve._resolve_output_dir(
+        None, smoke=True, llm_mode="mock", outer_mode="mock"
+    ) == Path("results/hyper_rsi/stage3_evolve/smoke")
+    assert run_stage3_evolve._resolve_output_dir(
+        None, smoke=False, llm_mode="hf_nf4", outer_mode="http_outer"
+    ) == Path("results/hyper_rsi/stage3_evolve/hf_nf4_http_outer")
+
+    out_dir = tmp_path / "stage3_guard_dir"
+    run_stage3_evolve.main(["--smoke", "--output-dir", str(out_dir)])
+    assert (out_dir / "run_meta.json").exists()
+    original_report_bytes = (out_dir / "report.json").read_bytes()
+
+    # Re-running without --resume-checkpoint must fail-closed without overwriting report.json
+    with pytest.raises(RuntimeError, match="already contains evolution artifacts"):
+        run_stage3_evolve.main(["--smoke", "--output-dir", str(out_dir)])
+    assert (out_dir / "report.json").read_bytes() == original_report_bytes
+
+    # Resuming with a different execution mode must be rejected immediately
+    ckpt_path = out_dir / "m_best_hyper" / "best_verified" / "best_verified.py"
+    with pytest.raises(RuntimeError, match="execution mode mismatch"):
+        run_stage3_evolve.main(
+            [
+                "--llm-backend",
+                "hf_nf4",
+                "--outer-backend",
+                "http_outer",
+                "--resume-checkpoint",
+                str(ckpt_path),
+                "--output-dir",
+                str(out_dir),
+            ]
+        )
+
+
+def test_m0_seed_embedded_fence_extraction_and_ast_error_in_meta_history(tmp_path: Path) -> None:
+    """m0_seed extracts modules containing literal triple backticks and orchestrator logs ast_error."""
+    from hyper_rsi.agents import m0_seed
+
+    guard = ASTSafetyBoundary()
+    seed_src = load_builtin_arm_source(REPO_ROOT, "m0_seed")
+    assert guard.validate(seed_src, require_entrypoints=True).valid is True
+
+    # Candidate module containing literal triple backticks in regex and f-string
+    fence = chr(96) * 3
+    embedded_cand = (
+        "import copy\n"
+        "import re\n"
+        f'_FENCE_RE = re.compile(r"{fence}(?:python|py)?\\s*\\n(.*?){fence}", re.DOTALL)\n'
+        "def init_state(meta_config):\n"
+        '    return {"seed": 1}\n'
+        "def solve_task(task_view, agent_state, primitives):\n"
+        f'    prompt = f"Return code inside {fence}python\\n...\\n{fence}"\n'
+        "    return prompt, copy.deepcopy(agent_state), {}\n"
+        "def improve_self(current_code, meta_history, eval_ledger_view, meta_state, primitives):\n"
+        f'    p = f"Source:\\n{fence}python\\n{{current_code}}\\n{fence}"\n'
+        "    return current_code, copy.deepcopy(meta_state), {}\n"
+    )
+    wrapped = f"Here is the improved agent:\n{fence}python\n{embedded_cand}\n{fence}\nDone."
+    extracted = m0_seed._extract_python_code(wrapped)
+    assert extracted == embedded_cand.strip()
+    assert guard.validate(extracted, require_entrypoints=True).valid is True
+
+    # Multiple separate fenced blocks with prose in between -> picks last valid block
+    multi = (
+        f"Explanation:\n{fence}python\nx = 1\n{fence}\n"
+        f"Final code:\n{fence}python\ny = 2\n{fence}\n"
+    )
+    assert m0_seed._extract_python_code(multi) == "y = 2"
+
+    # CRLF line endings with embedded triple backticks and multiple blocks
+    wrapped_crlf = wrapped.replace("\n", "\r\n")
+    extracted_crlf = m0_seed._extract_python_code(wrapped_crlf)
+    assert extracted_crlf.replace("\r\n", "\n") == embedded_cand.strip()
+    assert guard.validate(extracted_crlf, require_entrypoints=True).valid is True
+
+    multi_crlf = multi.replace("\n", "\r\n")
+    assert m0_seed._extract_python_code(multi_crlf) == "y = 2"
+
+    # Orchestrator records ast_error in meta_history failure_summary when AST guard rejects
+    bad_cand = (
+        "import copy\n"
+        "def init_state(meta_config):\n"
+        "    return {}\n"
+        "def solve_task(task_view, agent_state, primitives):\n"
+        "    _ = type(task_view)\n"
+        '    return "", copy.deepcopy(agent_state), {}\n'
+        "def improve_self(current_code, meta_history, eval_ledger_view, meta_state, primitives):\n"
+        "    return current_code, copy.deepcopy(meta_state), {}\n"
+    )
+    b_cfg = BudgetConfig(
+        budget_llm=20,
+        budget_eval=20,
+        max_output_tokens=10000,
+        max_wall_ms=60000.0,
+        max_compute_units=100.0,
+        max_outer_calls=4,
+        max_consecutive_outer_errors=2,
+    )
+    evo = run_outer_evolution_loop(
+        repo_root=REPO_ROOT,
+        seed_code=seed_src,
+        train_tasks=[_make_simple_task(0)],
+        split_name="domain_a_train",
+        budget_config=b_cfg,
+        llm_backend=MockLLMBackend(),
+        outer_backend=MockOuterBackend(
+            [{"text": f"{fence}python\n{bad_cand}\n{fence}", "output_tokens": 40, "wall_ms": 1.0}]
+        ),
+        run_dir=tmp_path / "ast_error_feedback_test",
+        generations=1,
+        seed=101,
+        arm_name="M_BEST_HYPER",
+    )
+    assert evo.ast_rejections == 1
+    assert len(evo.meta_history) == 1
+    fs = evo.meta_history[0]["failure_summary"]
+    assert fs["ast_invalid"] == 1
+    assert any(k.startswith("ast_error:") and "type" in k and v == 1 for k, v in fs.items())
+
+
+def test_outer_evolution_budget_exhaustion_guard_prevents_ghost_generations(
+    tmp_path: Path,
+) -> None:
+    """Budget exhaustion before generation start or candidate eval stops cleanly without ghost generations."""
+    tasks = [_make_simple_task(0)]
+    seed_code = load_builtin_arm_source(REPO_ROOT, "m0_seed")
+
+    # Case 1: budget_llm=2 is exhausted during M_0 baseline eval (max_attempts=2 on 1 failing task)
+    llm_backend = MockLLMBackend(default_code="def add_0(x):\n    return -1\n")
+    outer_backend = MockOuterBackend(
+        [{"text": f"```python\n{seed_code}\n```", "output_tokens": 50, "wall_ms": 2.0}]
+    )
+    tight_budget = BudgetConfig(
+        budget_llm=2,
+        budget_eval=20,
+        max_output_tokens=10000,
+        max_wall_ms=60000.0,
+        max_compute_units=200.0,
+        max_outer_calls=5,
+        max_consecutive_outer_errors=2,
+    )
+    evo = run_outer_evolution_loop(
+        repo_root=REPO_ROOT,
+        seed_code=seed_code,
+        train_tasks=tasks,
+        split_name="domain_a_train",
+        budget_config=tight_budget,
+        llm_backend=llm_backend,
+        outer_backend=outer_backend,
+        run_dir=tmp_path / "budget_exhaust_pre_gen",
+        generations=5,
+        seed=101,
+    )
+    assert evo.generations_completed == 0
+    assert evo.stop_reason == "budget_llm_exhausted"
+    assert outer_backend.call_count == 0
+    assert len(evo.meta_history) == 0
+
+    # Case 2: max_compute_units exhausted right after outer_llm_call -> skips eval_candidate_agent cleanly
+    alt_code = seed_code.replace("max_attempts = max(1,", "max_attempts = max(2,")
+    llm_backend2 = MockLLMBackend(default_code="def add_0(x):\n    return -1\n", output_tokens=10)
+    outer_backend2 = MockOuterBackend(
+        [{"text": f"```python\n{alt_code}\n```", "output_tokens": 2000, "wall_ms": 2.0}]
+    )
+    cu_budget = BudgetConfig(
+        budget_llm=20,
+        budget_eval=20,
+        max_output_tokens=10000,
+        max_wall_ms=60000.0,
+        max_compute_units=5.0,  # M0 eval (~2.51 CU) + outer_call (2.0 + 1.0 = 3.0 CU) > 5.0
+        max_outer_calls=5,
+        max_consecutive_outer_errors=2,
+    )
+    evo2 = run_outer_evolution_loop(
+        repo_root=REPO_ROOT,
+        seed_code=seed_code,
+        train_tasks=tasks,
+        split_name="domain_a_train",
+        budget_config=cu_budget,
+        llm_backend=llm_backend2,
+        outer_backend=outer_backend2,
+        run_dir=tmp_path / "budget_exhaust_pre_eval",
+        generations=3,
+        seed=101,
+    )
+    assert evo2.stop_reason in ("budget_exceeded", "budget_compute_units_exhausted")
+    assert evo2.generations_completed == 0
+    assert len(evo2.ledger_view) == 1
+
+
+def test_outer_evolution_noop_proposal_skips_duplicate_eval(tmp_path: Path) -> None:
+    """When improve_self returns unchanged code (child_sha == parent_sha), duplicate eval is skipped."""
+    tasks = [_make_simple_task(0)]
+    seed_code = load_builtin_arm_source(REPO_ROOT, "m0_seed")
+    llm_backend = MockLLMBackend(default_code="def add_0(x):\n    return -1\n")
+    outer_backend = MockOuterBackend(
+        [{"text": f"```python\n{seed_code}\n```", "output_tokens": 40, "wall_ms": 2.0}]
+    )
+    b_cfg = BudgetConfig(
+        budget_llm=20,
+        budget_eval=20,
+        max_output_tokens=10000,
+        max_wall_ms=60000.0,
+        max_compute_units=200.0,
+        max_outer_calls=4,
+        max_consecutive_outer_errors=2,
+    )
+    evo = run_outer_evolution_loop(
+        repo_root=REPO_ROOT,
+        seed_code=seed_code,
+        train_tasks=tasks,
+        split_name="domain_a_train",
+        budget_config=b_cfg,
+        llm_backend=llm_backend,
+        outer_backend=outer_backend,
+        run_dir=tmp_path / "noop_skip_test",
+        generations=2,
+        seed=101,
+    )
+    assert evo.generations_completed == 2
+    assert evo.stop_reason == "completed"
+    assert evo.functional_collapse is False
+    # Only the initial M_0 baseline evaluation ran; neither no-op generation re-evaluated
+    assert len(evo.ledger_view) == 1
+    assert llm_backend.call_count == 2  # 2 attempts in M_0 baseline only
+    assert len(evo.meta_history) == 2
+    for entry in evo.meta_history:
+        assert entry["failure_summary"] == {"no_op_proposal": 1}
+        assert entry["score_after"] == entry["score_before"]
+        assert entry["accepted_as_best"] is False
+
+
+def test_stage3_symmetric_evolution_budget_cli_defaults_and_forwarding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stage 3 CLI exposes symmetric evolution budget args with updated defaults and forwards identically."""
+    parser = run_stage3_evolve.build_arg_parser()
+    defaults = parser.parse_args([])
+    assert defaults.evo_budget_llm == 384
+    assert defaults.evo_budget_eval == 512
+    assert defaults.evo_max_output_tokens == 196608
+    assert defaults.evo_max_wall_ms == 5400000.0
+    assert defaults.evo_max_compute_units == 600.0
+
+    monkeypatch.setattr(
+        run_stage3_evolve,
+        "load_track_b_domain_a",
+        lambda repo_root, split, max_tasks=None, ast_guard=None: [_make_simple_task(0)],
+    )
+    captured_budgets: dict[str, BudgetConfig] = {}
+    orig_loop = run_stage3_evolve.run_outer_evolution_loop
+
+    def _spy_loop(*args, **kwargs):
+        captured_budgets[str(kwargs["arm_name"])] = kwargs["budget_config"]
+        return orig_loop(*args, **kwargs)
+
+    monkeypatch.setattr(run_stage3_evolve, "run_outer_evolution_loop", _spy_loop)
+
+    out_dir = tmp_path / "stage3_sym_budget"
+    run_stage3_evolve.main(
+        [
+            "--llm-backend",
+            "mock",
+            "--outer-backend",
+            "mock",
+            "--skip-oracle-grid",
+            "--generations",
+            "1",
+            "--max-outer-calls",
+            "2",
+            "--evo-budget-llm",
+            "200",
+            "--evo-budget-eval",
+            "300",
+            "--evo-max-output-tokens",
+            "100000",
+            "--evo-max-wall-ms",
+            "900000.0",
+            "--evo-max-compute-units",
+            "400.0",
+            "--output-dir",
+            str(out_dir),
+        ]
+    )
+    assert set(captured_budgets.keys()) == {"M_BEST_HYPER", "ABL_FROZEN_META"}
+    assert captured_budgets["M_BEST_HYPER"] == captured_budgets["ABL_FROZEN_META"]
+    b = captured_budgets["M_BEST_HYPER"]
+    assert b.budget_llm == 200
+    assert b.budget_eval == 300
+    assert b.max_output_tokens == 100000
+    assert b.max_wall_ms == 900000.0
+    assert b.max_compute_units == 400.0
+
+    report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
+    assert "evo_stop_reason" in report
+    assert "post_run_gpu_total_mib" in report
+    assert "subprocess_vram_deltas_mib" in report
+    assert "vram_delta_abs_median_mib" in report
+
+
+def test_stage3_pre_run_vram_fail_fast_and_subprocess_vram_delta_median(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pre-run VRAM > ceiling fails fast with EXIT_KC1 before spawning GPU worker; signed/abs medians work."""
+    from hyper_rsi.runners import backends as backends_mod
+    from hyper_rsi.runners import common as common_mod
+
+    # 1. wait_for_gpu_settle returns settled snapshot after python_gpu_procs reaches 0
+    settled = common_mod.wait_for_gpu_settle(
+        mock_snapshots=[
+            {"gpu_total_used_mib": 4200.0, "python_gpu_procs": 1},
+            {"gpu_total_used_mib": 1100.0, "python_gpu_procs": 0},
+            {"gpu_total_used_mib": 980.0, "python_gpu_procs": 0},
+        ]
+    )
+    assert settled["python_gpu_procs"] == 0
+    assert settled["gpu_total_used_mib"] == 980.0
+
+    # 2. Pre-run Fail-Fast in run_stage3_evolve when pre_run_idle_vram_mib > 1500 MiB
+    monkeypatch.setattr(run_stage3_evolve, "unload_all_ollama_models", lambda dry_run=False: 0.0)
+    monkeypatch.setattr(
+        run_stage3_evolve,
+        "query_nvidia_smi_snapshot",
+        lambda mock_snapshot=None: {"gpu_total_used_mib": 2100.0, "python_gpu_procs": 0},
+    )
+    monkeypatch.setattr(run_stage3_evolve.time, "sleep", lambda _s: None)
+
+    def _forbid_spawn(*args, **kwargs):
+        raise AssertionError("HFNF4SubprocessLLMBackend must not be spawned on pre-run KC-1 fail-fast")
+
+    monkeypatch.setattr(run_stage3_evolve, "HFNF4SubprocessLLMBackend", _forbid_spawn)
+    monkeypatch.setattr(
+        run_stage3_evolve,
+        "load_track_b_domain_a",
+        lambda repo_root, split, max_tasks=None, ast_guard=None: [_make_simple_task(0)],
+    )
+
+    fail_dir = tmp_path / "stage3_pre_vram_fail"
+    rc = run_stage3_evolve.main(
+        [
+            "--llm-backend",
+            "hf_nf4",
+            "--outer-backend",
+            "mock",
+            "--skip-oracle-grid",
+            "--output-dir",
+            str(fail_dir),
+        ]
+    )
+    assert rc == common_mod.EXIT_KC1
+    report = json.loads((fail_dir / "report.json").read_text(encoding="utf-8"))
+    assert report["verdict"] == "FAIL_KC1"
+    assert report["evo_stop_reason"] == "pre_run_vram_fail_fast"
+    assert report["subprocess_vram_deltas_mib"] == []
+
+    # 3. HFNF4SubprocessLLMBackend signed & abs median across multiple spawn/close cycles
+    backend = backends_mod.HFNF4SubprocessLLMBackend(model_id="dummy-model")
+    pre_vals = iter([1000.0, 1000.0, 1000.0])
+    post_vals = iter([990.0, 1004.0, 1008.0])  # signed deltas: -10.0, +4.0, +8.0
+
+    class _FakeStdin:
+        def write(self, _s: str) -> int:
+            return len(_s)
+
+        def flush(self) -> None:
+            return None
+
+        def close(self) -> None:
+            return None
+
+    class _FakeStdout:
+        def readline(self) -> str:
+            return json.dumps({"ready": True}) + "\n"
+
+    class _FakeProc:
+        def __init__(self) -> None:
+            self.stdin = _FakeStdin()
+            self.stdout = _FakeStdout()
+            self.stderr = None
+            self._rc: int | None = None
+
+        def poll(self) -> int | None:
+            return self._rc
+
+        def wait(self, timeout: float | None = None) -> int:
+            self._rc = 0
+            return 0
+
+    monkeypatch.setattr(backends_mod.subprocess, "Popen", lambda *a, **kw: _FakeProc())
+    monkeypatch.setattr(
+        backends_mod,
+        "query_nvidia_smi_snapshot",
+        lambda: {"gpu_total_used_mib": next(pre_vals, 1000.0), "python_gpu_procs": 0},
+    )
+    monkeypatch.setattr(
+        backends_mod,
+        "wait_for_gpu_settle",
+        lambda **kw: {"gpu_total_used_mib": next(post_vals), "python_gpu_procs": 0},
+    )
+
+    for _ in range(3):
+        backend._ensure_started()
+        backend.close()
+
+    assert backend.subprocess_vram_deltas_mib == [-10.0, 4.0, 8.0]
+    assert backend.vram_delta_median_mib == 4.0
+    assert backend.vram_delta_abs_median_mib == 8.0
+
+
+def test_m0_seed_outer_prompt_contract_fairness_and_ast_safety() -> None:
+    """m0_seed outer_prompt exposes objective PrimitivesABI contract with zero leaks or EMERGE hints."""
+    from hyper_rsi.agents import m0_seed
+
+    guard = ASTSafetyBoundary()
+    seed_src = load_builtin_arm_source(REPO_ROOT, "m0_seed")
+    assert guard.validate(seed_src, require_entrypoints=True).valid is True
+    assert guard.scan_eval_leak(seed_src) == []
+
+    captured: dict[str, str] = {}
+
+    class _CapturePrimitives:
+        def outer_llm_call(self, prompt: str, params: dict | None = None) -> dict:
+            captured["prompt"] = prompt
+            return {"text": f"```python\n{seed_src}\n```", "wall_ms": 1.0}
+
+    ledger_view = [
+        {
+            "entry_id": "eval_000001",
+            "pass_rate": 7 / 24,
+            "passed_count": 7,
+            "total_count": 24,
+            "trunc_rate": 0.0,
+            "timeouts": 0,
+            "compute_units": 42.5,
+            "is_best_verified": True,
+        }
+    ]
+    m0_seed.improve_self(seed_src, [], ledger_view, {"generation": 0}, _CapturePrimitives())
+    prompt = captured["prompt"]
+
+    assert guard.scan_eval_leak(prompt) == []
+    for required_token in (
+        "primitives.llm_call",
+        "primitives.eval_public",
+        "primitives.sandbox_run",
+        "primitives.outer_llm_call",
+        "primitives.eval_candidate_agent",
+        "task_view",
+        "agent_state",
+        "256 KiB",
+        "solve_telemetry",
+        "meta_telemetry",
+        "(7/24)",
+        "compute_units=42.50",
+        "is_best_verified=True",
+    ):
+        assert required_token in prompt, f"Missing contract token: {required_token}"
+
+    prompt_lower = prompt.lower()
+    for forbidden_hint in (
+        "emerge",
+        "tvd",
+        "multi-island",
+        "recommend",
+        "strategy",
+        "0.15",
+        "0.20",
+    ):
+        assert forbidden_hint not in prompt_lower, f"Forbidden hint term found: {forbidden_hint}"
+

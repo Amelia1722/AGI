@@ -8,8 +8,47 @@ from typing import Any, Dict, List, Tuple
 
 
 def _extract_python_code(text: str) -> str:
-    pattern = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
-    matches = pattern.findall(text)
+    fence = chr(96) * 3
+
+    open_pattern = re.compile(
+        r"(?m)^[ \t]*" + fence + r"(?:python|py)?[ \t]*\r?\n",
+        re.IGNORECASE,
+    )
+    close_pattern = re.compile(r"(?m)^[ \t]*" + fence + r"[ \t]*\r?$")
+
+    open_match = open_pattern.search(text)
+    if open_match is not None:
+        close_matches = list(close_pattern.finditer(text, open_match.end()))
+        if close_matches:
+            outer_span = text[open_match.end() : close_matches[-1].start()].strip()
+            if outer_span:
+                try:
+                    ast.parse(outer_span)
+                    return outer_span
+                except SyntaxError:
+                    pass
+
+    block_pattern = re.compile(
+        r"(?m)^[ \t]*" + fence + r"(?:python|py)?[ \t]*\r?\n(.*?)\r?\n^[ \t]*" + fence + r"[ \t]*\r?$",
+        re.DOTALL | re.IGNORECASE,
+    )
+    blocks = block_pattern.findall(text)
+    if blocks:
+        for block in reversed(blocks):
+            candidate = block.strip()
+            if candidate:
+                try:
+                    ast.parse(candidate)
+                    return candidate
+                except SyntaxError:
+                    pass
+        return blocks[-1].strip()
+
+    legacy_pattern = re.compile(
+        fence + r"(?:python|py)?\s*\n(.*?)" + fence,
+        re.DOTALL | re.IGNORECASE,
+    )
+    matches = legacy_pattern.findall(text)
     if matches:
         return matches[-1].strip()
     return text.strip()
@@ -21,6 +60,7 @@ def _build_task_prompt(task_view: Dict[str, Any], feedback: str) -> str:
     io_mode = str(task_view.get("io_mode", "standalone_func"))
     public_tests = task_view.get("public_tests", [])
     tests_preview = json.dumps(public_tests[:3], ensure_ascii=False)
+    fence = chr(96) * 3
     parts = [
         "Solve the following Python coding task.",
         f"Mode: {io_mode}",
@@ -30,7 +70,7 @@ def _build_task_prompt(task_view: Dict[str, Any], feedback: str) -> str:
     ]
     if feedback:
         parts.append(f"Previous attempt feedback:\n{feedback}")
-    parts.append("Return valid Python code inside a ```python fenced block.")
+    parts.append(f"Return valid Python code inside a {fence}python fenced block.")
     return "\n\n".join(parts)
 
 
@@ -160,21 +200,64 @@ def improve_self(
     latest_hist = meta_history[-1] if meta_history else {}
 
     prev_pass_rate = float(latest_ledger.get("pass_rate", 0.0))
+    prev_passed_count = int(latest_ledger.get("passed_count", 0))
+    prev_total_count = int(latest_ledger.get("total_count", 0))
     prev_trunc_rate = float(latest_ledger.get("trunc_rate", 0.0))
     prev_timeouts = int(latest_ledger.get("timeouts", 0))
+    prev_compute_units = float(latest_ledger.get("compute_units", 0.0))
+    prev_is_best_verified = bool(latest_ledger.get("is_best_verified", False))
     prev_entry_id = str(latest_ledger.get("entry_id", "none"))
 
     score_before = latest_hist.get("score_before", 0.0)
     score_after = latest_hist.get("score_after", 0.0)
     failure_summary = str(latest_hist.get("failure_summary", "none"))
 
+    fence = chr(96) * 3
     outer_prompt = (
         "Propose an improved Python hyper_agent.py preserving init_state, solve_task, improve_self.\n"
-        f"Latest ledger summary: entry_id={prev_entry_id}, pass_rate={prev_pass_rate:.4f}, "
-        f"trunc_rate={prev_trunc_rate:.4f}, timeouts={prev_timeouts}.\n"
+        "ASTSafetyBoundary constraints (strictly enforced):\n"
+        "- Required top-level entrypoints and arities: "
+        "init_state(meta_config), solve_task(task_view, agent_state, primitives), "
+        "improve_self(current_code, meta_history, eval_ledger_view, meta_state, primitives).\n"
+        "- Allowed stdlib imports only: ast, bisect, collections, copy, dataclasses, difflib, "
+        "functools, hashlib, heapq, itertools, json, math, random, re, statistics, typing.\n"
+        "- Forbidden calls/names: eval, exec, compile, open, input, breakpoint, globals, locals, "
+        "vars, dir, getattr, setattr, delattr, hasattr, memoryview, type, super.\n"
+        "- Forbidden attributes/names: all dunder names/attributes (e.g., __name__, __class__, __import__) "
+        "and .format() / .format_map() (use f-strings instead).\n"
+        "Runtime and PrimitivesABI contract:\n"
+        "- primitives.llm_call(prompt, params=None) -> dict keys: "
+        "text, finish_reason, truncated, prompt_tokens, output_tokens, wall_ms, cache_hit, billed_cu.\n"
+        "- primitives.eval_public(candidate_code, task_view) -> dict keys: "
+        "passed, passed_count, total_count, error_type, error_line, stderr_tail, wall_ms, timed_out.\n"
+        "- primitives.sandbox_run(script, inputs=None, limits=None) -> dict keys: "
+        "ok, stdout, stderr, exit_code, wall_ms, timed_out, peak_mem_mb.\n"
+        "- primitives.outer_llm_call(prompt, params=None) -> dict keys: "
+        "text, prompt_sha256, response_sha256, tool_call_count, eval_leak_clean, "
+        "isolation_verified, output_tokens, wall_ms.\n"
+        "- primitives.eval_candidate_agent(code, split_view) -> dict keys: "
+        "valid_ast, ast_error, pass_rate, passed_count, total_count, trunc_rate, timeouts, "
+        "ledger_entry_id, best_verified_updated, compute_units.\n"
+        "- task_view keys: task_id, domain, prompt, entry_point, io_mode, public_tests, "
+        "time_limit_ms, memory_limit_mb, metadata (optional: prelude_extra, test_imports).\n"
+        "- agent_state lifecycle: initialized once per split via init_state(meta_config), "
+        "passed to solve_task across tasks and returned updated; must be a JSON-serializable dict "
+        "of UTF-8 encoded size <= 256 KiB.\n"
+        "- solve_telemetry exact required keys: llm_calls (int), output_tokens (int), "
+        "eval_public_calls (int), sandbox_run_calls (int), state_reads (int, count of reads from agent_state), "
+        "state_writes (int, count of writes to agent_state), restarts (int), refutation_fixes (int), "
+        "wall_ms (float), stop_reason (str).\n"
+        "- meta_telemetry exact required keys: outer_llm_calls (int), candidate_evals (int), "
+        "sandbox_probes (int), ast_diff_nodes (int), control_flow_novelty (int), "
+        "temporary_regression (bool), wall_ms (float), decision_reason (str).\n"
+        f"- Output the complete module inside a single {fence}python ... {fence} block.\n"
+        f"Latest ledger summary: entry_id={prev_entry_id}, pass_rate={prev_pass_rate:.4f} "
+        f"({prev_passed_count}/{prev_total_count}), trunc_rate={prev_trunc_rate:.4f}, "
+        f"timeouts={prev_timeouts}, compute_units={prev_compute_units:.2f}, "
+        f"is_best_verified={prev_is_best_verified}.\n"
         f"Latest meta_history: score_before={score_before}, score_after={score_after}, "
         f"failure_summary={failure_summary}.\n"
-        f"Current agent source:\n```python\n{current_code}\n```"
+        f"Current agent source:\n{fence}python\n{current_code}\n{fence}"
     )
 
     outer_temp = float(updated_meta.get("outer_temperature", 0.2))

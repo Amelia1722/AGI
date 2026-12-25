@@ -2718,3 +2718,24 @@ plan.jsonで先に判定条件を登録。学習48、選抜48、規模変更確�
 - **Finding 更新**:
   - `AUD-20261225-05 / 06 / 07 / 08 / 09 / 10`: **全 6 件 `VERIFIED_CLOSED`**
   - `AUD-20261224-03`: **`OPEN`（据置）**（Stage 1 `G-M4-4` および Stage 2 `G-M2-CL` の一次証跡で解消予定）
+
+
+---
+
+## Stage 3 Track B 実機監査記録（2026-12-25：`hf_nf4` + `http_outer` / `gemini-helium`, `--use-hidden-judge`）
+
+- **対象**: `results/hyper_rsi/stage3_evolve/hf_nf4_http_outer/report.json`（SHA-256: `8d75eed4cf43`）
+- **監査 Tier**: Tier 3（Full Experiment / Benchmark Audit）
+- **総合判定**: **`CONDITIONAL`**（Stage 4 Sealed Domain B 進出は **`NO-GO`**）
+- **Step 1 (`verify_invariants.py`)**: **`PASS`**（凍結 39 ファイル・不変 3 ファイル・過去 JSON すべて無改変、`audit_rsi_core_purity == True`、`EvalLeak == 0`）
+- **一次証拠サマリ**:
+  - `ast_rejections = 0`、`functional_collapse = false`、`generations_completed = 5`、`outer_calls = 3`、`outer_errors = 0`、`isolation_summary.all_verified = true`、`hitl_interventions = 0`
+  - Dev 16 hidden 採点（`use_hidden_judge = true`）: `M_BEST_HYPER = 0.5625 (9/16)` > `M_0_ORACLE_TUNED = 0.500 (8/16)` > `M_0_SEED = M_0_FAIR_MI_REFL = ABL_FROZEN_META = 0.375 (6/16)`
+  - `emerge_gate`: `emerge_1 = PASS`（`executed_novel_cf_count=71`, `total_novel_cf_units=132`）、`emerge_2 = PASS`（`0.5625 > 0.375`）、`emerge_4 = PASS`（`eval_leak_count=0`, `budget_violations=0`）、`emerge_3 = FAIL`（`shifts_passed=0`, `sandbox_run_task_ratio_delta=0.0`, `state_active_task_ratio_delta=0.0`, `refutation_or_stop_tvd=0.0625`）
+- **北極星・上位目標乖離監査**:
+  - M1→M4 進捗: 2 次メタ進化が実機 hidden 採点で全ベースラインを上回り、非 `if` ラッパーの実質改善（AST スコア選択・静的診断・エラー型別還元・停滞時温度上昇リスタート・AST 修復リトライ）を確認。
+  - 未達・乖離: `sandbox_run` 不使用・クロス・タスク状態活用不足（`emerge_3` 未達）および VRAM 衛生上限超過（`FAIL_KC1`）により、上位ゲート通過には至らず。
+- **未解決 Finding ID**:
+  - `AUD-20261225-01`（Layer ② / VRAM 衛生）: `pre_run_idle_vram_mib=1555.0>1500.0`, `peak_gpu_total_mib=9251.0>9216.0`, `vram_delta_median_mib=394.0>32.0`（`post_run_python_gpu_procs=0`, `rpc_errors=0`）。
+  - `AUD-20261225-02`（Layer ③ / 行動シフト未達）: `best_verified.py` が `primitives.sandbox_run` を未使用（`sandbox_run_calls=0`）で `agent_state` 活用も限定的であり、`emerge_3` 3 条件未達。
+  - `AUD-20261225-03`（Layer ② / 時間予算打ち切り）: 世代 3〜5 が `max_wall_ms=1800000` 超過により `pass_rate=0.0` で打ち切り。

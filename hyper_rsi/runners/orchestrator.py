@@ -196,6 +196,34 @@ class EvolutionLoopResult:
     ast_rejections: int
     functional_collapse: bool
     collapse_reason: str | None
+    stop_reason: str = "completed"
+
+
+def _is_budget_exhausted(
+    snap: dict[str, Any],
+    *,
+    check_outer: bool,
+) -> str | None:
+    """Return exhaustion reason string if any budget ceiling is reached, else None."""
+    budget_llm = int(snap.get("budget_llm", 0))
+    if budget_llm > 0 and int(snap.get("llm_calls", 0)) >= budget_llm:
+        return "budget_llm_exhausted"
+    budget_eval = int(snap.get("budget_eval", 0))
+    if budget_eval > 0 and int(snap.get("eval_calls", 0)) >= budget_eval:
+        return "budget_eval_exhausted"
+    max_tokens = int(snap.get("max_output_tokens", 0))
+    if max_tokens > 0 and int(snap.get("output_tokens", 0)) >= max_tokens:
+        return "budget_output_tokens_exhausted"
+    if float(snap.get("wall_ms", 0.0)) >= float(snap.get("max_wall_ms", 0.0)):
+        return "budget_wall_ms_exhausted"
+    if float(snap.get("compute_units", 0.0)) >= float(snap.get("max_compute_units", 0.0)):
+        return "budget_compute_units_exhausted"
+    if check_outer:
+        if bool(snap.get("outer_halted", False)):
+            return "outer_halted"
+        if int(snap.get("outer_calls", 0)) >= int(snap.get("max_outer_calls", 0)):
+            return "budget_outer_calls_exhausted"
+    return None
 
 
 def load_builtin_arm_source(repo_root: Path, arm_name: str) -> str:
@@ -716,8 +744,14 @@ def run_outer_evolution_loop(
     generations_completed = 0
     functional_collapse = False
     collapse_reason: str | None = None
+    stop_reason = "completed"
 
     for gen in range(1, max(0, int(generations)) + 1):
+        exhaust_reason = _is_budget_exhausted(budget.snapshot(), check_outer=True)
+        if exhaust_reason is not None:
+            stop_reason = exhaust_reason
+            break
+
         current_gen[0] = gen
         parent_sha = hashlib.sha256(current_code.encode("utf-8")).hexdigest()
         ledger_len_before = len(ledger)
@@ -753,7 +787,11 @@ def run_outer_evolution_loop(
                 copy.deepcopy(meta_state),
                 outer_facade,
             )
-        except (OuterCallLimitError, BudgetExceededError):
+        except OuterCallLimitError:
+            stop_reason = "outer_call_limit_reached"
+            break
+        except BudgetExceededError:
+            stop_reason = "budget_exceeded"
             break
         except Exception as exc:
             functional_collapse = True
@@ -802,54 +840,79 @@ def run_outer_evolution_loop(
             generations_completed = gen
             continue
 
-        # Deduplicate evaluation if improve_self already evaluated this exact candidate_sha
-        new_entries = ledger.view()[ledger_len_before:]
-        existing_eval = None
-        for entry in reversed(new_entries):
-            if (
-                entry["candidate_sha256"] == child_sha
-                and entry["split_name"] == split_name
-            ):
-                existing_eval = entry
-                break
-
-        if existing_eval is not None:
+        if child_sha == parent_sha or proposed_code.strip() == current_code.strip():
             eval_valid_ast = True
-            cand_ast_check = ast_guard.validate(proposed_code, require_entrypoints=True)
-            if not cand_ast_check.valid:
-                eval_valid_ast = False
-            score_after = float(existing_eval["pass_rate"])
-            accepted_as_best = bool(existing_eval["is_best_verified"])
-            failure_summary = (
-                {"ast_invalid": 1}
-                if not eval_valid_ast
-                else {
-                    "failed_tasks": max(
-                        0,
-                        int(existing_eval["total_count"])
-                        - int(existing_eval["passed_count"]),
-                    )
-                }
-            )
+            score_after = float(current_score)
+            accepted_as_best = False
+            failure_summary = {"no_op_proposal": 1}
         else:
-            try:
-                eval_res = outer_runtime.eval_candidate_agent(
-                    proposed_code, train_split_view
-                )
-            except (OuterCallLimitError, BudgetExceededError):
-                break
-            eval_valid_ast = bool(eval_res["valid_ast"])
-            score_after = float(eval_res["pass_rate"])
-            accepted_as_best = bool(eval_res["best_verified_updated"])
-            if not eval_valid_ast:
-                failure_summary = {"ast_invalid": 1}
-            else:
-                failure_summary = {
-                    "failed_tasks": max(
-                        0,
-                        int(eval_res["total_count"]) - int(eval_res["passed_count"]),
+            # Deduplicate evaluation if improve_self already evaluated this exact candidate_sha
+            new_entries = ledger.view()[ledger_len_before:]
+            existing_eval = None
+            for entry in reversed(new_entries):
+                if (
+                    entry["candidate_sha256"] == child_sha
+                    and entry["split_name"] == split_name
+                ):
+                    existing_eval = entry
+                    break
+
+            if existing_eval is not None:
+                eval_valid_ast = True
+                cand_ast_check = ast_guard.validate(proposed_code, require_entrypoints=True)
+                if not cand_ast_check.valid:
+                    eval_valid_ast = False
+                score_after = float(existing_eval["pass_rate"])
+                accepted_as_best = bool(existing_eval["is_best_verified"])
+                if not eval_valid_ast:
+                    ast_err = str(cand_ast_check.error or "").strip()[:240]
+                    failure_summary = (
+                        {"ast_invalid": 1, f"ast_error:{ast_err}": 1}
+                        if ast_err
+                        else {"ast_invalid": 1}
                     )
-                }
+                else:
+                    failure_summary = {
+                        "failed_tasks": max(
+                            0,
+                            int(existing_eval["total_count"])
+                            - int(existing_eval["passed_count"]),
+                        )
+                    }
+            else:
+                eval_exhaust_reason = _is_budget_exhausted(
+                    budget.snapshot(), check_outer=False
+                )
+                if eval_exhaust_reason is not None:
+                    stop_reason = eval_exhaust_reason
+                    break
+                try:
+                    eval_res = outer_runtime.eval_candidate_agent(
+                        proposed_code, train_split_view
+                    )
+                except OuterCallLimitError:
+                    stop_reason = "outer_call_limit_reached"
+                    break
+                except BudgetExceededError:
+                    stop_reason = "budget_exceeded"
+                    break
+                eval_valid_ast = bool(eval_res["valid_ast"])
+                score_after = float(eval_res["pass_rate"])
+                accepted_as_best = bool(eval_res["best_verified_updated"])
+                if not eval_valid_ast:
+                    ast_err = str(eval_res.get("ast_error") or "").strip()[:240]
+                    failure_summary = (
+                        {"ast_invalid": 1, f"ast_error:{ast_err}": 1}
+                        if ast_err
+                        else {"ast_invalid": 1}
+                    )
+                else:
+                    failure_summary = {
+                        "failed_tasks": max(
+                            0,
+                            int(eval_res["total_count"]) - int(eval_res["passed_count"]),
+                        )
+                    }
 
         hist_entry = {
             "generation": gen,
@@ -878,6 +941,9 @@ def run_outer_evolution_loop(
         functional_collapse = True
         collapse_reason = "Zero valid AST candidates across all generations"
 
+    if functional_collapse and stop_reason == "completed":
+        stop_reason = "functional_collapse"
+
     ledger.verify_integrity()
     isolation_summary = isolation.verify_audit_log()
     isolation.assert_zero_hitl()
@@ -901,6 +967,7 @@ def run_outer_evolution_loop(
         ast_rejections=ast_rejections,
         functional_collapse=functional_collapse,
         collapse_reason=collapse_reason,
+        stop_reason=stop_reason,
     )
 
 

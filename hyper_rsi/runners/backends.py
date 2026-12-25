@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import statistics
 import subprocess
 import sys
 import time
@@ -12,7 +13,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable
 
-from hyper_rsi.runners.common import query_nvidia_smi_snapshot
+from hyper_rsi.runners.common import query_nvidia_smi_snapshot, wait_for_gpu_settle
 
 
 def _utf8_sha256(text: str) -> str:
@@ -143,6 +144,7 @@ class MockOuterBackend:
 
 
 _HF_NF4_WORKER_SCRIPT: str = r'''
+import gc
 import json
 import sys
 import time
@@ -185,6 +187,10 @@ def _main():
             continue
         req = json.loads(line)
         if req.get("cmd") == "shutdown":
+            del model, tokenizer
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
             break
         prompt = str(req.get("prompt", ""))
         params = req.get("params") or {}
@@ -229,6 +235,9 @@ def _main():
             peak_reserved_mib = float(torch.cuda.max_memory_reserved() / (1024.0 * 1024.0))
             free_b, total_b = torch.cuda.mem_get_info()
             gpu_total_used_mib = float((total_b - free_b) / (1024.0 * 1024.0))
+        del inputs, out_ids, new_ids
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
         resp = {
             "text": text,
@@ -263,10 +272,25 @@ class HFNF4SubprocessLLMBackend:
         self._max_new_tokens = int(max_new_tokens)
         self._vram_profile = str(vram_profile)
         self._proc: subprocess.Popen[str] | None = None
+        self._pre_spawn_gpu_mib: float | None = None
+        self.subprocess_vram_deltas_mib: list[float] = []
+        self.last_post_close_gpu_snapshot: dict[str, Any] | None = None
         self.peak_process_allocated_mib: float = 0.0
         self.peak_process_reserved_mib: float = 0.0
         self.peak_gpu_total_mib: float = 0.0
         self.rpc_errors: int = 0
+
+    @property
+    def vram_delta_median_mib(self) -> float:
+        if not self.subprocess_vram_deltas_mib:
+            return 0.0
+        return float(statistics.median(self.subprocess_vram_deltas_mib))
+
+    @property
+    def vram_delta_abs_median_mib(self) -> float:
+        if not self.subprocess_vram_deltas_mib:
+            return 0.0
+        return float(statistics.median(abs(d) for d in self.subprocess_vram_deltas_mib))
 
     def _sample_resident_gpu_total(self, worker_reported_mib: float = 0.0) -> None:
         smi = query_nvidia_smi_snapshot()
@@ -282,6 +306,8 @@ class HFNF4SubprocessLLMBackend:
     def _ensure_started(self) -> None:
         if self._proc is not None and self._proc.poll() is None:
             return
+        pre_snap = query_nvidia_smi_snapshot()
+        self._pre_spawn_gpu_mib = float(pre_snap["gpu_total_used_mib"])
         creation_flags = 0
         if sys.platform == "win32":
             creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -357,6 +383,8 @@ class HFNF4SubprocessLLMBackend:
             return
         proc = self._proc
         self._proc = None
+        pre_mib = self._pre_spawn_gpu_mib
+        self._pre_spawn_gpu_mib = None
         try:
             if proc.poll() is None and proc.stdin is not None:
                 proc.stdin.write(json.dumps({"cmd": "shutdown"}) + "\n")
@@ -373,6 +401,11 @@ class HFNF4SubprocessLLMBackend:
                     proc.wait(timeout=5.0)
                 except Exception:
                     pass
+        post_snap = wait_for_gpu_settle()
+        self.last_post_close_gpu_snapshot = post_snap
+        if pre_mib is not None:
+            post_mib = float(post_snap.get("gpu_total_used_mib", 0.0))
+            self.subprocess_vram_deltas_mib.append(post_mib - float(pre_mib))
 
 
 _FORBIDDEN_OUTER_PARAM_KEYS: tuple[str, ...] = (

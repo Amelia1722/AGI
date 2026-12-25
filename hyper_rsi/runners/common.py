@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -295,6 +296,37 @@ def query_nvidia_smi_snapshot(
         "gpu_total_used_mib": float(gpu_total_used_mib),
         "python_gpu_procs": int(python_gpu_procs),
     }
+
+
+def wait_for_gpu_settle(
+    max_wait_s: float = 3.0,
+    poll_interval_s: float = 0.5,
+    settle_delay_s: float = 0.5,
+    mock_snapshots: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Poll nvidia-smi until python_gpu_procs == 0, then wait settle_delay_s for WDDM release."""
+    if mock_snapshots is not None:
+        if not mock_snapshots:
+            return {"gpu_total_used_mib": 0.0, "python_gpu_procs": 0}
+        last_snap = query_nvidia_smi_snapshot(mock_snapshots[0])
+        for idx, raw_snap in enumerate(mock_snapshots):
+            last_snap = query_nvidia_smi_snapshot(raw_snap)
+            if int(last_snap["python_gpu_procs"]) == 0:
+                if idx + 1 < len(mock_snapshots):
+                    last_snap = query_nvidia_smi_snapshot(mock_snapshots[idx + 1])
+                return last_snap
+        return last_snap
+
+    deadline = time.monotonic() + max(0.0, float(max_wait_s))
+    snap = query_nvidia_smi_snapshot()
+    while int(snap["python_gpu_procs"]) > 0 and time.monotonic() < deadline:
+        if poll_interval_s > 0.0:
+            time.sleep(poll_interval_s)
+        snap = query_nvidia_smi_snapshot()
+    if int(snap["python_gpu_procs"]) == 0 and settle_delay_s > 0.0:
+        time.sleep(settle_delay_s)
+        snap = query_nvidia_smi_snapshot()
+    return snap
 
 
 def wilson_ci_95(passed: int, total: int) -> tuple[float, float]:
